@@ -6,6 +6,7 @@ Each agent in `.claude/agents/` has a folder here, and its "Before you answer" s
 knowledge/<agent-name>/
   docs/       reference notes from the official documentation, each with its source link and fetch date
   examples/   small worked examples that were run and passed; examples/README.md says how and what happened
+  reference/  (designers only) the V3 landing page from PRD Part VII, with screenshots and review notes
 ```
 
 | Agent | Docs from | Examples (all run on 2026-12-11) |
