@@ -12,6 +12,9 @@
   "resources": [
     {
       "id": "fsbdc-fiu",
+      "fee_screen": "no application fee stated; page says no-cost consulting; no guaranteed approval claimed; official FIU site",
+      "fee_screened": "2026-12-11",
+      "reverify_by": "2027-02-09",
       "name": "Florida SBDC at FIU: free business consulting",
       "org": "Florida Small Business Development Center Network at Florida International University",
       "type": "advising",
@@ -45,6 +48,9 @@
     },
     {
       "id": "fsbdc-fau",
+      "fee_screen": "no application fee stated; page says consulting is at no cost; no guaranteed approval claimed; official FAU site",
+      "fee_screened": "2026-12-11",
+      "reverify_by": "2027-02-09",
       "name": "Florida SBDC at FAU: free business consulting",
       "org": "Florida Small Business Development Center Network at Florida Atlantic University",
       "type": "advising",
@@ -79,6 +85,9 @@
     },
     {
       "id": "score-miami-dade",
+      "fee_screen": "no application fee stated; page says free mentoring; no guaranteed approval claimed; official SCORE site",
+      "fee_screened": "2026-12-11",
+      "reverify_by": "2027-02-09",
       "name": "SCORE Miami-Dade and Puerto Rico: free business mentoring",
       "org": "SCORE (nonprofit volunteer mentors)",
       "type": "advising",
@@ -109,6 +118,9 @@
     },
     {
       "id": "score-broward",
+      "fee_screen": "no application fee stated; page says free mentoring; no guaranteed approval claimed; official SCORE site",
+      "fee_screened": "2026-12-11",
+      "reverify_by": "2027-02-09",
       "name": "SCORE Broward: free business mentoring",
       "org": "SCORE (nonprofit volunteer mentors)",
       "type": "advising",
@@ -139,6 +151,9 @@
     },
     {
       "id": "score-palm-beach",
+      "fee_screen": "no application fee stated; page says free mentoring; no guaranteed approval claimed; official SCORE site. Paid CEO forums are not listed",
+      "fee_screened": "2026-12-11",
+      "reverify_by": "2027-02-09",
       "name": "SCORE Palm Beach County: free business mentoring",
       "org": "SCORE (nonprofit volunteer mentors)",
       "type": "advising",
