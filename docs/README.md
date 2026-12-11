@@ -12,11 +12,12 @@ Context for the team of build agents. Research date: **2026-12-11**. Source of p
 | 04 | [Agent Console](04-agent-console.md) | Agent list and chat, propose → Approve → commit → redeploy, security design, long jobs |
 | 05 | [Testing and accessibility](05-testing-and-accessibility.md) | Vitest, Playwright, axe, manual device and screen-reader matrix, WCAG 2.2 AA items |
 | 06 | [APIs and API keys](06-apis-and-api-keys.md) | Which keys are needed, how to create them, the Open-Meteo assessment |
+| — | [Expert roster](expert-roster.md) | The 15 agents to design, build, test, deploy and run the Console; their skills and who shares each |
 
 ## Key decisions
 
 1. **Ship a PWA, not a native app.** The core flows (landing, Scorecard, Path, matches) need no native APIs. iOS 16.4+ supports Home Screen install and Web Push for installed apps. Use Capacitor only if App Store presence or native-only APIs become a requirement, and note that Apple guideline 4.2 rejects apps that are a "repackaged website".
-2. **Netlify hosts the static React/Vite build and the Agent Console functions. Supabase hosts product data, auth and in-app AI** (Edge Functions), per the PRD.
+2. **Decided 2026-12-11: a PWA on Netlify with a static front end, Netlify Functions for the Claude and GitHub calls, and no other servers.** This replaces the PRD's Supabase backend; data goes in Netlify Blobs through Functions. Doc 03 still describes the Supabase split and is to be updated by the software-architect (see [expert-roster](expert-roster.md)).
 3. **The Agent Console is server-mediated:** the Claude API and GitHub are called only from Netlify Functions, and keys live in Netlify env vars (Functions scope). The browser holds only an HttpOnly session cookie.
 4. **The password gate is app-level** (scrypt hash in an env var, sessions in Netlify Blobs), because Netlify's own password protection requires Pro and protects the whole site.
 5. **Agents can only *propose* changes.** A path allow-list and deny-list is enforced at proposal **and** approval time. One atomic commit happens through the Git Database API after **Approve**, and the push to `main` triggers the Netlify redeploy.
