@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { createScorecardHandler } from '../../netlify/lib/scorecard-handler.mjs';
+import { config } from '../../netlify/functions/scorecard.mjs';
 import { score } from '../../src/lib/scorecard/index.js';
 
 const URL_ = 'https://fanm.example/api/scorecard';
@@ -270,6 +271,13 @@ describe('POST /api/scorecard', () => {
       await handler(post({ answers: ANSWERS }), ctx);
       await handler(post({ answers: ANSWERS }, { headers: { Origin: 'null' } }), ctx);
       expect(spy).not.toHaveBeenCalled();
+    });
+  });
+
+  it('exports the path and the exact rate limit config', () => {
+    expect(config).toEqual({
+      path: '/api/scorecard',
+      rateLimit: { windowLimit: 30, windowSize: 60, aggregateBy: ['ip', 'domain'] },
     });
   });
 });

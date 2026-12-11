@@ -118,12 +118,15 @@ The service worker serves `/index.html` for navigations to `/` and `/scorecard` 
   import { getStore } from '@netlify/blobs';
   import { createScorecardHandler } from '../lib/scorecard-handler.mjs';
   export default createScorecardHandler({ getStore: () => getStore('scorecards') });
-  export const config = { path: '/api/scorecard' };
+  export const config = {
+    path: '/api/scorecard',
+    rateLimit: { windowLimit: 30, windowSize: 60, aggregateBy: ['ip', 'domain'] },
+  };
   ```
 - `netlify/lib/scorecard-handler.mjs` exports `createScorecardHandler({ getStore, now = () => new Date(), newId = randomUUID })`. It returns `async (req, context) => Response`. `getStore` is called **inside** the request, not at module load, so tests can import the module without Netlify env.
 - `netlify/lib/` also holds `validate.mjs` (request validation), `keys.mjs` (key builder, copied from `knowledge/software-architect/examples/02-blobs-keys/keys.mjs` and cut down to the `scorecards` store) and `http.mjs` (the JSON response helper with the headers in §5.5).
 - **Don't set `config.method`.** The handler checks the method itself, so the 405 response, and its test, behave the same locally and on Netlify.
-- **Rate limit (needs `netlify-engineer` to confirm):** if code-based rate limiting is available on the site's plan, add `rateLimit: { windowLimit: 30, windowSize: 60, aggregateBy: ['ip', 'domain'] }` to `config`. Netlify counts the IPs itself, so we never see or store one. If it isn't available, v1 ships without it (residual risk: Blobs write spam, see §11).
+- **Rate limit: set.** `config.rateLimit = { windowLimit: 30, windowSize: 60, aggregateBy: ['ip', 'domain'] }`. Netlify counts the IPs itself, so we never see or store one. **Unverified until the first Deploy Preview** (`netlify-engineer` confirms the shape and that the site's plan enforces it). If it isn't enforced, the residual risk is Blobs write spam (see §11).
 
 ### 5.2 Request
 
@@ -154,7 +157,7 @@ Origin: https://<same origin as the page>
 | 1 | `req.method === 'POST'` | **405**, `Allow: POST` |
 | 2 | `Origin` header is present and equals `new URL(req.url).origin` | **403** `forbidden_origin` |
 | 3 | `Content-Type` starts with `application/json` | **415** `unsupported_media_type` |
-| 4 | `Content-Length`, if sent, is ≤ **2048**; then read `await req.text()` and its UTF-8 byte length is ≤ **2048** | **413** `payload_too_large` |
+| 4 | `Content-Length`, if sent and numeric, is ≤ **2048** (a non-numeric `Content-Length` is ignored); then the real body size is enforced: the handler reads the stream through a capped reader (`readCapped`) and stops as soon as the body passes **2048** bytes | **413** `payload_too_large` |
 | 5 | `JSON.parse` succeeds and the result is a plain object | **400** `invalid_json` |
 | 6 | `answers` and `county` are valid (§5.2) | **400** `invalid_request`, plus `fields: ["answers.3", "county"]` (field names only, never values) |
 | 7 | Compute `score(answers)` from `src/lib/scorecard/` | (can't fail after step 6) |
