@@ -538,6 +538,10 @@ export const s15Calculator = {
     writerCost: "Grant writer cost per proposal",
     mastermindMonth: "Mastermind cost per month",
   },
+  errors: {
+    clamp: (min, max) => `Enter a number from ${min} to ${max}.`,
+    numbersOnly: "Numbers only. Enter digits, like 5 or 25.",
+  },
   disclaimer: "These are estimates to help you think, not quotes.",
   // PRD: "Save my numbers and join free". v1 stores no calculator numbers, so the button goes to the free score. Flagged.
   cta: "Get my free score",

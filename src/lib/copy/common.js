@@ -118,9 +118,25 @@ export const links = {
   scamTipFtcHref: "https://consumer.ftc.gov/articles/government-grant-scams",
 };
 
+// Consistent help (WCAG 3.2.6): same words, same place, in the footer of every page.
+// No real address exists yet, so this points to a clinic and a demo message instead.
+export const help = {
+  label: "Help",
+  line: "Questions? Ask at a funding clinic. The date is a SAMPLE for now.",
+  trigger: "How to ask a question",
+  demoMessage: "Demo: email help opens soon. Nothing is stored.",
+};
+
+// Stat tiles. The year comes from content/stats.json.
+export const statTile = {
+  dataYear: "Data year",
+  dataYearValue: (year) => `Data year: ${year}`,
+  dataYearUnknown: "Data year: not stated by the source",
+};
+
 export const trust = {
   noPromise: "Fanm points you to real programs. Lenders and funders make every decision.",
   scamTip: "Real grants never ask you to pay a fee to apply.",
 };
 
-export default { brand, a11y, nav, buttons, sample, reserve, notices, loading, empty, errors, links, trust };
+export default { brand, a11y, nav, buttons, sample, reserve, notices, loading, empty, errors, links, help, statTile, trust };
