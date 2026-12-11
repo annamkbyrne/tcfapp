@@ -464,7 +464,7 @@ export const s14Pricing = {
     unitAnnual: "a year",
     annualNote: "Save $99 a year. About 68¢ a day.",
     monthlyNote: "Or $249 a year, about 68¢ a day.",
-    why: "Why $29, in the full app: local listings checked by people, a live clinic every month, a pod that knows your numbers, and Givers who answer your asks.",
+    why: "Why $29, in the full app: local listings checked by people and a live clinic every month. You also get a pod that knows your numbers and Givers who answer your asks.",
     features: [
       "In the full app: all your Monday matches, first",
       "Full feed with deadline alerts",
