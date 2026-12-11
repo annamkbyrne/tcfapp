@@ -1,0 +1,35 @@
+/* Scorecard page. Plain CSS on Sable's tokens. No glass, no inline styles. */
+.sc-page { min-height: 100dvh; display: flex; flex-direction: column; }
+.sc-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: calc(var(--space-4) + var(--safe-top)) max(var(--gutter), var(--safe-left)) var(--space-4); }
+.sc-mark { font-size: 1.75rem; }
+.sc-main { width: 100%; max-width: 40rem; margin-inline: auto; padding: var(--space-5) max(var(--gutter), var(--safe-left)) calc(var(--space-8) + var(--safe-bottom)); display: grid; gap: var(--space-4); align-content: start; }
+.sc-main h1 { font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.75rem); }
+.sc-main h1:focus { outline: none; }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+legend { padding: 0; margin-bottom: var(--space-4); }
+legend h1 { margin: 0; }
+
+.answers { display: grid; gap: var(--space-2); }
+.answer { display: flex; align-items: center; gap: var(--space-3); min-height: var(--target); padding: var(--space-3) var(--space-4); background: var(--white); border: var(--border) solid var(--taupe); cursor: pointer; }
+.answer input { width: 1.5rem; height: 1.5rem; flex: none; accent-color: var(--forest); margin: 0; }
+.answer.is-selected { border: 2px solid var(--forest); background: var(--bone); font-weight: 500; }
+.answer:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 3px; }
+
+.meter { appearance: none; -webkit-appearance: none; width: 100%; height: 0.5rem; border: var(--border) solid var(--ink); background: var(--bone); display: block; }
+.meter::-webkit-progress-bar { background: var(--bone); }
+.meter::-webkit-progress-value { background: var(--forest); }
+.meter::-moz-progress-bar { background: var(--forest); }
+
+.btn[aria-disabled="true"] { background: var(--bone); color: var(--taupe); border-color: var(--taupe); cursor: not-allowed; }
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.r-block { display: grid; gap: var(--space-2); }
+.r-block h2 { margin: 0; }
+.r-score { font-size: clamp(2.25rem, 1.5rem + 4vw, 3.5rem); margin: 0; }
+.r-stage { font-size: var(--text-h3); margin: 0; }
+.r-headline { font-size: var(--text-h3); margin: 0; }
+.fixes { margin: 0; padding-left: var(--space-5); display: grid; gap: var(--space-3); }
+.plan-card { padding: var(--space-5); }
+.plan-card h2 { color: var(--paper); }
+.r-plan-name { font-size: var(--text-h3); font-weight: 500; margin: 0 0 var(--space-2); }
+.notice { margin: 0; padding: var(--space-3) var(--space-4); border: var(--border) solid var(--ink); background: var(--bone); max-width: none; }
+.save-status:empty { display: none; }
