@@ -1,7 +1,7 @@
 # SPEC: The Fanm Collective v1
 
-Owner: `software-architect` (Mireille). Written 2026-12-11. Status: **v1 design, ready to build.**
-Sources: `PRD.md` Part VII §1–3 and Part V Decision #13, `docs/plan/v1-plan.md` ("Decisions already made"), `docs/03-architecture-netlify.md`, `knowledge/software-architect/`.
+Owner: `software-architect` (Mireille). Written 2026-12-11. Status: **updated for v1.1, 2026-12-11.** Section numbers are kept from v1. v1.1 changes are marked **(v1.1)**.
+Sources: `PRD.md` Part VII §1–3 and Part V Decision #13, `docs/plan/v1-plan.md` ("Decisions already made"), `docs/plan/v1.1-product.md` §0 (its rulings win for v1.1), `docs/security/v1.1-notes.md`, `docs/03-architecture-netlify.md`, `knowledge/software-architect/`.
 
 This file is the technical source for builders. If it disagrees with the PRD on **product** behaviour, PRD Part VII wins: raise it with `product-lead`. If it disagrees with the PRD on **stack**, this file and `CLAUDE.md` win, because the architecture decision replaced Supabase.
 
@@ -12,6 +12,8 @@ This file is the technical source for builders. If it disagrees with the PRD on 
 - A static React/Vite PWA served by Netlify's CDN, with two routes: the landing page at `/` and the Scorecard at `/scorecard`.
 - One Netlify Function, `POST /api/scorecard`, re-computes the Scorecard result and saves an **anonymous** record to Netlify Blobs.
 - PWA basics: a manifest, icons, a service worker and an offline shell.
+
+**(v1.1)** Two more static routes: `/resources`, a filterable list read from the bundled `content/resources.json` (§8.1), and `/partners`, a content-only page linked from the footer. The Scorecard no longer has a details step (no name or email fields anywhere), and the county is an unscored Question 9. Saving is silent. **No new Function, store or third-party origin**, and the Function contract is unchanged.
 
 **Not in v1:** accounts and sign-in, email of any kind, Claude or any other third-party API, the Agent Console, the feed, payments, analytics, and stored forms (Reserve, Giver, Sponsor, newsletter, waitlist). Section 10 lists the decisions behind this.
 
@@ -63,7 +65,7 @@ This matches the ownership table in `docs/plan/v1-plan.md`. Only the owner edits
 │   ├── lib/copy/**                 copywriter (landing.js, scorecard.js, common.js)
 │   ├── styles/**                   ui-designer-apple-liquid-glass (tokens, fonts, glass, base, app)
 │   └── pwa/**                      pwa-engineer (register.js exports registerSW())
-├── content/                        content-curator (stats.json, README.md)
+├── content/                        content-curator (stats.json, resources.json, README.md, resources.README.md)
 ├── netlify/
 │   ├── functions/scorecard.mjs     api-integration-engineer
 │   └── lib/**                      api-integration-engineer (handler, validation, keys, http helpers)
@@ -81,7 +83,7 @@ This matches the ownership table in `docs/plan/v1-plan.md`. Only the owner edits
 ```
 
 Rules:
-- `src/` code imports `content/stats.json` with a relative import, so Vite bundles it. Nothing fetches it at run time.
+- `src/` code imports `content/stats.json` and `content/resources.json` with relative imports, so Vite bundles them. Nothing fetches them at run time. **(v1.1)** `resources.json` is imported in one place only: the adapter in §8.1.
 - `netlify/lib/` may import `src/lib/scorecard/`, and only that from `src/`. Netlify's esbuild bundler includes it in the function bundle, so `included_files` isn't needed.
 - No file in `src/` imports from `netlify/`.
 - **No owner yet:** `public/fonts-LICENSE` and `public/robots.txt`. v1 keeps the OFL notice as a comment in `src/styles/fonts.css`, and `@fontsource` ships the licence in `node_modules`. If a separate file is wanted, the orchestrator assigns it.
@@ -92,22 +94,36 @@ Rules:
 |---|---|---|
 | `/` | `dist/index.html` (static) | Landing, the 20 sections in Part VII §2 order |
 | `/scorecard` | rewrite to `/index.html`, status 200 | React Router renders the Scorecard |
+| `/resources` **(v1.1)** | rewrite to `/index.html`, status 200 | Optional query `?stage=&county=&type=`, fixed lists only (§8.1) |
+| `/partners` **(v1.1)** | rewrite to `/index.html`, status 200 | Content only: no form, no input, no data collection. Linked from the footer only |
 | `/api/scorecard` | Function (`config.path`) | POST only |
 | `/assets/*`, `/sw.js`, `/manifest.webmanifest`, `/icons/*` | static | |
 | anything else | Netlify's 404 | |
 
-**SPA fallback: one explicit rewrite, no catch-all.**
+**SPA fallback: one explicit rewrite per route, no catch-all.**
 
 ```toml
 [[redirects]]
   from = "/scorecard"
   to = "/index.html"
   status = 200
+
+[[redirects]]
+  from = "/resources"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/partners"
+  to = "/index.html"
+  status = 200
 ```
+
+Netlify matches the redirect path without its query string, so `/resources?stage=launch` hits the `/resources` rule.
 
 Why there's no `/*` rule: with only an explicit rule, a fallback can never shadow `/api/*` or `/.netlify/*`, whatever order Netlify applies to function paths and redirects. I couldn't re-check that order against docs.netlify.com in this session (the host wasn't reachable), and this design doesn't depend on it. When a new route is added, it gets its own rule.
 
-The service worker serves `/index.html` for navigations to `/` and `/scorecard` when offline (see §9).
+The service worker serves `/index.html` for navigations to `/`, `/scorecard`, `/resources` and `/partners` when offline. It matches on pathname only and keeps one `/index.html` cache key, so no URL with `?` is ever a cache key (security Q-5; see §9).
 
 ## 5. Function contract: `POST /api/scorecard`
 
@@ -145,10 +161,10 @@ Origin: https://<same origin as the page>
 | Field | Rule |
 |---|---|
 | `answers` | Required object with **exactly** keys `"1"`–`"8"`. Each value is a string that is an option id in `QUESTIONS[q].options` (`src/lib/scorecard/index.js`). Use `points()`/`isValidAnswers()` from that module; don't copy the option lists. Missing, extra or unknown keys or values give 400. |
-| `county` | Optional. One of `"miami-dade"`, `"broward"`, `"palm-beach"`, `"elsewhere"`, or `null`/absent (stored as `null`). Anything else gives 400. These four values match the email-step select (Part VII §3). The copywriter owns the labels. |
+| `county` | Optional. One of `"miami-dade"`, `"broward"`, `"palm-beach"`, `"elsewhere"`, or `null`/absent (stored as `null`). Anything else gives 400. The copywriter owns the labels. **(v1.1)** The values come from Question 9 (unscored): Miami-Dade, Broward, Palm Beach, "Somewhere else in Florida" → **`"elsewhere"`**, and "I'd rather not say" → county omitted. Product ruling 3 says "Somewhere else" sends `other`, but the built validator (`netlify/lib/validate.mjs`) accepts `elsewhere` and returns 400 for `other`. The contract is unchanged, so the client sends `elsewhere`. |
 | anything else | **Ignored and never stored**: `score`, `stage`, `topFixes`, `firstName`, `email`, or any other field. A client-sent score is never trusted or echoed. |
 
-**First name and email are not sent.** The email step still collects them in the browser, enables the button only with a name and a valid email (Part VII §3), and uses the name and county for the results greeting. But they stay in React state, and the submit client sends only `answers` and `county`. If an older or tampered client sends them, the server drops them (see the rule above). Section 7 gives the reasoning.
+**First name and email are not sent.** **(v1.1)** They aren't collected either: the details step is removed, and no route has a name or email field. `/scorecard` opens on Question 1 and shows "Question N of 9". Question 9 is the county: unscored, the same one-tap pattern as the others, and `src/lib/scorecard/` is untouched. The request is still exactly `{ answers, county }`. If an older or tampered client sends `firstName`/`email`, the server drops them (see the rule above), and the function tests that prove this stay. Section 7 gives the reasoning.
 
 ### 5.3 Processing order (first failure wins)
 
@@ -199,13 +215,16 @@ X-Content-Type-Options: nosniff
 
 Each request writes one line: `{"fn":"scorecard","requestId":"<context.requestId>","status":201}`. Never log the body, the answers, the county, the Origin value, the IP or the user agent. If a Blobs write fails, log `{"fn":"scorecard","requestId":…,"status":503,"cause":"blobs_write"}`, with the error's `name` only.
 
-### 5.7 Client behaviour (`src/features/scorecard/`)
+### 5.7 Client behaviour (`src/features/scorecard/`) **(v1.1: silent save)**
 
-- On submit, `fetch('/api/scorecard', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body })`, with a 10-second `AbortController` timeout.
-- **201:** show the server's result. (It always equals the local result. If it ever differs, show the server's.)
-- **Network error, timeout, 429 or 503:** show the result computed locally by the same `score()`, plus the offline or save-failed message from `src/lib/copy/`, plus a **Try again** button that re-sends the same body. The pending body lives in React state only.
-- **400, 403, 413 or 415:** these are bugs, not user errors. Show the local result and the generic save-failed message, with no retry loop.
-- Nothing from the Scorecard is written to `localStorage`, `sessionStorage`, IndexedDB or the Cache API in v1.
+- After Question 9, show the results **at once** from the local `score()`. Saving never blocks or changes what she sees.
+- Then send the save fire-and-forget: `fetch('/api/scorecard', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body })`, with a 10-second `AbortController` timeout.
+- **201:** if the server's result differs from the local one (it shouldn't), switch to the server's, silently.
+- **Network error, timeout, 429 or 503:** **one** automatic retry, made on the next `online` event (or straight away if `navigator.onLine` is already true when the failure happens). If that retry fails too, drop it. There's no second retry and no loop. The pending body lives in React state only and is gone on Retake, on navigating away or on reload.
+- **400, 403, 413 or 415:** bugs, not user errors. No retry.
+- **No UI for the save at all:** no banner, spinner, "Saved", error text or Try again button. The Retake pending-save confirm is removed. The privacy line says "we may save", not "we saved", so it stays true when a save fails.
+- **No browser storage of any kind.** Nothing from the Scorecard or `/resources` is written to `localStorage`, `sessionStorage`, IndexedDB, cookies or the Cache API. (v1.1 product ruling 6: an opt-in "remember my result" is a possible v1.2 item, and needs security's conditions L1–L9 first.)
+- The results page links to `/resources?stage=<stage>&county=<county>`, built from the result's enum values only (security Q-6). County is omitted when she didn't give one.
 
 ## 6. Shared scoring: `src/lib/scorecard/index.js`
 
@@ -292,11 +311,47 @@ Required function tests (Decision 10, no Netlify login): a valid save (201, reco
 
 ## 8. Front end
 
-- React 19, React Router 7 (`createBrowserRouter`, routes `/` and `/scorecard`) and Vite 8, as in `package.json`.
+- React 19, React Router 7 (`createBrowserRouter`, routes `/`, `/scorecard`, `/resources` and `/partners`) and Vite 8, as in `package.json`.
 - Copy comes only from `src/lib/copy/`, with no inline strings. Stats come only from `content/stats.json`, each with its source link and verified date. Records with `status: "drop"` aren't rendered.
 - `VITE_DEMO_MODE` is the only `VITE_` variable. It's read as `import.meta.env.VITE_DEMO_MODE === 'true'` and controls SAMPLE labels and demo notices. Nothing secret is ever behind a `VITE_` name.
 - Paid buttons show the demo message (§10.2). Join free, newsletter and Giver/Sponsor CTAs store nothing in v1: they route to `/scorecard` or show the same demo-style message the copywriter supplies.
 - **Fonts:** self-hosted through `@fontsource/*` imports in `src/styles/fonts.css`, so Vite emits them to `/assets/`. **`vite.config.js` must set `build.assetsInlineLimit: 0`** (`frontend-builder`). Otherwise Vite inlines small font files as `data:` URIs, which `font-src 'self'` blocks.
+- **(v1.1)** `/partners` has no form, no input and no prefilled `mailto:`. A plain `mailto:` to a Fanm address is fine. Any logo is self-hosted and labelled SAMPLE if invented.
+
+### 8.1 `/resources` and `content/resources.json` **(v1.1)**
+
+**The data module.** `content/resources.json` is owned by `content-curator`. Its exact field names are in `content/resources.README.md`, and the file's names win. At a high level it holds file metadata (`version`, `checked_date`, `rule`, `fixes_key` …), a `resources[]` array and `leads_not_added[]`. Each resource record has:
+- identity: `id`, `name`, `org`;
+- tags: `type`, `counties[]`, `stages[]` (stage ids from `src/lib/scorecard/`), `fixes[]` (not used for matching in v1.1);
+- display text: `amount`, `cost`, `eligibility` (the provider's own words);
+- provenance: `url`, `source_quote`, `verified`, `verifier`, `verification`;
+- state: `status` (`live` or `drop`), `drop_code`, `drop_reason`, `notes`.
+
+It's bundled at build time and read-only at run time. There's no fetch, no Function and no `connect-src` change.
+
+**Treated as untrusted input.** `content/**` is on the future Agent Console write allow-list, so a prompt-injected agent could one day propose an edit to it. Every read therefore goes through **one adapter** (`src/features/resources/adapter.js`, owned by `frontend-builder`), and nothing else imports the JSON. The adapter:
+- keeps only records with `status: "live"`;
+- validates each record, and **drops** any that fails, without throwing:
+  - `id` matches `^[a-z0-9-]{3,64}$` and is unique;
+  - `type`, `stages` and `counties` are in their fixed lists;
+  - `verified` is `YYYY-MM-DD` and not in the future;
+  - every string is plain text, at most 300 characters (eligibility and quote may be longer, with a cap the adapter documents), with no `<` and no Markdown links;
+  - `url` (and any other link field) is **`https:` only**, checked with `isHttps()`. That means no `javascript:`, `data:`, `http:`, IP-literal hosts or URL shorteners;
+- returns frozen plain objects with only the fields the UI uses.
+
+Rendering is text only (no `dangerouslySetInnerHTML`). Outbound links use `target="_blank" rel="noopener noreferrer"` plus the "opens in a new tab" text. There are no remote images or embeds per entry. The same rules run as a CI schema test in `tests/unit/`, with a negative fixture for each forbidden value (security RJ-1 to RJ-3, mapped to the file's real field names).
+
+**Query string.** `/resources` reads `stage`, `county` and `type` with `URLSearchParams`:
+- Each is accepted only if it's in its fixed list:
+  - `stage`: the 5 stage ids;
+  - `county`: the 4 county ids;
+  - `type`: the type groups product-lead defines over the file's `type` values.
+- Anything else, or a repeated parameter, is ignored and means "all". The parser never throws.
+- Raw query values are never rendered, nor put in `document.title`, an `href`, a `className` or a `key`. Only the matched enum is used, and its label comes from `src/lib/copy/`.
+- There are no redirect parameters.
+- Nothing from the query is stored.
+
+Filtering is by stage, county and type only. **There is never a race field in the data or the filters** (security RJ-5). The filters show only when product ruling 8's threshold is met (at least 8 live records, and only for a select that would actually change the list).
 
 ## 9. Security headers and CSP (for `netlify-engineer`; reviewed by `security-engineer`)
 
@@ -313,7 +368,8 @@ Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
 - **No `'unsafe-inline'`** for scripts or styles. `index.html` has no inline `<script>` or `<style>`. React `style={{…}}` props are set through the DOM, which `style-src` doesn't block. Inline `style="…"` attributes in `index.html` are not allowed.
 - `img-src data:` is allowed for small inlined SVGs. Nothing else needs `data:`.
 - Cache headers: `/sw.js` `no-cache`; `/manifest.webmanifest` `no-cache`; `/assets/*` `public, max-age=31536000, immutable`; `/index.html` is left at Netlify's default (must-revalidate).
-- The service worker never caches `/api/*` or `/.netlify/*` (network-only), and caches only same-origin GETs.
+- The service worker never caches `/api/*` or `/.netlify/*` (network-only), and caches only same-origin GETs. **(v1.1)** Offline navigation covers `/`, `/scorecard`, `/resources` and `/partners`, matched on pathname. Every navigation uses the single `/index.html` cache key, and no URL with `?` is ever a cache key.
+- **(v1.1)** The CSP and headers are unchanged. The `/*` header block covers the new routes. Outbound program links are navigations, which the CSP doesn't govern. Keep `Referrer-Policy: strict-origin-when-cross-origin` so program sites never see the `/resources` query.
 
 ## 10. Rulings
 
@@ -348,6 +404,9 @@ v1 stays a PWA. No requirement in v1 needs App Store presence or a native-only A
 | Unverified Netlify details (redirect and function-path order, `rateLimit` plan availability, `req.url` host) | A route or check behaves differently in production | The design doesn't rely on route order. `netlify-engineer` checks the rest on the first Deploy Preview | low |
 | Blobs outage | Save fails | The client shows the local result plus retry. Nothing is lost that matters | low |
 | Retention job not built in time | Records kept longer than 12 months | Tracked in §12 with a date | low |
+| **(v1.1)** A tampered `resources.json` (a future Console edit or a bad commit) adds a `javascript:` link, HTML or a scam entry | XSS, phishing, harm to founders | The adapter drops invalid records, rendering is text only with https links only, a CI schema test, and scam screening by content-curator | low |
+| **(v1.1)** Reflected query values on `/resources` | XSS | Enum-only parsing, no raw value rendered, CSP `script-src 'self'` | none known |
+| **(v1.1)** Stage and county in Netlify's request logs when a filtered URL is loaded directly | Low-sensitivity data at the platform | Enums only, nothing identifying. Client-side navigation sends no request | Low. Needs the user to accept it (security §4) |
 
 ## 12. Open items for the user and other owners
 
@@ -357,6 +416,9 @@ v1 stays a PWA. No requirement in v1 needs App Store presence or a native-only A
 4. **`netlify-engineer`:** confirm the `config.rateLimit` shape and plan availability; on the first Deploy Preview, confirm that `new URL(req.url).origin` equals the browser's `Origin`.
 5. **`security-engineer`:** review §5 and §9 in the v1 threat model.
 6. **`api-integration-engineer`:** the `scorecards-retention` scheduled function before 2027-12-01.
+7. **(v1.1) `product-lead` and `frontend-builder`:** the "Somewhere else in Florida" answer sends `elsewhere`, not `other` (§5.2). Changing the wire value would mean a Function change and a re-review.
+8. **(v1.1) User:** accept the Low residual risk that stage and county appear in Netlify's request logs for direct loads of a filtered `/resources` URL.
+9. **(v1.1) `security-engineer`:** RJ-1 names fields (`eligibility_summary`, `verified_date`, `source_url`) that differ from the file's real names (`eligibility`, `verified`, `url`/`source_quote`). §8.1 applies the controls to the real names. Please confirm the mapping.
 
 ## 13. Build script contract (Decision 9)
 

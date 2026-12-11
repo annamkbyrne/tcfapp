@@ -1,6 +1,6 @@
 // Static server for the release gate. `vite preview` cannot do what Netlify does, so this does:
 //  - serves dist/ (run `npm run build` first)
-//  - rewrites /scorecard to /index.html (status 200), exactly one rule, like netlify.toml
+//  - rewrites the exact routes in netlify.toml [[redirects]] (status 200) to /index.html, parsed from the file; no catch-all
 //  - sends the headers declared in netlify.toml (parsed from the file, so the CSP under test is the real one)
 //  - answers POST /api/scorecard by calling the REAL handler (netlify/lib/scorecard-handler.mjs) with an in-memory store
 //  - GET /__test/records lists what the handler stored (test-only; not part of the product)
@@ -39,6 +39,22 @@ function parseHeaders(toml) {
   return rules;
 }
 const RULES = parseHeaders(readFileSync(join(ROOT, 'netlify.toml'), 'utf8'));
+// ---- netlify.toml [[redirects]] blocks: exact 200 rewrites only (from, to, status) ----
+function parseRewrites(toml) {
+  const out = new Map();
+  let cur = null;
+  for (const raw of toml.split('\n')) {
+    const line = raw.trim();
+    if (line === '[[redirects]]') { cur = {}; continue; }
+    if (line.startsWith('[')) { if (cur?.from && cur.to && cur.status === '200') out.set(cur.from, cur.to); cur = null; continue; }
+    if (!cur || !line || line.startsWith('#')) continue;
+    const m = line.match(/^(from|to|status)\s*=\s*"?([^"\s]*)"?\s*(#.*)?$/);
+    if (m) cur[m[1]] = m[2];
+  }
+  if (cur?.from && cur.to && cur.status === '200') out.set(cur.from, cur.to);
+  return out;
+}
+const REWRITES = parseRewrites(readFileSync(join(ROOT, 'netlify.toml'), 'utf8'));
 const globToRe = (g) => new RegExp('^' + g.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*') + '$');
 const headersFor = (path) => Object.assign({}, ...RULES.filter((r) => globToRe(r.for).test(path)).map((r) => r.values));
 
@@ -91,8 +107,8 @@ const server = createServer(async (req, res) => {
     }
     if (path.startsWith('/.netlify/') || path.startsWith('/api/')) return send(res, 404, { 'content-type': 'text/plain', ...headersFor(path) }, 'Not found');
 
-    // The only SPA rule in netlify.toml: /scorecard -> /index.html (200).
-    let file = path === '/scorecard' ? '/index.html' : path === '/' ? '/index.html' : path;
+    // SPA rules come from netlify.toml [[redirects]] (exact paths, 200 -> /index.html). No catch-all.
+    let file = REWRITES.get(path) ?? (path === '/' ? '/index.html' : path);
     const abs = normalize(join(DIST, decodeURIComponent(file)));
     if (abs !== DIST && !abs.startsWith(DIST + sep)) return send(res, 400, {}, 'Bad path');
     let s = null;
@@ -105,7 +121,7 @@ const server = createServer(async (req, res) => {
       if (m) data = Buffer.from(data.toString('utf8').replace(/const BUILD_ID = "[^"]*"/, `const BUILD_ID = "${m[1]}"`));
     }
     const type = TYPES[extname(abs)] || 'application/octet-stream';
-    return send(res, 200, { 'content-type': type, ...headersFor(path), ...(path === '/scorecard' ? headersFor('/scorecard') : {}) }, req.method === 'HEAD' ? undefined : data);
+    return send(res, 200, { 'content-type': type, ...headersFor(path), }, req.method === 'HEAD' ? undefined : data);
   } catch (err) {
     realLog('e2e server error', err?.message);
     send(res, 500, {}, 'Server error');

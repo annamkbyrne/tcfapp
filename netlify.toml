@@ -15,10 +15,20 @@
   directory = "netlify/functions"
   node_bundler = "esbuild"
 
-# SPA route. One explicit rewrite and NO "/*" catch-all, so nothing can shadow
-# /api/* or /.netlify/*. A new client route gets its own rule here.
+# SPA routes. One explicit rewrite per route and NO "/*" catch-all, so nothing can
+# shadow /api/* or /.netlify/*. A new client route gets its own rule here.
 [[redirects]]
   from = "/scorecard"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/resources"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/partners"
   to = "/index.html"
   status = 200
 

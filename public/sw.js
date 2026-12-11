@@ -6,7 +6,9 @@
  * Rules:
  *  - /api/* and /.netlify/* are never touched (network-only): no sessions, chat, jobs or Scorecard data in the cache.
  *  - Only same-origin GETs for static files are cached. No answers, names or emails are ever cached.
- *  - Offline navigation fallback only for "/" and "/scorecard" (both served by /index.html).
+ *  - Offline navigation fallback only for "/", "/scorecard", "/resources" and "/partners" (all served by /index.html).
+ *    Matched by url.pathname ONLY. The shell is stored under the single key "/index.html", so no URL and no
+ *    query string (/?source=pwa, /resources?stage=launch) is ever a cache key (security note v1.1 Q-5).
  *  - No skipWaiting on install. The page sends "SKIP_WAITING" only when she taps Refresh.
  */
 const BUILD_ID = "__BUILD_ID__";
@@ -15,7 +17,7 @@ const SHELL_CACHE = "fanm-shell-" + BUILD_ID;
 const RUNTIME_CACHE = "fanm-runtime-v1";
 const RUNTIME_MAX_ENTRIES = 60;
 const APP_SHELL = "/index.html";
-const OFFLINE_ROUTES = new Set(["/", "/scorecard", "/scorecard/"]);
+const OFFLINE_ROUTES = new Set(["/", "/scorecard", "/scorecard/", "/resources", "/resources/", "/partners", "/partners/"]);
 const NAV_TIMEOUT_MS = 4000; // on patchy venue Wi-Fi, fall back to the cached shell after 4 s
 const RUNTIME_PATHS = [/^\/assets\//, /^\/icons\//, /^\/fonts\//, /^\/manifest\.webmanifest$/];
 
