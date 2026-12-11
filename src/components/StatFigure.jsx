@@ -1,4 +1,4 @@
-import { landing } from '../lib/copy/index.js';
+import { common, landing } from '../lib/copy/index.js';
 import { formatVerified } from '../lib/stats.js';
 
 /**
@@ -14,7 +14,7 @@ export function StatFigure({ stat }) {
         <span className="stat-claim">{stat.claim}</span>
         <span className="source stat-source">
           <a href={stat.source_url} target="_blank" rel="noopener noreferrer">
-            {L.sourceLink(stat.source_name)}<span className="sr-only"> ({landing.statLabels.newTab ?? 'opens in a new tab'})</span>
+            {L.sourceLink(stat.source_name)}<span className="sr-only"> ({common.a11y.opensNewTab})</span>
           </a>
         </span>
         <span className="source">{L.verifiedOn(formatVerified(stat.verified_date))}</span>

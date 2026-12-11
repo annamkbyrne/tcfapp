@@ -47,7 +47,7 @@ export const s02Hero = {
   // The lint allows this exact sentence only.
   headline: "Everything you need to get funded.",
   headlineAccent: "in one place. period.",
-  body: "Grants, loans and mentors in South Florida, matched to your business every Monday. A clear path to funding-ready. A circle of established founders who pass down what they know.",
+  body: "Grants, loans and mentors in South Florida, matched to your business. A clear path to funding-ready. A circle of established founders who pass down what they know.",
   emailLabel: "Your email",
   emailPlaceholder: "you@yourbusiness.com",
   // The button goes to /scorecard. The email is held in memory only and fills in the Scorecard email step.
@@ -145,7 +145,7 @@ export const s06HowItWorks = {
     {
       number: "02",
       title: "Get your matches,",
-      titleAccent: "every Monday",
+      titleAccent: "when we launch",
       body: "Grants, loans, mentors and programs matched to you, with who qualifies, the real deadline and the one next step that moves you forward.",
       meta: "Verified listings · Real deadlines",
     },
@@ -179,7 +179,7 @@ export const s08WhichOne = {
     label: "Builder",
     title: "I'm building",
     titleAccent: "my business",
-    body: "Get matched to local funding and your next step every Monday.",
+    body: "Get matched to local funding and your next step. Weekly matches come with the full app.",
     cta: "Get my free matches",
   },
   giver: {
@@ -448,7 +448,7 @@ export const s14Pricing = {
     price: "$0",
     tagline: "For just looking.",
     features: [
-      "A Monday email with your top 3 matches",
+      "In the full app: a Monday email with your top 3 matches",
       "Resource directory",
       "New listings 7 days after members",
       "3 funding-assistant questions a month",
@@ -464,9 +464,9 @@ export const s14Pricing = {
     unitAnnual: "a year",
     annualNote: "Save $99 a year. About 68¢ a day.",
     monthlyNote: "Or $249 a year, about 68¢ a day.",
-    why: "Why $29: local listings checked by people, a live clinic every month, a pod that knows your numbers, and Givers who answer your asks.",
+    why: "Why $29, in the full app: local listings checked by people, a live clinic every month, a pod that knows your numbers, and Givers who answer your asks.",
     features: [
-      "All your Monday matches, first",
+      "In the full app: all your Monday matches, first",
       "Full feed with deadline alerts",
       "Unlimited funding assistant",
       "Monthly live clinic",
@@ -714,7 +714,7 @@ export const s20Footer = {
   newsletter: {
     title: "Get funding deadlines",
     titleAccent: "in your inbox.",
-    body: "Every Monday: South Florida deadlines and one next step.",
+    body: "When we launch: South Florida deadlines and one next step, by email.",
     emailLabel: "Email",
     emailPlaceholder: "you@yourbusiness.com",
     cta: "Subscribe",
@@ -724,8 +724,7 @@ export const s20Footer = {
     inside: { title: "Inside", links: ["How it works", "What you get", "Pricing"] },
     collective: { title: "Collective", links: ["About", "Become a Giver", "Partners and investors"] },
     follow: { title: "Follow", links: ["Instagram", "LinkedIn", "TikTok"] },
-    // No Privacy link: v1 has no privacy page. The inline line below says what is saved.
-    legal: { title: "Legal", links: ["Terms", "Guidelines"] },
+    // No Legal column: v1 has no Privacy, Terms or Guidelines pages. The inline line below says what is saved.
   },
   privacyNote: "The Scorecard saves only your score, stage and county. Your name and email stay on your device.",
   // Link text that makes sense alone, for screen readers.

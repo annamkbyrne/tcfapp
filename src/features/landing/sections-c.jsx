@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { landing } from '../../lib/copy/index.js';
-import { LIMITS, clamp, compare, money } from '../../lib/calculator.js';
+import { GRANT_ADDON_FEE, LIMITS, clamp, compare, money } from '../../lib/calculator.js';
 import { Arrow } from '../../components/Arrow.jsx';
 import { useDemo } from '../../components/DemoDialog.jsx';
 import { Head, Section } from './Section.jsx';
@@ -136,7 +136,7 @@ export function Calculator() {
           <NumberField label={C.inputs.hourValue} value={v.hourlyValue} limits={LIMITS.hourlyValue} onChange={set('hourlyValue')} prefix="$" />
           <details className="assumptions">
             <summary>{C.assumptionsTitle}</summary>
-            <p>{C.assumptions(money(v.writerCost), money(v.mastermindMonth), money(750))}</p>
+            <p>{C.assumptions(money(v.writerCost), money(v.mastermindMonth), money(GRANT_ADDON_FEE))}</p>
             <NumberField label={C.assumptionInputs.writerCost} value={v.writerCost} limits={LIMITS.writerCost} onChange={set('writerCost')} prefix="$" />
             <NumberField label={C.assumptionInputs.mastermindMonth} value={v.mastermindMonth} limits={LIMITS.mastermindMonth} onChange={set('mastermindMonth')} prefix="$" />
           </details>
