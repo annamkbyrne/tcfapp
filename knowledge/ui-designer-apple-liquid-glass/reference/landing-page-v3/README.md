@@ -63,5 +63,8 @@ Opening it straight in a browser also works.
 
 ## How Sable should use this
 - Start from these tokens, contrast pairs and section backgrounds. Re-check any new text and background pair with `../../examples/01-palette-contrast/contrast.mjs`.
-- **Open decision:** V3 is deliberately flat (square corners, no shadows, no blur), while this agent's brief is an Apple Liquid Glass style. Part VII wins for the marketing landing page. Glass belongs in the app shell (tab bar, sheets, sticky bars) only if the user agrees; raise it through the orchestrator rather than restyling V3. Wherever glass is added, follow `../../examples/02-glass-css` (solid fallback first) and `03-glass-worst-case`.
+- **Decision (user, 2026-12-11): use glass where it makes sense.** V3 keeps its flat look (square corners, 1px rules, solid section colours); glass is a layer on top, not a restyle. Use it where content scrolls underneath a control, and keep solid surfaces everywhere else:
+  - **Use glass:** the sticky header, the mobile sticky "Join free" bar, the in-app tab bar, sheets and dialogs (Scorecard, Ask, approve), menus and popovers, toasts, and the sticky CTA on the Scorecard.
+  - **Keep solid:** section backgrounds, cards, pricing, stats, body text areas, the hero, and anything over the Fanm dusk gradient. Never put glass behind long reading text.
+  - **Every glass surface:** a solid fallback first, solid under `prefers-contrast: more` and `data-surfaces="solid"` (iOS ignores `prefers-reduced-transparency`), a worst-case contrast check (tint alpha of at least 0.53 light and 0.63 dark), and square corners and 1px rules to match V3. Follow `../../examples/02-glass-css` and `03-glass-worst-case`.
 - Fix proposals to hand off: the Taupe-on-Blush label, a 12px floor for labels, larger slider dots, and self-hosting both Playfair files.

@@ -62,6 +62,7 @@ Opening it straight in a browser also works.
 - The rest is in line with the PRD: no first/only claims; the FAQ says plainly that Fanm doesn't guarantee funding; "No program here is restricted by race"; and fictional logos and people are labelled.
 
 ## How Wren should use this
+- **Decision (user, 2026-12-11): glass where it makes sense.** That means controls that float over scrolling content: the sticky header and "Join free" bar, the tab bar, sheets and dialogs, menus and toasts. Sections and cards stay solid. Glass never changes the flow: same order, focus and targets, and the sticky bars must never cover the focused element (WCAG 2.4.11).
 - This is the funnel the app has to continue: hero email → **Get my free matches**, Scorecard band → **Get my free score** (`/scorecard`), and the Builder, Giver and Sponsor paths. Keep CTA wording consistent with these first-person labels (Part VII copy rules).
 - Interaction fixes to specify:
   - a keyboard path for the swipe cards (see `../../docs/05-hig-accessibility-for-flows.md`)
