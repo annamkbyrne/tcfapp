@@ -20,11 +20,15 @@ A list of funding and readiness resources for founders of for-profit businesses 
 | `url` | Official https page (primary source only, never social media) |
 | `source_quote` | Short verbatim quote from that page, or `null` if the page was not read |
 | `verified` | Date (YYYY-MM-DD) someone opened the official page and checked it. `null` if not |
+| `fee_screen`, `fee_screened` | The scam screen result in words, and the date. Live records: no application fee stated, no guarantee, official site. Dropped records not read say "not screened" with a `null` date |
+| `reverify_by` | 60 days after `verified` (2027-02-09 for today's live records); `null` on dropped records. Past it, the record is stale |
 | `verifier` | Who checked it |
 | `verification` | `main-session-fetch` (official page fetched and quoted), `page-read` (opened and quoted by Vera), `knowledge-note` (from a saved official-page note in `knowledge/`; re-check), or `search-extract` (only a search summary; not enough to go live) |
 | `status` | `live` (show) or `drop` (never show) |
 | `drop_code`, `drop_reason` | Why it is dropped: `pending-fetch`, `closed`, `race`, `fee`, `unconfirmed` |
 | `notes` | Caveats, related links, what to check next |
+
+`race_screen_keywords` (top of the JSON) is the list for the AC-RES-6.6 test: no live record's `name` or `eligibility` may match a keyword as a whole word or phrase. Women-focused wording is allowed. A match is a flag for a person to read.
 
 `leads_not_added` lists ideas that have no record yet.
 

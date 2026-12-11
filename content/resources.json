@@ -184,6 +184,9 @@
     },
     {
       "id": "flwbc",
+      "fee_screen": "no application fee stated; counseling is at no charge; the annual conference has a fee and is not listed; no guaranteed approval claimed",
+      "fee_screened": "2026-12-11",
+      "reverify_by": "2027-02-09",
       "name": "Florida Women's Business Center: free 1-on-1 counseling",
       "org": "Florida Women's Business Center",
       "type": "advising",
@@ -215,6 +218,9 @@
     },
     {
       "id": "sba-microloan-program",
+      "fee_screen": "no application fee stated on the SBA page; interest set by the intermediary lender (generally 8% to 13%); ask the lender about fees; SBA writes only from @sba.gov; no guaranteed approval",
+      "fee_screened": "2026-12-11",
+      "reverify_by": "2027-02-09",
       "name": "SBA Microloan Program",
       "org": "U.S. Small Business Administration (loans made by SBA-approved nonprofit intermediary lenders)",
       "type": "microloan",
@@ -244,6 +250,9 @@
     },
     {
       "id": "sba-7a-loan",
+      "fee_screen": "no application fee stated in the SBA note; lender sets interest and fees (ask); the SBA guarantee protects the lender, not the borrower, so no approval is implied",
+      "fee_screened": "2026-12-11",
+      "reverify_by": "2027-02-09",
       "name": "SBA 7(a) loan",
       "org": "U.S. Small Business Administration (SBA guarantees; banks and other lenders make the loan)",
       "type": "loan",
@@ -273,6 +282,9 @@
     },
     {
       "id": "sba-504-loan",
+      "fee_screen": "no application fee stated in the SBA note; lender and development company set fees (ask); no guaranteed approval claimed",
+      "fee_screened": "2026-12-11",
+      "reverify_by": "2027-02-09",
       "name": "SBA 504 loan",
       "org": "U.S. Small Business Administration, through Certified Development Companies",
       "type": "loan",
@@ -301,6 +313,9 @@
     },
     {
       "id": "pbc-business-loan-program",
+      "fee_screen": "no application fee stated on the fetched extract; the 10% contribution is the borrower's share of project cost, not a fee; no guaranteed approval claimed; official pbc.gov site",
+      "fee_screened": "2026-12-11",
+      "reverify_by": "2027-02-09",
       "name": "Palm Beach County Business Loan Program",
       "org": "Palm Beach County Department of Housing and Economic Development",
       "type": "loan",
@@ -327,6 +342,9 @@
     },
     {
       "id": "kiva-us",
+      "fee_screen": "no fees per the page (0% interest, no fees, no collateral); funding and matching are not guaranteed; official kiva.org site",
+      "fee_screened": "2026-12-11",
+      "reverify_by": "2027-02-09",
       "name": "Kiva U.S. 0% interest crowdfunded loans",
       "org": "Kiva (nonprofit)",
       "type": "microloan",
@@ -354,6 +372,9 @@
     },
     {
       "id": "mdc-10000-small-businesses",
+      "fee_screen": "no application fee stated on the apply page, but cost is not stated either: ask MDC; no guaranteed approval claimed; official mdc.edu site",
+      "fee_screened": "2026-12-11",
+      "reverify_by": "2027-02-09",
       "name": "Goldman Sachs 10,000 Small Businesses at Miami Dade College",
       "org": "Miami Dade College with Goldman Sachs",
       "type": "program",
@@ -385,6 +406,9 @@
     },
     {
       "id": "miami-dade-mom-and-pop",
+      "fee_screen": "no fee mentioned on the county page (page tagged noFee); closed, so not shown",
+      "fee_screened": "2026-12-11",
+      "reverify_by": null,
       "name": "Miami-Dade County Small Business Grant Program (Mom and Pop)",
       "org": "Miami-Dade County Board of County Commissioners (run by each commission district)",
       "type": "grant",
@@ -411,6 +435,9 @@
     },
     {
       "id": "miami-dade-business-navigator",
+      "fee_screen": "not screened: page not read",
+      "fee_screened": null,
+      "reverify_by": null,
       "name": "Miami-Dade Business Navigator",
       "org": "Florida SBDC at FIU Business, partly SBA-funded",
       "type": "program",
@@ -441,6 +468,9 @@
     },
     {
       "id": "miami-dade-strive305",
+      "fee_screen": "not screened: page not read (search summary said no cost)",
+      "fee_screened": null,
+      "reverify_by": null,
       "name": "STRIVE305 small business bootcamps and virtual incubator",
       "org": "Miami-Dade County Mayor's Office",
       "type": "program",
@@ -472,6 +502,9 @@
     },
     {
       "id": "miami-beach-small-business-grant",
+      "fee_screen": "not screened: page not read; closed",
+      "fee_screened": null,
+      "reverify_by": null,
       "name": "City of Miami Beach Small Business Grant Program",
       "org": "City of Miami Beach",
       "type": "grant",
@@ -497,6 +530,9 @@
     },
     {
       "id": "broward-small-business-micro-grant",
+      "fee_screen": "not screened: page not read; closed",
+      "fee_screened": null,
+      "reverify_by": null,
       "name": "Broward County Small Business Micro-Grant Pilot Program",
       "org": "Broward County Office of Economic and Small Business Development",
       "type": "grant",
@@ -523,6 +559,9 @@
     },
     {
       "id": "bridge-broward-ascendus",
+      "fee_screen": "not screened: only a press release seen; confirm no application fee on the lender's page",
+      "fee_screened": null,
+      "reverify_by": null,
       "name": "BRIDGE Broward microloans and coaching",
       "org": "Ascendus (nonprofit CDFI lender), with Wells Fargo Foundation, Prospera, Hispanic Unity of Florida and Urban League Central County CDC",
       "type": "microloan",
@@ -551,6 +590,9 @@
     },
     {
       "id": "bbif-micro-loan-fund",
+      "fee_screen": "not screened: official site not read",
+      "fee_screened": null,
+      "reverify_by": null,
       "name": "BBIF Florida Micro Loan Fund",
       "org": "Black Business Investment Fund (BBIF Florida), a nonprofit CDFI",
       "type": "microloan",
@@ -579,6 +621,9 @@
     },
     {
       "id": "hello-alice-grants",
+      "fee_screen": "not screened: page not read (search summary said the FAQ says no fee to apply)",
+      "fee_screened": null,
+      "reverify_by": null,
       "name": "Hello Alice grants and funding directory",
       "org": "Hello Alice",
       "type": "grant",
@@ -605,6 +650,9 @@
     },
     {
       "id": "fau-tech-runway",
+      "fee_screen": "not screened: page not read; cost and equity terms unknown",
+      "fee_screened": null,
+      "reverify_by": null,
       "name": "FAU Tech Runway Venture Program",
       "org": "Florida Atlantic University",
       "type": "accelerator",
@@ -635,6 +683,9 @@
     },
     {
       "id": "fl-black-business-loan-program",
+      "fee_screen": "not screened: dropped for race-based eligibility",
+      "fee_screened": null,
+      "reverify_by": null,
       "name": "Florida Black Business Loan Program",
       "org": "Florida Commerce",
       "type": "loan",
@@ -661,6 +712,9 @@
     },
     {
       "id": "lisc-entrepreneurs-of-color-fund-miami",
+      "fee_screen": "not screened: dropped for race-based eligibility",
+      "fee_screened": null,
+      "reverify_by": null,
       "name": "LISC Entrepreneurs of Color Fund (Miami)",
       "org": "LISC",
       "type": "loan",
@@ -687,6 +741,9 @@
     },
     {
       "id": "community-fund-north-miami-dade",
+      "fee_screen": "not screened: no official URL; dropped for minority-owned wording",
+      "fee_screened": null,
+      "reverify_by": null,
       "name": "Community Fund of North Miami-Dade loans",
       "org": "Community Fund of North Miami-Dade",
       "type": "loan",
@@ -715,6 +772,9 @@
     },
     {
       "id": "amber-grant-womensnet",
+      "fee_screen": "FAILED: $15 application fee per a secondary source (NerdWallet); dropped",
+      "fee_screened": "2026-12-11",
+      "reverify_by": null,
       "name": "Amber Grant for Women (WomensNet)",
       "org": "WomensNet",
       "type": "grant",

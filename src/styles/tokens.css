@@ -86,7 +86,6 @@
   /* Layout chrome. Header and bar heights drive scroll-padding (WCAG 2.4.11). */
   --header-h: 3.75rem;       /* v1.1: was 4.25rem. 44px target plus 8px each side */
   --bar-h: 4.5rem;           /* space the floating bar occupies (3.75rem bar + 0.5rem gap + slack) */
-  --toolbar-h: 3.5rem;       /* sticky filter toolbar, only on pages that use .glass-toolbar */
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
@@ -116,7 +115,6 @@
 
   /* Layers */
   --z-bar: 40;
-  --z-toolbar: 45;
   --z-header: 50;
   --z-scrim: 80;
   --z-dialog: 90;

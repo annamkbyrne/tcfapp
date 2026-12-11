@@ -2,12 +2,11 @@
  * Glass: only for controls that float over scrolling content (HIG: "a distinct functional
  * layer for controls and navigation that floats above the content layer").
  * Allowed: .glass-header, .glass-bar (mobile "Join free"), .glass-sheet (dialogs, menus, toasts),
- *          .glass-toolbar (sticky filter row over a long list).
  * Never on sections, cards, pricing, stats, the hero or reading text. No glass on glass.
- * Max two glass surfaces visible at once (header + bar, or header + toolbar; never all three).
+ * Max two glass surfaces visible at once (header + bar). Product ruling v1.1: glass is only the header, the mobile bar and dialogs.
  *
- * v1.1 shape rule: square = content, round = floating. The header and toolbar are attached to an
- * edge, so they stay square with a hairline. The bar, sheets and toasts float, so they get
+ * v1.1 shape rule: square = content, round = floating. The header is attached to an
+ * edge, so it stays square with a hairline. The bar, sheets and toasts float, so they get
  * --radius-float, a warm shadow and a specular top edge. Controls inside use concentric radii.
  *
  * Order: 1 solid fallback, 2 glass inside @supports, 3 solid for people who ask
@@ -15,40 +14,37 @@
  * Safari ignores prefers-reduced-transparency, hence the extra switches.
  * Worst-case contrast for each tint is in docs/design/visual/v1.1.md.
  */
-.glass-header, .glass-bar, .glass-sheet, .glass-toolbar { color: var(--ink); }
-.glass-header, .glass-toolbar { border-radius: var(--radius); }
+.glass-header, .glass-bar, .glass-sheet { color: var(--ink); }
+.glass-header { border-radius: var(--radius); }
 .glass-bar, .glass-sheet { border-radius: var(--radius-float); }
 
 /* 1. Solid fallbacks */
 .glass-header  { background: var(--paper); border-bottom: var(--border) solid var(--glass-edge-light); }
-.glass-toolbar { background: var(--paper); border-bottom: var(--border) solid var(--glass-edge-light); }
 .glass-sheet   { background: var(--paper); border: var(--border) solid var(--glass-edge-light); box-shadow: var(--shadow-sheet); }
 .glass-bar     { background: var(--forest); color: var(--paper); border: var(--border) solid var(--glass-edge-dark); box-shadow: var(--shadow-float), var(--glass-highlight); }
 
 /* 2. Glass where supported */
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass-header  { background: var(--glass-paper);  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
-  .glass-toolbar { background: var(--glass-paper);  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
-  .glass-sheet   { background: var(--glass-sheet);  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+    .glass-sheet   { background: var(--glass-sheet);  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
   .glass-bar     { background: var(--glass-forest); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
 }
 
 /* 3. Solid on request. Same fills, no blur. Shadows stay: they are not transparency. */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .glass-header, .glass-toolbar, .glass-sheet { background: var(--paper);  -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .glass-header, .glass-sheet { background: var(--paper);  -webkit-backdrop-filter: none; backdrop-filter: none; }
   .glass-bar { background: var(--forest); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 :root[data-surfaces="solid"] .glass-header,
-:root[data-surfaces="solid"] .glass-toolbar,
 :root[data-surfaces="solid"] .glass-sheet { background: var(--paper);  -webkit-backdrop-filter: none; backdrop-filter: none; }
 :root[data-surfaces="solid"] .glass-bar   { background: var(--forest); -webkit-backdrop-filter: none; backdrop-filter: none; }
 @media (prefers-contrast: more) {
-  .glass-header, .glass-toolbar, .glass-sheet { border-color: var(--ink); }
+  .glass-header, .glass-sheet { border-color: var(--ink); }
   .glass-bar { border-color: var(--paper); }
 }
 /* Windows high contrast: system colours, no tint, a real border. */
 @media (forced-colors: active) {
-  .glass-header, .glass-toolbar, .glass-sheet, .glass-bar { background: Canvas; color: CanvasText; border: 1px solid CanvasText; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+  .glass-header, .glass-sheet, .glass-bar { background: Canvas; color: CanvasText; border: 1px solid CanvasText; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
 }
 
 /* Placement. backdrop-filter makes a containing block: never nest position:fixed children inside. */
@@ -78,19 +74,6 @@
 .glass-bar .btn { border-radius: var(--radius-inner); }
 .glass-bar[data-hidden="true"] { transform: translateY(calc(100% + var(--space-6))); opacity: 0; visibility: hidden; }
 @media (min-width: 48rem) { .glass-bar { display: none; } } /* mobile only */
-
-/* Sticky filter toolbar (resources). Sits under the header; the chips inside carry their own solid fill,
-   so their text never depends on what scrolls underneath. One row only: wrap would eat the screen. */
-.glass-toolbar {
-  position: sticky; top: calc(var(--header-h) + var(--safe-top)); z-index: var(--z-toolbar);
-  min-height: var(--toolbar-h);
-  padding-block: var(--space-2);
-  padding-left: max(var(--gutter), var(--safe-left)); padding-right: max(var(--gutter), var(--safe-right));
-  display: flex; align-items: center; gap: var(--space-3);
-}
-.glass-toolbar .chip-row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; padding-block: 3px; margin-block: -3px; }
-.glass-toolbar .chip-row::-webkit-scrollbar { display: none; }
-html:has(.glass-toolbar) { scroll-padding-top: calc(var(--header-h) + var(--toolbar-h) + var(--safe-top) + var(--space-4)); }
 
 /* Dialog: scrim sits behind the sheet. The sheet is the only glass in view with the header dimmed. */
 .scrim { position: fixed; inset: 0; z-index: var(--z-scrim); background: var(--scrim); }

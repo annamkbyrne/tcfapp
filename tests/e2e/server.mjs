@@ -45,8 +45,7 @@ function parseRewrites(toml) {
   let cur = null;
   for (const raw of toml.split('\n')) {
     const line = raw.trim();
-    if (line === '[[redirects]]') { cur = {}; continue; }
-    if (line.startsWith('[')) { if (cur?.from && cur.to && cur.status === '200') out.set(cur.from, cur.to); cur = null; continue; }
+    if (line.startsWith('[')) { if (cur?.from && cur.to && cur.status === '200') out.set(cur.from, cur.to); cur = line === '[[redirects]]' ? {} : null; continue; }
     if (!cur || !line || line.startsWith('#')) continue;
     const m = line.match(/^(from|to|status)\s*=\s*"?([^"\s]*)"?\s*(#.*)?$/);
     if (m) cur[m[1]] = m[2];

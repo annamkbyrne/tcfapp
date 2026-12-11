@@ -1,20 +1,22 @@
-// src/lib/copy/scorecard.js: the Funding-Ready Scorecard at /scorecard.
-// Questions, answers and fix lines follow PRD Part V, Decision #13.
+// src/lib/copy/scorecard.js: the Funding-Ready Scorecard at /scorecard (v1.1).
+// No intro screen, no name or email step, no save messages. The save is silent.
+// Questions 1-8 are scored (PRD Part V, Decision #13). Question 9 is the county and is not scored.
 // Points are NOT stored here. They live in src/lib/scorecard/index.js (one source of truth).
-// Questions are keyed by number (1-8). Answers are keyed by the same option ids as QUESTIONS in that module.
+// Questions are keyed by number (1-8). Answers use the same option ids as QUESTIONS in that module.
 // Stage and plan keys match STAGES[].id and STAGES[].plan in that module.
 
-export const intro = {
-  meta: "Free · 8 questions · 2 minutes",
-  title: "Are you funding-ready?",
-  titleAccent: "Let's find out.",
-  body: "Answer 8 short questions. See your score, your stage on the Fanm Path and the three things to fix first.",
-  cta: "Start my scorecard",
-  note: "No credit card. No account. Every question has an honest answer, even if the answer is \"not yet\".",
+// Three notice lines above Question 1, shown before any tap (WCAG 3.2.2).
+export const notices = {
+  title: "Before you start",
+  tapToMove: "Tap an answer and you move on. You can go back any time.",
+  // Matches common.privacy.line. Kept here so the screen has one place to read.
+  privacy: "Fanm may save your score, stage, plan, fixes and county for 12 months. We don't ask for your name or email, and nothing we save identifies you.",
+  guide: "This score is a guide, not a decision about funding.",
 };
 
 export const progress = {
   label: "Scorecard progress",
+  total: 9,
   questionOf: (n, total) => `Question ${n} of ${total}`,
   // Spoken when a new question appears (live region).
   announce: (n, total, text) => `Question ${n} of ${total}. ${text}`,
@@ -22,32 +24,20 @@ export const progress = {
 
 export const controls = {
   back: "Back",
-  backToQuestion: (n) => `Back to question ${n}`,
+  next: "Next",
+  close: "Close",
+  closeLabel: "Close the scorecard",
   hint: "Choose an answer to move on.",
   hintKeyboard: "Use the arrow keys to pick an answer. Press Enter to choose it.",
 };
 
-// Shown when she tries to leave mid-scorecard. v1 keeps nothing in storage, so leaving loses her answers.
+// Shown when she closes the scorecard partway. v1.1 keeps nothing in storage, so leaving loses her answers.
+// Kept because the acceptance criteria keep the Leave dialog (AC-SC11-5). The retake confirm is gone.
 export const leaveConfirm = {
   title: "Leave the scorecard?",
   body: "Your answers aren't saved. If you leave now, you'll start again next time.",
   leave: "Leave",
   stay: "Stay and keep going",
-};
-
-// Retake while a save is still pending.
-export const retakeConfirm = {
-  title: "Retake the scorecard?",
-  body: "Your score is still saving. If you retake now, this result may not save.",
-  retake: "Retake anyway",
-  stay: "Wait for the save",
-};
-
-// Status text for live regions (role="status", polite).
-export const status = {
-  saving: "Saving…",
-  savingSpoken: "Saving your results",
-  resultsReady: "Your results are ready.",
 };
 
 export const questions = {
@@ -68,7 +58,6 @@ export const questions = {
       "yes-but-mix": "Yes, but I still mix them",
       "business-only": "Yes, used only for business",
     },
-    // PRD: "It's the first thing lenders check." Reworded to avoid a first/only phrase. Flagged for product-lead.
     fix: "Open a business account and run every sale and expense through it. Lenders look at it early.",
   },
   3: {
@@ -98,7 +87,7 @@ export const questions = {
       "2k-10k": "$2K to $10K",
       "over-10k": "Over $10K",
     },
-    fix: "Focus on steady monthly sales first. Some programs fund pre-revenue businesses, and your matches will show them.",
+    fix: "Focus on steady monthly sales first. Some programs fund pre-revenue businesses, and the programs list shows them.",
   },
   6: {
     text: "Do you know how much funding you need, and for what?",
@@ -118,7 +107,6 @@ export const questions = {
       "one-page": "A one-page plan or a deck",
       "plan-and-deck": "A plan and deck updated in the last 6 months",
     },
-    // PRD adds "The Library has a template." The Library is not in v1, so that line is left out. Flagged for product-lead.
     fix: "Write a one-page plan. Cover what you sell, who buys it and what you need.",
   },
   8: {
@@ -134,100 +122,110 @@ export const questions = {
   },
 };
 
-export const emailStep = {
-  title: "Where should we send",
-  titleAccent: "your results?",
-  nameLabel: "First name",
-  emailLabel: "Email",
-  emailHint: "Use an email you check. Example: name@example.com",
-  countyLabel: "County",
-  countyPlaceholder: "Choose a county",
-  counties: {
+// Question 9: unscored. Answer ids map to the county sent to the server:
+// "miami-dade", "broward", "palm-beach", "other" are sent as is; "rather-not" sends no county.
+export const county = {
+  title: "Last one. Where is your business?",
+  why: "This doesn't change your score. It helps show programs near you.",
+  legend: "Where is your business?",
+  answers: {
     "miami-dade": "Miami-Dade",
     broward: "Broward",
     "palm-beach": "Palm Beach",
-    other: "Somewhere else",
+    other: "Somewhere else in Florida",
+    "rather-not": "I'd rather not say",
   },
-  submit: "Show my results",
-  submitting: "Saving your results",
-  // Shown next to the disabled button so a screen reader knows why it is off.
-  disabledHint: "Add your first name and a valid email to see your results.",
-  // Matches SPEC.md: name and email stay in the browser; only the score result and county are saved.
-  why: "Your name and email stay on this device. Fanm doesn't receive them. We save only your score, your stage and your county.",
-  noEmailSent: "Demo: no email is actually sent. You'll see your results on the next screen.",
+  next: "Show my results",
+  // Inline reason at the point of collection (AC-PRIV-1.2).
+  privacy: "Fanm may save your score, stage, plan, fixes and county for 12 months. We don't ask for your name or email, and nothing we save identifies you.",
 };
 
-// Field and form errors. Plain, kind, next to the problem. No "we", no "oops".
+// Field errors. Plain, kind, next to the problem. No "we", no "oops".
 export const errors = {
   noAnswer: "Choose an answer to continue.",
   noAnswerPreferNot: "Choose an answer to continue. \"Prefer not to say\" is fine.",
-  nameMissing: "Enter your first name to continue.",
-  emailMissing: "Enter your email to see your results.",
-  emailMissingAt: "That email is missing an @. Check it and try again.",
-  emailInvalid: "That email doesn't look right. Enter one like name@example.com.",
-  // Save failed but her result is still on screen.
-  saveFailed: "Your score didn't save this time. Check your connection and tap Try again. Your results are still here.",
-  offline: "You're offline. Your results are on this screen. Reconnect and tap Try again to save them.",
-  rateLimited: "That's a lot of tries in a row. Wait a minute, then try again.",
-  rejected: "Something in your answers didn't go through. Go back, check your answers and try again.",
-  generic: "Something went wrong. Wait a moment and try again.",
-  summary: (n) => `Check the ${n} problem${n === 1 ? "" : "s"} below to continue.`,
+  noCounty: "Choose an answer to continue. \"I'd rather not say\" is fine.",
 };
 
 export const results = {
-  greeting: (name) => `Here are your results, ${name}.`,
-  greetingCounty: (name, county) => `Here are your results, ${name}. We'll point you to programs in ${county}.`,
-  greetingNoName: "Here are your results.",
-  scoreLabel: "Your score",
+  // Spoken in a polite live region when the results appear.
+  ready: "Your results are ready.",
+  heading: (n) => `You're at ${n} out of 100.`,
   scoreOf: (n) => `${n} out of 100`,
   barLabel: "Your score out of 100",
-  stageLabel: "Your stage on the Fanm Path",
-  stageOf: (label) => `Stage ${label}`,
+  stageLine: (stage, county) => `${stage} · ${county}`,
+  stageLineNoCounty: (stage) => stage,
+  // Sits directly under the score.
+  guide: "This score is a guide, not a decision about funding. Lenders and funders decide who gets money.",
+  // The one primary button. It never says or implies she qualifies, is matched or will be funded.
+  ctaCounty: (county) => `See programs in ${county}`,
+  ctaAll: "See all programs",
   fixesTitle: "3 things to fix first",
   fixesIntro: "These match your three lowest answers.",
-  fixesNoneLeft: "You scored full points on every question. Take the next step below.",
+  fixesNoneLeft: "You scored full points on every question. Nothing to fix right now.",
+  programs: {
+    title: "Programs to look at next",
+    intro: "These are places to look. Whether they say yes is up to them.",
+    // Chips describe tags on the program, not her eligibility.
+    fits: (stage, county) => `Fits ${stage} · ${county}`,
+    fitsStage: (stage) => `Fits ${stage}`,
+    fitsCoverage: (coverage) => coverage,
+    checked: (date) => `Checked ${date}`,
+    visit: (provider) => `Go to ${provider}'s official site`,
+    opensNewTab: "(opens in a new tab)",
+    // When the matcher returns nothing (AC-MATCH-4).
+    emptyLine: "Free advising is a good place to start. It's open to most founders.",
+    emptyLink: "See all programs",
+  },
   planTitle: "The plan that fits you",
-  nextStep: "Get my free matches",
   retake: "Retake the scorecard",
-  noEmailSent: "Demo: no email is actually sent.",
-  noPromise: "This score is a guide, not a decision. Lenders and funders decide who gets money.",
-  saved: "Your score and county are saved. Your name and email stay on this device.",
-  retry: "Try again",
-  printOrSave: "Take a screenshot to keep your results.",
 };
 
 // Stage text, keyed by STAGES[].id. Headlines and plans are from PRD Part V, Decision #13.
+// `label` is the display label on results and on the Path. Stage IV does not say "Funded":
+// a founder who scored 80 has said she is ready to apply, not that she has funding.
+// `short` is for chips: "Fits Stage II · Broward". `name` is the plain stage name.
 export const stages = {
   idea: {
     label: "I. Idea",
+    short: "Stage I",
+    name: "Idea",
     headline: "You're laying the foundation.",
     plan: "Free: start the Idea checklist",
     planNote: "Start with the free checklist. It walks you through registering, banking and tracking your money.",
   },
   launch: {
     label: "II. Launch",
+    short: "Stage II",
+    name: "Launch",
     headline: "You're building the base.",
     plan: "Member (Founding rate)",
-    planNote: "Member gives you weekly matches, the Fanm Path checklists and a monthly live clinic.",
+    planNote: "Member gives you weekly matches, the Fanm Path checklists and a monthly live clinic in the full app.",
   },
   "loan-ready": {
     label: "III. Loan-ready",
+    short: "Stage III",
+    name: "Loan-ready",
     headline: "You're closer than you think.",
     plan: "Member (Founding rate), with the Funding-Ready in 90 Days plan",
     planNote: "The 90-day plan helps you finish your funding package, one checklist step at a time.",
   },
   funded: {
-    label: "IV. Funded",
+    label: "IV. Ready to apply",
+    short: "Stage IV",
+    name: "Ready to apply",
     headline: "You're ready to apply.",
     plan: "Member, plus a grant-writing add-on",
     planNote: "Grant writing is a flat-fee add-on at Member rates. Funders still make every decision.",
   },
   scale: {
     label: "V. Scale",
+    short: "Stage V",
+    name: "Scale",
     headline: "You're ready for the room.",
     plan: "Circle, and an invitation to become a Giver",
     planNote: "A Circle puts you in a 6-month mastermind. As you grow, you can give back as a Giver.",
   },
 };
 
-export default { intro, progress, controls, leaveConfirm, retakeConfirm, status, questions, emailStep, errors, results, stages };
+export default { notices, progress, controls, leaveConfirm, questions, county, errors, results, stages };
