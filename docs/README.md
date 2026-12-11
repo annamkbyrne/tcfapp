@@ -1,6 +1,6 @@
 # tcfapp research docs: The Fanm Collective PWA
 
-Context for the team of build agents. Research date: **2026-12-11**. Source of product truth: the Fanm Collective Master PRD (Part VII wins on any conflict).
+Context for the team of build agents. Research date: **2026-12-11**. Source of product truth: the Fanm Collective Master PRD, [`../PRD.md`](../PRD.md) (Part VII wins on any conflict).
 
 ## Index
 
@@ -37,5 +37,5 @@ Context for the team of build agents. Research date: **2026-12-11**. Source of p
 
 ## For the build agents
 
-- Read 01 before writing any copy, 03 before scaffolding, 04 before touching `netlify/functions/console-*`, and 05 before merging.
+- Read [`PRD.md`](../PRD.md) first (Part VII is the source of truth), then 01 before writing any copy, 03 before scaffolding, 04 before touching `netlify/functions/console-*`, and 05 before merging.
 - The PRD hard rules apply to every agent: SAMPLE labels in demo mode, no guaranteed funding, no "first/only" claims, eligibility never determined by race, no real payments in the demo, and every statistic needs a source and a date.
