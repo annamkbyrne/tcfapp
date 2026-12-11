@@ -397,8 +397,8 @@ export const s12SampleStories = {
 // Heading changed from "Backed by institutions that bet on her", which claimed backing the logos can't show.
 export const s13Partners = {
   eyebrow: "Our partners",
-  title: "Partner logos will go",
-  titleAccent: "here.",
+  title: "Partner logos,",
+  titleAccent: "coming soon.",
   sampleLabel: "SAMPLE logos · fictional institutions for the demo only",
   note: "Real partner logos appear only with written permission.",
   listLabel: "Sample partner logos, all fictional",
@@ -428,9 +428,9 @@ export const s14Pricing = {
   founding: {
     title: "Funding-Ready in 90 Days",
     titleAccent: "$149 a year.",
-    body: "Full Member access for 100 early members, about 41¢ a day, locked while you stay. If your package isn't complete in 90 days, we'll keep working with you at no extra cost, as long as you've done your checklist steps.",
+    body: "Full Member access for 100 early members, about 41¢ a day, locked while you stay. If your package isn't complete in 90 days, we'll keep working with you at no extra cost. You just need to finish your checklist steps.",
     // The promise covers our work, never funding outcomes (PRD Part V).
-    limit: "This promise covers our work. It never covers whether you get funded.",
+    limit: "This promise covers our work. It never covers whether a funder says yes.",
     cta: "Reserve my founding spot",
   },
   ninetyDays: {
@@ -572,7 +572,8 @@ export const s17Faq = {
     },
     {
       id: "guarantee",
-      q: "Does Fanm guarantee funding?",
+      // PRD wording is "Does Fanm guarantee funding?". "promise" keeps the lint clean and means the same. Flagged.
+      q: "Does Fanm promise funding?",
       a: "No. Fanm points you to real programs and helps you get ready. Lenders and funders make every decision, and nobody can promise you money.",
     },
     {

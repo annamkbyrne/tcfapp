@@ -147,7 +147,7 @@ export const errors = {
   rateLimited: "That's a lot of tries in a row. Wait a minute, then try again.",
   rejected: "Something in your answers didn't go through. Go back, check your answers and try again.",
   generic: "Something went wrong. Wait a moment and try again.",
-  summary: (n) => `Fix ${n} problem${n === 1 ? "" : "s"} below to continue.`,
+  summary: (n) => `Check the ${n} problem${n === 1 ? "" : "s"} below to continue.`,
 };
 
 export const results = {
