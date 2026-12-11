@@ -87,7 +87,7 @@ export function PartnersInvestors() {
         <h3>{C.banner.title}</h3>
         <p>{C.banner.body}</p>
         <table className="packages">
-          <caption>{C.banner.packagesLabel} <SampleLabel>{common.sample.illustrative}</SampleLabel></caption>
+          <caption>{C.banner.packagesLabel} <SampleLabel always>{common.sample.illustrative}</SampleLabel></caption>
           <tbody>
             {C.banner.packages.map((p) => (
               <tr key={p.name}><th scope="row">{p.name}</th><td className="numeral-sm">{p.price}</td><td>{p.body}</td></tr>

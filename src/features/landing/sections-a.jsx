@@ -131,7 +131,7 @@ export function SoundFamiliar() {
         </div>
       </div>
       <div id="monday-card" className="monday-card surface-paper" hidden={!open} role="region" aria-label={C.toggleRegionLabel}>
-        <p><SampleLabel>{C.matchesCard.sample}</SampleLabel></p>
+        <p><SampleLabel always>{C.matchesCard.sample}</SampleLabel></p>
         <h3>{C.matchesCard.title}</h3>
         <ul>{C.matchesCard.items.map((t) => <li key={t}>{t}</li>)}</ul>
         <p>{C.matchesCard.nextStep}</p>

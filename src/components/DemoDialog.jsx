@@ -13,6 +13,7 @@ const MESSAGES = {
   email: common.notices.emailNotSaved,
   newsletter: landing.s20Footer.newsletter.demoNote,
   results: common.reserve.message,
+  help: common.help.demoMessage,
 };
 
 /**

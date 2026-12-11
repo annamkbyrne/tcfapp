@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { common, landing } from '../../lib/copy/index.js';
 import { useDemo } from '../../components/DemoDialog.jsx';
+import { HelpLine } from '../../components/HelpLine.jsx';
 import { goJoin, jumpTo, isEmail } from './nav.js';
 
 const H = landing.s01Header;
@@ -16,7 +17,7 @@ const NAV = [
 function NavLinks({ onNavigate }) {
   return NAV.map(([key, id]) => (
     <li key={key}>
-      <a href={`#${id}`} onClick={(e) => { e.preventDefault(); onNavigate?.(); jumpTo(id); }}>{H.links[key]}</a>
+      <a href={`#${id}`} onClick={(e) => { e.preventDefault(); if (onNavigate) onNavigate(() => jumpTo(id)); else jumpTo(id); }}>{H.links[key]}</a>
     </li>
   ));
 }
@@ -33,7 +34,9 @@ export function Wordmark() {
 /** Section 1. Sticky glass header, with a modal menu below 1024px. */
 export function Header() {
   const dlg = useRef(null);
+  const after = useRef(null); // what to do once the menu has closed (focus must not be pulled back to the Menu button)
   const [open, setOpen] = useState(false);
+  const leave = (fn) => { after.current = fn; setOpen(false); };
 
   useEffect(() => {
     const d = dlg.current;
@@ -68,14 +71,20 @@ export function Header() {
         ref={dlg}
         className="glass-sheet menu-panel"
         aria-label={H.menuTitle}
-        onClose={() => setOpen(false)}
+        onClose={() => {
+          setOpen(false);
+          const fn = after.current;
+          after.current = null;
+          // The dialog has already returned focus to the Menu button; move it on after that has happened.
+          if (fn) requestAnimationFrame(() => setTimeout(fn, 0));
+        }}
         onClick={(e) => { if (e.target === dlg.current) setOpen(false); }}
       >
         <button type="button" className="btn btn-outline menu-close" autoFocus onClick={() => setOpen(false)}>{common.a11y.close}</button>
         <nav aria-label={common.a11y.mainNavLabel}>
-          <ul className="menu-list"><NavLinks onNavigate={() => setOpen(false)} /></ul>
+          <ul className="menu-list"><NavLinks onNavigate={leave} /></ul>
         </nav>
-        <button type="button" className="btn btn-primary" onClick={() => { setOpen(false); goJoin(); }}>{H.joinFree}</button>
+        <button type="button" className="btn btn-primary" onClick={() => leave(goJoin)}>{H.joinFree}</button>
       </dialog>
     </header>
   );
@@ -164,6 +173,7 @@ export function Footer() {
           ))}
         </div>
         <p className="fine secondary">{F.curationNote}</p>
+        <HelpLine />
         <p className="fine">{F.copyright}</p>
       </div>
     </footer>

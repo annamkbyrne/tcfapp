@@ -225,3 +225,27 @@ main:focus { outline: none; }
 /* Nested light surfaces inside dark sections must reset the secondary and label colours. */
 .surface-paper, .surface-bone { --text-secondary: var(--taupe); --text-label: var(--oxblood); --focus: var(--terracotta); }
 .carousel-track { display: flex; }
+
+/* Enlarged text on a phone (WCAG 1.4.4 / 1.4.10): grids may shrink, rows may wrap, nothing forces width. */
+.glance, .choices, .plans, .calc, .stats, .blocks, .split, .steps, .figures, .logos, .ledger { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 48rem) { .stats { grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); } .split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } .figures { grid-template-columns: repeat(4, minmax(0, 1fr)); } .logos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 40rem) { .ledger { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (min-width: 64rem) { .glance { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } .choices, .plans, .blocks { grid-template-columns: repeat(3, minmax(0, 1fr)); } .calc { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.glance > *, .choices > *, .plans > *, .calc > *, .stats > *, .split > * { min-width: 0; }
+.glance-count { flex-wrap: wrap; }
+.site-header .header-row { flex-wrap: wrap; }
+.header-actions { flex-wrap: wrap; justify-content: flex-end; }
+.brand { flex-wrap: wrap; }
+.stepper { flex-wrap: wrap; }
+.help-line { margin-block: var(--space-4); }
+.link-button { background: none; border: 0; padding: 0; min-height: var(--target); text-decoration: underline; cursor: pointer; color: inherit; font: inherit; }
+.sample-note { display: inline-block; font-family: var(--font-mono); font-size: var(--text-min); font-weight: 500; letter-spacing: 0.08em; }
+.field-error { max-width: none; }
+
+/* More 200%-text fixes: buttons and headings may wrap instead of forcing the page wider. */
+.btn { max-width: 100%; }
+.switch { flex-wrap: wrap; }
+.newsletter { grid-template-columns: minmax(0, 1fr); }
+.newsletter .field, .inline-form { min-width: 0; }
+h1, h2, h3 { overflow-wrap: anywhere; }
+.inline-form .input { min-width: min(12rem, 100%); }

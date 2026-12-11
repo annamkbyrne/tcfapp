@@ -33,3 +33,11 @@ legend h1 { margin: 0; }
 .r-plan-name { font-size: var(--text-h3); font-weight: 500; margin: 0 0 var(--space-2); }
 .notice { margin: 0; padding: var(--space-3) var(--space-4); border: var(--border) solid var(--ink); background: var(--bone); max-width: none; }
 .save-status:empty { display: none; }
+.confirm-dialog p { max-width: none; }
+.sc-main > * { min-width: 0; }
+.sc-main { grid-template-columns: minmax(0, 1fr); }
+.sc-main form { display: grid; gap: var(--space-4); min-width: 0; }
+.answer span { min-width: 0; overflow-wrap: anywhere; }
+.sc-top { flex-wrap: wrap; }
+legend { max-width: 100%; overflow-wrap: anywhere; }
+.sc-main h1 { overflow-wrap: anywhere; }

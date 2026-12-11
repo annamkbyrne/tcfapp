@@ -14,6 +14,7 @@ export function Carousel({ label, hint, items, renderItem, prevLabel, nextLabel,
   const track = useRef(null);
   const [index, setIndex] = useState(0);
   const [spoken, setSpoken] = useState('');
+  const lockUntil = useRef(0); // ignore scroll events caused by our own buttons and keys
   const reduced = useReducedMotion();
   const total = items.length;
 
@@ -22,6 +23,7 @@ export function Carousel({ label, hint, items, renderItem, prevLabel, nextLabel,
     const target = el?.children[Math.max(0, Math.min(total - 1, i))];
     if (!el || !target) return;
     target.scrollIntoView?.({ behavior: reduced ? 'auto' : 'smooth', inline: 'start', block: 'nearest' });
+    lockUntil.current = Date.now() + 800;
     setIndex(Math.max(0, Math.min(total - 1, i)));
     if (byControl && announce) setSpoken(announce(Math.max(0, Math.min(total - 1, i))));
   }, [announce, reduced, total]);
@@ -34,6 +36,9 @@ export function Carousel({ label, hint, items, renderItem, prevLabel, nextLabel,
     const onScroll = () => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
+        if (Date.now() < lockUntil.current) return;
+        const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 2;
+        if (atEnd) { setIndex(total - 1); return; }
         const w = el.children[0]?.getBoundingClientRect().width || 1;
         const gap = parseFloat(getComputedStyle(el).columnGap) || 0;
         const i = Math.round(el.scrollLeft / (w + gap));

@@ -20,7 +20,7 @@ export function StatFigure({ stat }) {
           ) : L.sourceLink(stat.source_name)}
         </span>
         <span className="source">{L.verifiedOn(formatVerified(stat.verified_date))}</span>
-        {stat.data_year ? <span className="source">{(L.dataYear ?? 'Data year')}: {stat.data_year}</span> : null}
+        <span className="source">{stat.data_year ? common.statTile.dataYearValue(stat.data_year) : common.statTile.dataYearUnknown}</span>
       </figcaption>
     </figure>
   );

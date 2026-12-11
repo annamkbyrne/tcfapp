@@ -81,15 +81,18 @@ function NumberField({ label, value, limits, onChange, prefix = '' }) {
   const C = landing.s15Calculator;
   const id = useId();
   const [text, setText] = useState(String(value));
-  const [bad, setBad] = useState(false);
-  useEffect(() => setText(String(value)), [value]);
+  const [err, setErr] = useState('');
+  useEffect(() => { setText(String(value)); }, [value]);
   const commit = () => {
     const t = text.trim();
-    if (!/^\d+$/.test(t)) { setBad(true); setText(String(value)); return; } // keep the last valid value
-    setBad(false);
-    onChange(clamp(Number(t), limits));
+    if (!/^\d+$/.test(t)) { setErr(C.errors.numbersOnly); return; } // keep what she typed and the last valid total; say why
+    const n = Number(t);
+    const c = clamp(n, limits);
+    setErr(c !== n ? C.errors.clamp(limits.min, limits.max) : '');
+    setText(String(c));
+    onChange(c);
   };
-  const step = (d) => { setBad(false); onChange(clamp(value + d * limits.step, limits)); };
+  const step = (d) => { setErr(''); onChange(clamp(value + d * limits.step, limits)); };
   return (
     <div className="field calc-field">
       <label htmlFor={id}>{label}</label>
@@ -97,11 +100,11 @@ function NumberField({ label, value, limits, onChange, prefix = '' }) {
         <button type="button" className="btn btn-outline btn-icon" aria-label={C.decrease(label)} onClick={() => step(-1)}><span aria-hidden="true">−</span></button>
         <span className="stepper-prefix" aria-hidden="true">{prefix}</span>
         <input id={id} className="input" type="text" inputMode="numeric" pattern="[0-9]*" autoComplete="off" value={text}
-          aria-invalid={bad ? 'true' : undefined}
+          aria-invalid={err ? 'true' : undefined} aria-describedby={err ? `${id}-err` : undefined}
           onChange={(e) => setText(e.target.value)} onBlur={commit} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commit(); } }} />
         <button type="button" className="btn btn-outline btn-icon" aria-label={C.increase(label)} onClick={() => step(1)}><span aria-hidden="true">+</span></button>
       </div>
-      <p className="fine secondary">{limits.min}–{limits.max}</p>
+      {err ? <p id={`${id}-err`} className="field-error"><span aria-hidden="true">!</span> {err}</p> : <p className="fine secondary">{limits.min}–{limits.max}</p>}
     </div>
   );
 }

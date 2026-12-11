@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { common, scorecard as copy } from '../../lib/copy/index.js';
 import { QUESTION_IDS, QUESTIONS, score as scoreLocal, stageFor } from '../../lib/scorecard/index.js';
 import { saveScorecard } from '../../lib/api.js';
 import { useReducedMotion } from '../../components/hooks.js';
 import { useDemo } from '../../components/DemoDialog.jsx';
 import { Arrow } from '../../components/Arrow.jsx';
+import { HelpLine } from '../../components/HelpLine.jsx';
 import './scorecard.css';
 
 // Everything here lives in React state only. Nothing from the Scorecard goes to any browser storage.
@@ -20,13 +21,35 @@ const titleFor = (step) => {
   return `${t} · ${common.brand.name}`;
 };
 
-function TopBar({ step }) {
+/** A small native confirm dialog. Staying is the default focus; Escape and the scrim also stay. */
+function Confirm({ open, title, body, confirm, stay, onConfirm, onStay }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (open && !d.open) d.showModal();
+    if (!open && d.open) d.close();
+  }, [open]);
+  return (
+    <dialog ref={ref} className="glass-sheet confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-body"
+      onClose={onStay} onClick={(e) => { if (e.target === ref.current) onStay(); }}>
+      <h2 id="confirm-title" className="demo-title">{title}</h2>
+      <p id="confirm-body">{body}</p>
+      <div className="dialog-actions">
+        <button type="button" className="btn btn-primary" autoFocus onClick={onStay}>{stay}</button>
+        <button type="button" className="btn btn-outline" onClick={onConfirm}>{confirm}</button>
+      </div>
+    </dialog>
+  );
+}
+
+function TopBar({ step, onClose }) {
   const back = step !== 'intro' && step !== 1 && step !== 'results';
   return (
     <header className="sc-top">
       {back
         ? <button type="button" className="btn btn-outline" onClick={() => history.back()}><span aria-hidden="true">←</span> {common.buttons.back}</button>
-        : <Link to="/" className="btn btn-outline">{common.a11y.close}</Link>}
+        : <Link to="/" className="btn btn-outline" onClick={onClose}>{common.a11y.close}</Link>}
       <span className="wordmark sc-mark" aria-hidden="true">{common.brand.wordmark}</span>
     </header>
   );
@@ -120,7 +143,7 @@ function Details({ h1, initial, onSubmit, busy, formError, serverFields }) {
 
   const check = (n = name, e = email) => ({
     name: n.trim() ? '' : copy.errors.nameMissing,
-    email: !e.trim() ? copy.errors.emailMissing : isEmail(e) ? '' : copy.errors.emailInvalid,
+    email: !e.trim() ? copy.errors.emailMissing : isEmail(e) ? '' : !e.includes('@') ? copy.errors.emailMissingAt : copy.errors.emailInvalid,
   });
   const blur = (k) => () => setErrs((o) => ({ ...o, [k]: check()[k] }));
   const submit = (e) => {
@@ -165,10 +188,10 @@ function Details({ h1, initial, onSubmit, busy, formError, serverFields }) {
       {formError ? <p className="field-error" role="alert"><span aria-hidden="true">!</span> {formError}</p> : null}
       <p className="fine secondary">{C.why}</p>
       <button type="submit" className="btn btn-primary" aria-disabled={!valid || busy} aria-busy={busy || undefined} aria-describedby="sc-helper">
-        {busy ? C.submitting : C.submit}<Arrow />
+        {busy ? copy.status.saving : C.submit}<Arrow />
       </button>
       <p id="sc-helper" className="fine secondary">{valid ? '' : C.disabledHint}</p>
-      <p className="sr-only" role="status" aria-live="polite">{nErr ? copy.errors.summary(nErr) : busy ? common.loading.saving : ''}</p>
+      <p className="sr-only" role="status" aria-live="polite">{nErr ? copy.errors.summary(nErr) : ''}</p>
     </form>
   );
 }
@@ -180,7 +203,7 @@ function Results({ h1, name, county, result, save, onRetry, onRetake }) {
   const countyLabel = county && county !== 'other' ? copy.emailStep.counties[county] : '';
   const greeting = name ? (countyLabel ? R.greetingCounty(name, countyLabel) : R.greeting(name)) : R.greetingNoName;
   const statusText = {
-    idle: '', saving: common.loading.saving, saved: common.notices.savedOk,
+    idle: '', saving: copy.status.saving, saved: common.notices.savedOk,
     recovered: `${common.notices.backOnline} ${common.notices.savedOk}`,
     offline: copy.errors.offline, timeout: copy.errors.saveFailed, server: copy.errors.saveFailed,
     busy: copy.errors.rateLimited, failed: copy.errors.generic,
@@ -240,12 +263,17 @@ export default function Scorecard() {
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState('');
   const [serverFields, setServerFields] = useState([]);
+  const [announce, setAnnounce] = useState('');
+  const [confirm, setConfirm] = useState(null); // 'leave' | 'retake' | null
+  const navigate = useNavigate();
   const body = useRef(null);
   const retried = useRef(false);
 
   // History: each step is an entry, so the system Back button (and iOS edge swipe) steps back one screen.
   useEffect(() => {
-    history.replaceState({ ...(history.state || {}), step: 'intro' }, '');
+    // Drop React Router's `usr` slot: the hero email must not stay in history or survive a reload.
+    const { usr: _usr, ...rest } = history.state || {};
+    history.replaceState({ ...rest, step: 'intro' }, '');
     const onPop = (e) => {
       const s = e.state?.step;
       setStep((cur) => {
@@ -283,6 +311,7 @@ export default function Scorecard() {
     body.current = { answers: Object.fromEntries(QUESTION_IDS.map((q) => [String(q), answers[q]])), county };
     const local = scoreLocal(answers);
     setSave('saving');
+    setAnnounce(copy.status.savingSpoken);
     const r = await send();
     setBusy(false);
     if (r.kind === 'invalid') { setSave('idle'); setServerFields(r.fields); setFormError(copy.errors.rejected); return; }
@@ -295,6 +324,7 @@ export default function Scorecard() {
       setResult(local);
       setSave(r.kind === 'failed' ? 'failed' : r.reason);
     }
+    setAnnounce(copy.status.resultsReady);
     go('results');
   };
 
@@ -313,9 +343,16 @@ export default function Scorecard() {
     return () => window.removeEventListener('online', on);
   }, [save, retry]);
 
-  const retake = () => {
+  const doRetake = () => {
+    setConfirm(null);
+    setAnnounce('');
     setAnswers({}); setResult(null); setSave('idle'); setFormError(''); setServerFields([]); body.current = null;
     go('intro');
+  };
+  const retake = () => { if (save === 'saving') setConfirm('retake'); else doRetake(); };
+  // Close mid-quiz asks first; with nothing answered, or on the results, it just leaves.
+  const onClose = (e) => {
+    if (shown !== 'results' && Object.keys(answers).length > 0) { e.preventDefault(); setConfirm('leave'); }
   };
 
   const select = (q) => (a) => setAnswers((o) => ({ ...o, [q]: a }));
@@ -323,7 +360,7 @@ export default function Scorecard() {
 
   return (
     <div className="sc-page surface-paper">
-      <TopBar step={shown} />
+      <TopBar step={shown} onClose={onClose} />
       <main className="sc-main" id="main">
         {shown === 'intro' ? <Intro h1={h1} onStart={() => go(1)} /> : null}
         {typeof shown === 'number' ? (
@@ -333,7 +370,13 @@ export default function Scorecard() {
         {shown === 'results' && result ? (
           <Results h1={h1} name={who.name} county={who.county} result={result} save={save} onRetry={() => retry(false)} onRetake={retake} />
         ) : null}
+        <HelpLine />
       </main>
+      <p className="sr-only" role="status" aria-live="polite">{announce}</p>
+      <Confirm open={confirm === 'leave'} title={copy.leaveConfirm.title} body={copy.leaveConfirm.body} confirm={copy.leaveConfirm.leave} stay={copy.leaveConfirm.stay}
+        onConfirm={() => { setConfirm(null); navigate('/'); }} onStay={() => setConfirm(null)} />
+      <Confirm open={confirm === 'retake'} title={copy.retakeConfirm.title} body={copy.retakeConfirm.body} confirm={copy.retakeConfirm.retake} stay={copy.retakeConfirm.stay}
+        onConfirm={doRetake} onStay={() => setConfirm(null)} />
     </div>
   );
 }
