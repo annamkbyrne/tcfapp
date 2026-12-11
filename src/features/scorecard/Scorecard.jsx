@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { common, scorecard as copy } from '../../lib/copy/index.js';
 import { QUESTION_IDS, QUESTIONS, score as scoreLocal, stageFor } from '../../lib/scorecard/index.js';
@@ -24,6 +24,7 @@ const titleFor = (step) => {
 /** A small native confirm dialog. Staying is the default focus; Escape and the scrim also stay. */
 function Confirm({ open, title, body, confirm, stay, onConfirm, onStay }) {
   const ref = useRef(null);
+  const uid = useId();
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
@@ -31,10 +32,10 @@ function Confirm({ open, title, body, confirm, stay, onConfirm, onStay }) {
     if (!open && d.open) d.close();
   }, [open]);
   return (
-    <dialog ref={ref} className="glass-sheet confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-body"
+    <dialog ref={ref} className="glass-sheet confirm-dialog" aria-labelledby={`${uid}-title`} aria-describedby={`${uid}-body`}
       onClose={onStay} onClick={(e) => { if (e.target === ref.current) onStay(); }}>
-      <h2 id="confirm-title" className="demo-title">{title}</h2>
-      <p id="confirm-body">{body}</p>
+      <h2 id={`${uid}-title`} className="demo-title">{title}</h2>
+      <p id={`${uid}-body`}>{body}</p>
       <div className="dialog-actions">
         <button type="button" className="btn btn-primary" autoFocus onClick={onStay}>{stay}</button>
         <button type="button" className="btn btn-outline" onClick={onConfirm}>{confirm}</button>

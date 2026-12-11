@@ -122,7 +122,7 @@ export const links = {
 // No real address exists yet, so this points to a clinic and a demo message instead.
 export const help = {
   label: "Help",
-  line: "Questions? Ask at a funding clinic. The date is a SAMPLE for now.",
+  line: "Questions? Bring them to a funding clinic.",
   trigger: "How to ask a question",
   demoMessage: "Demo: email help opens soon. Nothing is stored.",
 };
