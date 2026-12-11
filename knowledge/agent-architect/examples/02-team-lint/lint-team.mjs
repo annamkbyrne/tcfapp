@@ -54,6 +54,10 @@ export function lintTeam(root, { requireKnowledge = true } = {}) {
     if (!/## Handoff|Handoff block/.test(body)) errors.push(`${f}: no Handoff instruction`);
     if (requireKnowledge) {
       if (!/^## Before you answer/m.test(body)) errors.push(`${f}: no "Before you answer" section`);
+      // Brains (docs/agent-brains.md): a valid model, a personality the model can see, and one for the Console list.
+      if (!/^(opus|sonnet|haiku|fable|inherit|claude-[a-z0-9-]+)$/.test(fm.model || '')) errors.push(`${f}: model must be opus, sonnet, haiku, fable, inherit or a full ID (got ${fm.model ?? 'none'})`);
+      if (!/^## Who you are/m.test(body)) errors.push(`${f}: no "Who you are" section (personality)`);
+      if (!fm.personality) errors.push(`${f}: no personality field (Console list)`);
       if (!existsSync(join(root, 'knowledge', fm.name || '', 'docs')) || !existsSync(join(root, 'knowledge', fm.name || '', 'examples')))
         errors.push(`${f}: knowledge/${fm.name}/docs and examples missing`);
     }

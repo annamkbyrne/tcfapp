@@ -43,3 +43,10 @@ test('requires "Before you answer" and a knowledge folder', () => {
   assert.match(e, /no "Before you answer" section/);
   assert.match(e, /knowledge\/a\/docs and examples missing/);
 });
+
+test('requires a valid model, a "Who you are" section and a personality field', () => {
+  const e = lintTeam(team({ 'b.md': good('b').replace('---\n', '---\nmodel: gpt-4\n') })).errors.join('\n');
+  assert.match(e, /model must be opus, sonnet, haiku/);
+  assert.match(e, /no "Who you are" section/);
+  assert.match(e, /no personality field/);
+});

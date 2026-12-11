@@ -8,25 +8,25 @@ The Fanm Collective is a funding hub and community for Black women founders of f
 
 ## The team
 
-15 project subagents in `.claude/agents/`, 53 shared skills in `.claude/skills/`. Each agent preloads its skills through its `skills:` field. Roles, skills and who shares them: `docs/expert-roster.md`.
+15 project subagents in `.claude/agents/`, 53 shared skills in `.claude/skills/`. Each agent preloads its skills through its `skills:` field. Roles, skills and who shares them: `docs/expert-roster.md`. Models, names and personalities: `docs/agent-brains.md`.
 
 | Agent | Does |
 |---|---|
-| `orchestrator` | Runs the team: plans, runs experts in parallel, routes every handoff |
-| `agent-architect` | Meta agent: builds, tests and improves the agents and skills |
-| `software-architect` | System design, Blobs data model, `SPEC.md` |
-| `api-integration-engineer` | Claude, GitHub and any third-party API clients; in-app AI (no OpenAI API is used) |
-| `pwa-engineer` | Manifest, service worker, offline, install on iPhone and Android |
-| `security-engineer` | Threat models, secrets, Console auth, token scope, allow-lists, LLM risks |
-| `agent-console-engineer` | Agent Console: chat, propose → Approve → GitHub commit, long jobs |
+| `orchestrator` (**Josephine**) | Runs the team: plans, runs experts in parallel, routes every handoff |
+| `agent-architect` (**Ada**) | Meta agent: builds, tests and improves the agents and skills |
+| `software-architect` (**Mireille**) | System design, Blobs data model, `SPEC.md` |
+| `api-integration-engineer` (**Nadia**) | Claude, GitHub and any third-party API clients; in-app AI (no OpenAI API is used) |
+| `pwa-engineer` (**Lena**) | Manifest, service worker, offline, install on iPhone and Android |
+| `security-engineer` (**Odile**) | Threat models, secrets, Console auth, token scope, allow-lists, LLM risks |
+| `agent-console-engineer` (**Celeste**) | Agent Console: chat, propose → Approve → GitHub commit, long jobs |
 | `ui-designer-apple-liquid-glass` (**Sable**) | Visual design in an Apple Liquid Glass style, Fanm palette |
 | `ux-designer-apple-hig` (**Wren**) | Flows and interactions following Apple's HIG |
-| `qa-engineer` | Tests, accessibility, release gate; can block a release |
-| `netlify-engineer` | `netlify.toml`, deploys, env vars, function config, rollbacks |
-| `product-lead` | Scope, priorities, acceptance criteria, PRD hard rules |
-| `frontend-builder` | React/Vite screens and components |
-| `content-curator` | Funding resources and sourced statistics |
-| `copywriter` | All user-facing copy in `src/lib/copy/` |
+| `qa-engineer` (**Tess**) | Tests, accessibility, release gate; can block a release |
+| `netlify-engineer` (**Nettie**) | `netlify.toml`, deploys, env vars, function config, rollbacks |
+| `product-lead` (**Rose**) | Scope, priorities, acceptance criteria, PRD hard rules |
+| `frontend-builder` (**Bea**) | React/Vite screens and components |
+| `content-curator` (**Vera**) | Funding resources and sourced statistics |
+| `copywriter` (**Zora**) | All user-facing copy in `src/lib/copy/` |
 
 ## How the team works
 
