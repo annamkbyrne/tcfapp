@@ -193,6 +193,66 @@ Each skill is something an agent's definition must cover (instructions, referenc
 | content-curator | 2 | 4 | 6 |
 | copywriter | 1 | 6 | 7 |
 
+## Where the team lives in the repo
+
+Each agent is a Claude Code project subagent in `.claude/agents/[agent].md`. Each skill is a project skill in `.claude/skills/[skill-name]/SKILL.md`, preloaded into every agent that leads or shares it through the agent's `skills:` field. `CLAUDE.md` explains how the team works.
+
+| Skill (above) | Skill folder | Lead |
+|---|---|---|
+| Task planning and delegation | `task-planning-and-delegation` | orchestrator |
+| PRD interpretation and hard rules | `prd-hard-rules` | product-lead |
+| Acceptance criteria and definition of done | `acceptance-criteria` | product-lead |
+| Agent definition authoring | `agent-definition-authoring` | agent-architect |
+| Agent evaluation and improvement | `agent-evaluation` | agent-architect |
+| Static-site + Functions architecture | `static-functions-architecture` | software-architect |
+| Netlify Functions (sync, streaming, background, scheduled) | `netlify-functions` | netlify-engineer |
+| Netlify Blobs data modelling | `netlify-blobs-data-modelling` | software-architect |
+| Netlify config, deploys and env vars | `netlify-config-deploys-env` | netlify-engineer |
+| Netlify rate limiting | `netlify-rate-limiting` | netlify-engineer |
+| Performance budgets | `performance-budgets` | pwa-engineer |
+| Claude Messages API | `claude-messages-api` | api-integration-engineer |
+| Claude streaming | `claude-streaming` | agent-console-engineer |
+| Claude tool use | `claude-tool-use` | agent-console-engineer |
+| Prompt design for in-app agents | `in-app-agent-prompts` | api-integration-engineer |
+| Cost control | `llm-cost-control` | api-integration-engineer |
+| GitHub REST API (contents and Git Database) | `github-rest-commits` | agent-console-engineer |
+| Third-party API clients | `third-party-api-clients` | api-integration-engineer |
+| Propose → Approve → commit flow | `console-approval-flow` | agent-console-engineer |
+| Long-running jobs | `long-running-jobs` | agent-console-engineer |
+| Agent manifest build | `agent-manifest-build` | agent-console-engineer |
+| Threat modelling | `threat-modelling` | security-engineer |
+| Secrets management | `secrets-management` | security-engineer |
+| Authentication and sessions | `console-auth-sessions` | security-engineer |
+| Least-privilege tokens and path allow-lists | `least-privilege-allowlists` | security-engineer |
+| LLM security (OWASP LLM Top 10 2025) | `llm-security-owasp` | security-engineer |
+| Web security headers and CSP | `security-headers-csp` | security-engineer |
+| Privacy and data minimisation | `privacy-data-minimisation` | security-engineer |
+| Web app manifest and icons | `web-app-manifest` | pwa-engineer |
+| Service worker and offline caching | `service-worker-caching` | pwa-engineer |
+| Install UX for iOS and Android | `pwa-install-ux` | pwa-engineer |
+| Native wrapper judgement | `native-wrapper-judgement` | pwa-engineer |
+| Apple Liquid Glass visual language | `liquid-glass-visual-language` | ui-designer-apple-liquid-glass |
+| Apple Human Interface Guidelines | `apple-hig` | ux-designer-apple-hig |
+| Fanm design system | `fanm-design-system` | ui-designer-apple-liquid-glass |
+| Interaction and flow design | `interaction-flow-design` | ux-designer-apple-hig |
+| Motion and reduced motion | `motion-reduced-motion` | ui-designer-apple-liquid-glass |
+| Design handoff specs | `design-handoff-specs` | ui-designer-apple-liquid-glass |
+| React + Vite front end | `react-vite-frontend` | frontend-builder |
+| Tailwind + DaisyUI | `tailwind-daisyui` | frontend-builder |
+| Demo mode | `demo-mode` | frontend-builder |
+| WCAG 2.2 AA | `wcag-22-aa` | qa-engineer |
+| Contrast on translucent surfaces | `glass-contrast` | ui-designer-apple-liquid-glass |
+| Screen readers and keyboard | `screen-reader-keyboard` | qa-engineer |
+| Unit and function tests (Vitest, mocked fetch) | `unit-function-tests` | qa-engineer |
+| End-to-end tests (Playwright) | `e2e-playwright` | qa-engineer |
+| Automated accessibility tests (axe) | `axe-accessibility-tests` | qa-engineer |
+| Security testing | `security-testing` | security-engineer |
+| Manual device matrix | `device-test-matrix` | qa-engineer |
+| CI and release gate | `ci-release-gate` | qa-engineer |
+| Funding research and sourcing | `funding-research-sourcing` | content-curator |
+| Scam and eligibility screening | `scam-eligibility-screening` | content-curator |
+| Fanm voice and microcopy | `fanm-voice-microcopy` | copywriter |
+
 ## How the team works
 
 1. **You → orchestrator.** You state a goal. The orchestrator asks product-lead for acceptance criteria and software-architect for the technical plan.

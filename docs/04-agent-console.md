@@ -14,7 +14,7 @@ The console is for the owner and the build team, not for members. It is hidden f
 
 ## Agent definitions (`.claude/agents/*.md`)
 
-Claude Code sub-agents are Markdown files with YAML frontmatter. The body is the agent's system prompt. **(verify)** the current field list against the Claude Code sub-agents docs. Commonly used fields are `name`, `description`, `tools` and `model` (an alias such as `opus`/`sonnet`/`haiku`/`inherit`, or a full model ID). There is no standard "personality" field, so we add one:
+Claude Code subagents are Markdown files with YAML frontmatter; the body is the agent's system prompt (https://code.claude.com/docs/en/sub-agents, checked 2026-12-11). Only `name` and `description` are required. This project also uses `model` (`opus`, `sonnet`, `haiku`, `fable`, `inherit` or a full ID), `tools`, `disallowedTools`, `skills` and `color`. There is no standard "personality" field, so we add one; Claude Code ignores unknown fields without an error:
 
 ```markdown
 ---
@@ -28,7 +28,7 @@ You are the Writer for The Fanm Collective…
 (Brand voice rules, hard rules from PRD, words to use/avoid, file ownership.)
 ```
 
-The PRD's build team becomes seven files: `product-lead`, `architect`, `designer`, `builder`, `content-curator`, `writer`, `qa`.
+The team is 15 files (see [expert-roster.md](expert-roster.md)); the PRD's seven build roles map onto them.
 
 **How the Console reads them:** a build step (`scripts/build-agents-manifest.mjs`) parses the frontmatter and body into `netlify/lib/agents.generated.json`. The functions bundle includes that file. **Don't publish it as a static file**, because system prompts can contain internal guidance. `GET /api/agents` (password-gated) returns `{ name, description, personality, model, modelId }` for the list. The Console shows the **personality** line, falling back to the `description`.
 

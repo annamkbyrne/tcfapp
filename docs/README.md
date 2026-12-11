@@ -34,9 +34,11 @@ Context for the team of build agents. Research date: **2026-12-11**. Source of p
 - Primary sources read: Open-Meteo marine docs; MDN PWA guides (installable, manifest, caching) and web.dev install criteria; Netlify docs (functions overview/config, background, streaming, env vars, Blobs, rate limiting, password protection); Claude API docs (Messages, models, streaming, tool use, rate limits); GitHub REST docs (repository contents, fine-grained PAT permissions, rate limits); W3C "What's new in WCAG 2.2"; Playwright accessibility testing; OWASP Top 10 for LLM Apps 2025; Capacitor docs; Apple App Review Guidelines 4.2.
 - Pages were fetched with Firecrawl, because the session's sandbox network blocked direct fetches of most documentation sites.
 - **Verified** (quoted or paraphrased from the page, with a URL in the doc): Netlify time and payload limits, env var scoping, Blobs consistency, rate-limit config; Claude model IDs, streaming events, tool-use rules; GitHub contents API `sha` and 409 behavior, PAT permissions, secondary limits; WCAG 2.2 criteria; Open-Meteo parameters and the commercial-use rule; Crunchbase 0.32% (2025) Black-founder VC share; Fed SBCS 2023 51% full approval; FTC grant-scam guidance.
-- **Not verified, marked "(verify)" in the docs:** the race-specific SBCS approval figures; the grant-writer fee range in the PRD; the Grant Professionals Association no-commission rule; Lighthouse's current PWA audits; `vite-plugin-pwa` options; the axe `wcag22aa` tag in the installed version; Netlify AI Gateway plan details; the `.claude/agents` frontmatter fields beyond `name`, `description` and `model`.
+- **Not verified, marked "(verify)" in the docs:** the race-specific SBCS approval figures; the grant-writer fee range in the PRD; the Grant Professionals Association no-commission rule; Lighthouse's current PWA audits; `vite-plugin-pwa` options; the axe `wcag22aa` tag in the installed version; Netlify AI Gateway plan details.
 
 ## For the build agents
+
+- The team itself is in `.claude/agents/` (15 subagents) and `.claude/skills/` (53 skills). Start with `CLAUDE.md` at the repo root.
 
 - Read [`PRD.md`](../PRD.md) first (Part VII is the source of truth), then 01 before writing any copy, 03 before scaffolding, 04 before touching `netlify/functions/console-*`, and 05 before merging.
 - The PRD hard rules apply to every agent: SAMPLE labels in demo mode, no guaranteed funding, no "first/only" claims, eligibility never determined by race, no real payments in the demo, and every statistic needs a source and a date.
