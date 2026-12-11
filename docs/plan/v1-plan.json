@@ -1,0 +1,25 @@
+{
+  "goal": "Ship v1 of The Fanm Collective: V3 landing page at /, Scorecard at /scorecard saved by a Netlify Function to Blobs, PWA basics, glass on floating controls, Netlify config, and a passing QA gate",
+  "waves": [
+    [
+      { "id": "ac",       "owner": "product-lead",                   "files": ["docs/plan/v1-acceptance.md"], "needs": [] },
+      { "id": "spec",     "owner": "software-architect",             "files": ["SPEC.md", "docs/03-architecture-netlify.md"], "needs": [] },
+      { "id": "copy",     "owner": "copywriter",                     "files": ["src/lib/copy/"], "needs": [] },
+      { "id": "flow",     "owner": "ux-designer-apple-hig",          "files": ["docs/design/flows/"], "needs": [] },
+      { "id": "visual",   "owner": "ui-designer-apple-liquid-glass", "files": ["docs/design/visual/", "src/styles/"], "needs": [] },
+      { "id": "stats",    "owner": "content-curator",                "files": ["content/"], "needs": [] },
+      { "id": "scaffold", "owner": "frontend-builder",               "files": ["package.json", "package-lock.json", "vite.config.js", "index.html", "src/lib/scorecard/", "tests/unit/"], "needs": [] }
+    ],
+    [
+      { "id": "threat",   "owner": "security-engineer",              "files": ["docs/security/v1-threat-model.md", "scripts/scan-bundle-secrets.mjs"], "needs": ["spec"] },
+      { "id": "fn",       "owner": "api-integration-engineer",       "files": ["netlify/functions/", "netlify/lib/", "tests/function/"], "needs": ["spec", "scaffold"] },
+      { "id": "platform", "owner": "netlify-engineer",               "files": ["netlify.toml", ".env.example", ".gitignore"], "needs": ["spec"] },
+      { "id": "pwa",      "owner": "pwa-engineer",                   "files": ["public/manifest.webmanifest", "public/icons/", "public/sw.js", "scripts/build-sw.mjs", "src/pwa/"], "needs": ["spec", "scaffold"] },
+      { "id": "ui",       "owner": "frontend-builder",               "files": ["src/main.jsx", "src/App.jsx", "src/routes/", "src/components/", "src/features/"], "needs": ["ac", "spec", "copy", "flow", "visual", "stats", "scaffold"] }
+    ],
+    [
+      { "id": "secreview","owner": "security-engineer",              "files": ["docs/security/v1-review.md"], "needs": ["threat", "fn", "platform", "pwa", "ui"] },
+      { "id": "gate",     "owner": "qa-engineer",                    "files": ["playwright.config.js", "tests/e2e/", "tests/a11y/", "docs/qa/v1-gate.md"], "needs": ["ac", "fn", "platform", "pwa", "ui"] }
+    ]
+  ]
+}
