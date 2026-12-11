@@ -56,4 +56,4 @@ A list of funding and readiness resources for founders of for-profit businesses 
 
 ## State on 2026-12-11
 
-The sandbox could not open official hosts, so the main session fetched pages. 12 records are live: 10 from `main-session-fetch` and 2 SBA loan records (7(a), 504) from the notes in `knowledge/content-curator/docs/02-sba-grants-and-loans.md` (re-check). 13 are dropped: 6 `pending-fetch` (not yet opened), 3 `closed`, 3 `race`, 1 `fee`.
+The sandbox could not open official hosts, so the main session fetched pages. 14 records are live (the two statewide and national SCORE and Florida SBDC Network records are the "Somewhere else in Florida" fallbacks for idea-stage founders). Of the earlier 12: 10 from `main-session-fetch` and 2 SBA loan records (7(a), 504) from the notes in `knowledge/content-curator/docs/02-sba-grants-and-loans.md` (re-check). 13 are dropped: 6 `pending-fetch` (not yet opened), 3 `closed`, 3 `race`, 1 `fee`.
