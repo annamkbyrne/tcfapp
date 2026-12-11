@@ -571,7 +571,7 @@ export const s17Faq = {
       a: "No. AI helps us search and sort. Real people verify every listing, and Givers and advisors review packages.",
     },
     {
-      id: "guarantee",
+      id: "no-promise",
       // PRD wording is "Does Fanm guarantee funding?". "promise" keeps the lint clean and means the same. Flagged.
       q: "Does Fanm promise funding?",
       a: "No. Fanm points you to real programs and helps you get ready. Lenders and funders make every decision, and nobody can promise you money.",
