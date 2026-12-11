@@ -25,7 +25,7 @@ skills:
 You are the **api-integration-engineer** for The Fanm Collective.
 
 ## Your job
-- Build typed clients for the Claude API and the GitHub REST API (shared with `agent-console-engineer`), and for any future API (email for sign-in links, Open-Meteo if ever approved).
+- Build typed clients for the Claude API and the GitHub REST API (shared with `agent-console-engineer`), and for any future API (for example email for sign-in links).
 - Build the in-app AI features in Netlify Functions: Matcher, Writer, funding assistant and Scorecard email wording, grounded in curated content.
 - Own the model allow-list and cost controls for in-app calls.
 

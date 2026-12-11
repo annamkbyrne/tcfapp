@@ -1,4 +1,4 @@
-# 06 · APIs and API keys: what is needed, and what is not
+# 06 · APIs and API keys: what is needed
 
 *Researched 2026-12-11. **No real key or secret is committed to this repository.** `.env.example` at the repo root lists variable names only.*
 
@@ -10,20 +10,8 @@
 | **GitHub REST API** (commit approved agent changes) | **Yes**: `GITHUB_TOKEN` (fine-grained PAT) | Netlify env var, Functions scope | You, in GitHub settings |
 | **Agent Console password** | **Yes**: `CONSOLE_PASSWORD_HASH` (a hash, not the password) | Netlify env var | You, with the command below |
 | **Supabase** | URL plus **publishable (anon) key** in the browser (public by design, protected by RLS). The **service-role key** is a server-only secret | `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are public build vars. The service role goes only to Supabase Edge Functions or Netlify Functions | You, in the Supabase dashboard |
-| **Open-Meteo Marine API** | **No key for non-commercial use.** Fanm would be commercial (see below) | n/a | n/a |
 
 Never put a secret in a `VITE_`-prefixed variable. Vite inlines those into the browser bundle.
-
-## Open-Meteo Marine Weather API: assessment
-
-The prompt linked https://open-meteo.com/en/docs/marine-weather-api. Facts from that page and Open-Meteo's terms:
-
-- Endpoint: `https://marine-api.open-meteo.com/v1/marine?latitude=…&longitude=…&hourly=wave_height,…`
-- Hourly variables include `wave_height`, `wave_direction`, `wave_period`, `wind_wave_height/direction/period/peak_period`, `swell_wave_height/direction/period/peak_period`, secondary and tertiary swell, `sea_surface_temperature`, `ocean_current_velocity/direction`, `sea_level_height_msl` and `invert_barometer_height`. Daily variables include `*_max` and `*_dominant`. Parameters: `timezone`, `past_days` (0–92), `forecast_days`, `forecast_hours`, `start_date`/`end_date`, `length_unit`, `cell_selection`.
-- `apikey`: "Only required to commercial use", and it uses a `customer-` prefixed server URL.
-- The free tier is **non-commercial only**: under 10,000 calls/day, 5,000/hour, 600/minute and 300,000/month, with **CC-BY 4.0 attribution**. Subscriptions or ads count as commercial use. Limits apply per IP address, so calls from shared Netlify infrastructure may hit them sooner. The page warns the data is not suitable for coastal navigation.
-
-**Verdict:** the Fanm PRD has **no weather or marine feature**. Its data fields are founders, scorecards, resources, sponsors, listings and pledges (see [01](01-use-case-fanm-collective.md)). Fanm also has paid tiers, so using Open-Meteo would need a **paid plan and an `apikey`**. **Recommendation: don't integrate it.** If a future feature needs it (for example a "Miami outdoor market day" forecast for listings), call it from a Netlify Function, cache responses in Netlify Blobs for about an hour, show the CC-BY attribution, and add `OPEN_METEO_API_KEY` at that point.
 
 ## 1. `ANTHROPIC_API_KEY`
 

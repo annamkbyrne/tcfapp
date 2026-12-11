@@ -26,7 +26,7 @@ Rows 1–11 are the roles you required. Rows 12–15 come from the PRD's own age
 | 1 | `orchestrator` | — | opus | Runs the team: turns your goals into tasks, assigns them to the right agent, sequences handoffs, and stops anything that breaks a PRD hard rule or the architecture decision |
 | 2 | `agent-architect` (meta agent) | — | opus | Writes, tests and improves the other agents' definitions (prompts, tools, models, path permissions), using their transcripts and failures |
 | 3 | `software-architect` | — | opus | Owns the system design (static Vite build, Functions, Blobs schema, module boundaries) and keeps `SPEC.md` and doc 03 the single source of technical truth |
-| 4 | `api-integration-engineer` | — | sonnet | Builds and maintains every third-party API client the Functions call: the Claude API for in-app agents (Matcher, Writer, assistant), the GitHub REST API client, and any future API such as email or Open-Meteo. **No OpenAI API is used** in this project; if one is ever added, this agent owns it |
+| 4 | `api-integration-engineer` | — | sonnet | Builds and maintains every third-party API client the Functions call: the Claude API for in-app agents (Matcher, Writer, assistant), the GitHub REST API client, and any future API such as email. **No OpenAI API is used** in this project; if one is ever added, this agent owns it |
 | 5 | `pwa-engineer` | — | sonnet | Makes the app installable and offline-capable on iPhone and Android: manifest, icons, service worker, caching, update flow, install UX, Web Push for installed iOS apps |
 | 6 | `security-engineer` | — | opus | Threat-models and reviews everything: secrets, the Console password gate, the token scope, the path allow-list, prompt injection, rate and cost limits, headers and CSP |
 | 7 | `agent-console-engineer` | — | opus | Builds the Agent Console end to end: the agent list, streamed chat, the propose → Approve → atomic GitHub commit flow, and long jobs on background functions, all inside Netlify's time limits |
@@ -94,7 +94,7 @@ Each skill is something an agent's definition must cover (instructions, referenc
 | Prompt design for in-app agents | Matcher, Writer, funding assistant, Scorecard email; grounded in curated data, no guarantees | api-integration-engineer | copywriter, content-curator, agent-architect |
 | Cost control | Prompt caching, model choice, daily token budgets, the Batches API for bulk work, the spend limit | api-integration-engineer | agent-console-engineer, security-engineer |
 | GitHub REST API (contents and Git Database) | Fine-grained token, atomic multi-file commits, `sha` conflicts (409), secondary rate limits | agent-console-engineer | api-integration-engineer, security-engineer |
-| Third-party API clients | Timeouts, retries, caching responses in Blobs, attribution and terms (e.g. Open-Meteo CC-BY and its commercial key) | api-integration-engineer | netlify-engineer |
+| Third-party API clients | Timeouts, retries, caching responses in Blobs, attribution, commercial-use terms and rate limits | api-integration-engineer | netlify-engineer |
 
 ### Agent Console
 

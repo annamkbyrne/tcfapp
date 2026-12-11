@@ -11,7 +11,7 @@ Context for the team of build agents. Research date: **2026-12-11**. Source of p
 | 03 | [Architecture: Netlify static + Functions](03-architecture-netlify.md) | Stack split (Supabase vs Netlify Functions), limits, Blobs, repo layout, `netlify.toml`, deploy flow |
 | 04 | [Agent Console](04-agent-console.md) | Agent list and chat, propose → Approve → commit → redeploy, security design, long jobs |
 | 05 | [Testing and accessibility](05-testing-and-accessibility.md) | Vitest, Playwright, axe, manual device and screen-reader matrix, WCAG 2.2 AA items |
-| 06 | [APIs and API keys](06-apis-and-api-keys.md) | Which keys are needed, how to create them, the Open-Meteo assessment |
+| 06 | [APIs and API keys](06-apis-and-api-keys.md) | Which keys are needed and how to create them |
 | — | [Expert roster](expert-roster.md) | The 15 agents to design, build, test, deploy and run the Console; their skills and who shares each |
 
 ## Key decisions
@@ -27,13 +27,12 @@ Context for the team of build agents. Research date: **2026-12-11**. Source of p
 ## Do we need an API key?
 
 - **Yes, two secrets, and you create them** (nothing secret is committed): `ANTHROPIC_API_KEY` (Claude Console) and `GITHUB_TOKEN` (a fine-grained PAT, only `annamkbyrne/tcfapp`, Contents read/write). Add `CONSOLE_PASSWORD_HASH` for the gate. Set them in Netlify → Environment variables and redeploy. Names are in [`../.env.example`](../.env.example).
-- **Open-Meteo:** no key for non-commercial use. Fanm has paid tiers (commercial), and the PRD has no weather feature, so **we recommend not integrating it**. Details in [06](06-apis-and-api-keys.md).
 
 ## Research method and confidence
 
-- Primary sources read: Open-Meteo marine docs; MDN PWA guides (installable, manifest, caching) and web.dev install criteria; Netlify docs (functions overview/config, background, streaming, env vars, Blobs, rate limiting, password protection); Claude API docs (Messages, models, streaming, tool use, rate limits); GitHub REST docs (repository contents, fine-grained PAT permissions, rate limits); W3C "What's new in WCAG 2.2"; Playwright accessibility testing; OWASP Top 10 for LLM Apps 2025; Capacitor docs; Apple App Review Guidelines 4.2.
+- Primary sources read: MDN PWA guides (installable, manifest, caching) and web.dev install criteria; Netlify docs (functions overview/config, background, streaming, env vars, Blobs, rate limiting, password protection); Claude API docs (Messages, models, streaming, tool use, rate limits); GitHub REST docs (repository contents, fine-grained PAT permissions, rate limits); W3C "What's new in WCAG 2.2"; Playwright accessibility testing; OWASP Top 10 for LLM Apps 2025; Capacitor docs; Apple App Review Guidelines 4.2.
 - Pages were fetched with Firecrawl, because the session's sandbox network blocked direct fetches of most documentation sites.
-- **Verified** (quoted or paraphrased from the page, with a URL in the doc): Netlify time and payload limits, env var scoping, Blobs consistency, rate-limit config; Claude model IDs, streaming events, tool-use rules; GitHub contents API `sha` and 409 behavior, PAT permissions, secondary limits; WCAG 2.2 criteria; Open-Meteo parameters and the commercial-use rule; Crunchbase 0.32% (2025) Black-founder VC share; Fed SBCS 2023 51% full approval; FTC grant-scam guidance.
+- **Verified** (quoted or paraphrased from the page, with a URL in the doc): Netlify time and payload limits, env var scoping, Blobs consistency, rate-limit config; Claude model IDs, streaming events, tool-use rules; GitHub contents API `sha` and 409 behavior, PAT permissions, secondary limits; WCAG 2.2 criteria; Crunchbase 0.32% (2025) Black-founder VC share; Fed SBCS 2023 51% full approval; FTC grant-scam guidance.
 - **Not verified, marked "(verify)" in the docs:** the race-specific SBCS approval figures; the grant-writer fee range in the PRD; the Grant Professionals Association no-commission rule; Lighthouse's current PWA audits; `vite-plugin-pwa` options; the axe `wcag22aa` tag in the installed version; Netlify AI Gateway plan details.
 
 ## For the build agents
