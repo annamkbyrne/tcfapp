@@ -25,7 +25,7 @@ export const PRIORITY = {
 export const MIN_RECORDS_FOR_FILTERS = 8;
 export const STALE_DAYS = 60;
 
-const CAPS = { name: 160, org: 200, eligibility: 600, amount: 200, cost: 200, url: 300 };
+const CAPS = { name: 160, org: 200, eligibility: 600, amount: 200, cost: 200, url: 300, fee_screen: 400 };
 const ID_RE = /^[a-z0-9-]{3,64}$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const SHORTENERS = /(^|\.)(bit\.ly|t\.co|tinyurl\.com|goo\.gl|ow\.ly|is\.gd|buff\.ly|rebrand\.ly|cutt\.ly)$/i;
@@ -44,12 +44,12 @@ export function isSafeUrl(value) {
 const plain = (v, cap) => typeof v === 'string' && v.trim().length > 0 && v.length <= cap && !/[<>]/.test(v);
 const optionalPlain = (v, cap) => v == null || plain(v, cap);
 
-/** Is `iso` a real YYYY-MM-DD date that is not after `today` (a Date)? */
+/** Is `iso` a real YYYY-MM-DD date? With `today`, it must also not be after it. */
 function validDate(iso, today) {
   if (typeof iso !== 'string' || !DATE_RE.test(iso)) return false;
   const d = new Date(`${iso}T00:00:00Z`);
   if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== iso) return false;
-  return d.getTime() <= today.getTime();
+  return today ? d.getTime() <= today.getTime() : true;
 }
 
 /** Validate one raw record. Returns a clean plain-text record, or null to drop it. */
@@ -59,6 +59,10 @@ export function cleanRecord(r, today = new Date()) {
   if (!plain(r.name, CAPS.name) || !plain(r.org, CAPS.org) || !plain(r.eligibility, CAPS.eligibility)) return null;
   if (!optionalPlain(r.amount, CAPS.amount) || !optionalPlain(r.cost, CAPS.cost)) return null;
   if (!isSafeUrl(r.url) || !validDate(r.verified, today)) return null;
+  if (!optionalPlain(r.fee_screen, CAPS.fee_screen)) return null;
+  if (typeof r.fee_screen === 'string' && /^\s*failed/i.test(r.fee_screen)) return null; // a record that failed the fee screen never shows
+  if (r.fee_screened != null && !validDate(r.fee_screened, today)) return null;
+  if (r.reverify_by != null && !validDate(r.reverify_by)) return null;
   if (typeof r.type !== 'string') return null;
   if (!Array.isArray(r.counties) || r.counties.length === 0 || !r.counties.every((c) => COUNTIES.includes(c) || WIDE.includes(c))) return null;
   let stages = null; // no `stages` means "fits every stage"
@@ -71,6 +75,7 @@ export function cleanRecord(r, today = new Date()) {
     counties: [...r.counties], stages,
     amount: r.amount ?? null, cost: r.cost ?? null,
     eligibility: r.eligibility, url: r.url, verified: r.verified,
+    feeScreen: r.fee_screen ?? null, feeScreened: r.fee_screened ?? null, reverifyBy: r.reverify_by ?? null,
   };
 }
 
@@ -179,7 +184,39 @@ export function buildQuery({ county, type, stage } = {}) {
 export function daysSince(iso, today = new Date()) {
   return Math.floor((today.getTime() - new Date(`${iso}T00:00:00Z`).getTime()) / 86_400_000);
 }
-export const isStale = (r, today = new Date(), days = STALE_DAYS) => daysSince(r.verified, today) > days;
+/** Stale: checked more than 60 days ago, or past the record's own reverify_by date. */
+export const isStale = (r, today = new Date(), days = STALE_DAYS) =>
+  daysSince(r.verified, today) > days || Boolean(r.reverifyBy && daysSince(r.reverifyBy, today) > 0);
+
+/** Does at least one live free-advising or program record exist? (HelpLine branch.) */
+export const hasAdvising = (resources) => resources.some((r) => r.group === 'help');
+
+/**
+ * What a Scorecard county choice means. `api` is the Function value (miami-dade, broward, palm-beach, elsewhere, or null
+ * for "I'd rather not say"); `match` feeds match(); `link` is the county for /resources (only the three real counties).
+ */
+export function countyChoice(choice) {
+  if (COUNTIES.includes(choice)) return { api: choice, match: choice, link: choice };
+  if (choice === 'other') return { api: 'elsewhere', match: 'elsewhere', link: '' };
+  return { api: null, match: 'elsewhere', link: '' };
+}
+
+/** The Results primary button target: stage always, county only when it is one of the three. */
+export const resultsLink = (stage, county) => `/resources${buildQuery({ stage, county })}`;
+
+/**
+ * Chips that describe tags on the program (never her eligibility). Returns {stage, county, coverage}:
+ * stage is true when the record fits the stage; county is the county id when the record is tagged for it;
+ * coverage is 'statewide' or 'national' when it is open everywhere.
+ */
+export function fitTags(r, stage, county) {
+  const wide = r.counties.find((c) => WIDE.includes(c)) ?? null;
+  return {
+    stage: STAGE_IDS.includes(stage) && fitsStage(r, stage),
+    county: COUNTIES.includes(county) && r.counties.includes(county) ? county : null,
+    coverage: wide,
+  };
+}
 
 /** Count and oldest check date, for the landing teaser. Computed from data, never typed. */
 export function summary(resources) {

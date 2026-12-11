@@ -4,7 +4,6 @@
 .sc-mark { font-size: 1.75rem; }
 .sc-main { width: 100%; max-width: 40rem; margin-inline: auto; padding: var(--space-5) max(var(--gutter), var(--safe-left)) calc(var(--space-8) + var(--safe-bottom)); display: grid; gap: var(--space-4); align-content: start; }
 .sc-main h1 { font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.75rem); }
-.sc-main h1:focus { outline: none; }
 fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 legend { padding: 0; margin-bottom: var(--space-4); }
 legend h1 { margin: 0; }
@@ -24,20 +23,24 @@ legend h1 { margin: 0; }
 .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 .r-block { display: grid; gap: var(--space-2); }
 .r-block h2 { margin: 0; }
-.r-score { font-size: clamp(2.25rem, 1.5rem + 4vw, 3.5rem); margin: 0; }
-.r-stage { font-size: var(--text-h3); margin: 0; }
-.r-headline { font-size: var(--text-h3); margin: 0; }
-.fixes { margin: 0; padding-left: var(--space-5); display: grid; gap: var(--space-3); }
 .plan-card { padding: var(--space-5); }
 .plan-card h2 { color: var(--paper); }
 .r-plan-name { font-size: var(--text-h3); font-weight: 500; margin: 0 0 var(--space-2); }
 .notice { margin: 0; padding: var(--space-3) var(--space-4); border: var(--border) solid var(--ink); background: var(--bone); max-width: none; }
-.save-status:empty { display: none; }
 .confirm-dialog p { max-width: none; }
 .sc-main > * { min-width: 0; }
 .sc-main { grid-template-columns: minmax(0, 1fr); }
 .sc-main form { display: grid; gap: var(--space-4); min-width: 0; }
-.answer span { min-width: 0; overflow-wrap: anywhere; }
+.answer-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+/* Selected: a check glyph as well as the border and fill, so it is not border-only. aria-hidden: the checked radio is what is announced. */
+.answer-check { flex: none; width: 1.5rem; text-align: center; font-weight: 700; color: var(--forest); visibility: hidden; }
+.answer.is-selected .answer-check { visibility: visible; }
+.sc-main h1:focus { outline: none; }
+.sc-notices { display: grid; gap: var(--space-2); }
+.sc-notices ul { display: grid; gap: var(--space-2); }
+.sc-notices li { max-width: none; }
+.score-card .accent { text-transform: none; }
+.sc-main .program-list { grid-template-columns: minmax(0, 1fr); } /* one column in the 40rem reading width */
 .sc-top { flex-wrap: wrap; }
 legend { max-width: 100%; overflow-wrap: anywhere; }
 .sc-main h1 { overflow-wrap: anywhere; }

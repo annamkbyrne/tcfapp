@@ -1,0 +1,20 @@
+/* /resources and the program card. Uses Sable's .program-card, .filter-bar, .empty-state and .tag classes. */
+.resources-page .summary-line { margin-bottom: var(--space-3); }
+.resources-page .disclaimer { max-width: var(--measure); font-weight: 500; }
+.resources-page .notice { margin: var(--space-3) 0 0; padding: var(--space-3) var(--space-4); border: var(--border) solid var(--ink); background: var(--bone); max-width: none; }
+.fallback-title { margin-top: var(--space-6); }
+.empty-state h2 { font-size: var(--text-h3); }
+.trust-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); margin-bottom: var(--space-5); }
+@media (min-width: 48rem) { .trust-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+.trust-grid h2 { font-size: var(--text-h3); }
+.trust-grid a { display: inline-flex; align-items: center; min-height: var(--target); }
+.how-we-check summary { min-height: var(--target); display: flex; align-items: center; cursor: pointer; font-weight: 500; }
+.take-scorecard a { display: inline-flex; align-items: center; min-height: var(--target); }
+.link-note { font-size: var(--text-min); font-weight: 400; letter-spacing: 0; text-transform: none; }
+.stale-note { color: var(--oxblood); font-weight: 500; }
+.fee-line { color: var(--forest); font-weight: 600; }
+.link-button { background: none; border: 0; padding: 0; min-height: var(--target-min); text-decoration: underline; cursor: pointer; color: inherit; font: inherit; }
+.program-card .btn { max-width: 100%; text-transform: none; letter-spacing: 0; }
+.surface-bone .program-card { --card-fill: var(--paper); }
+.program-card .btn { flex-direction: column; gap: 0; width: 100%; }
+.program-card .btn .link-note { display: block; }

@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import {
   adapt, cleanRecord, isSafeUrl, match, filterList, filterVisibility, parseQuery, buildQuery, adviceFallback,
-  presentGroups, isStale, daysSince, summary, typeGroup, PRIORITY, STAGE_IDS, COUNTIES, TYPE_GROUPS,
+  presentGroups, isStale, daysSince, summary, hasAdvising, countyChoice, resultsLink, fitTags, typeGroup, PRIORITY, STAGE_IDS, COUNTIES, TYPE_GROUPS,
 } from '../../src/lib/resources/index.js';
 
 const TODAY = new Date('2026-12-11T12:00:00Z');
@@ -66,7 +66,7 @@ describe('adapter: schema and security controls (v1.1-notes RJ-1 to RJ-7)', () =
   });
   it('output has only the fields the UI needs, as plain strings (no stray keys)', () => {
     const [r] = adapt(raw({ ...ok, notes: '<script>', source_quote: 'x', fixes: ['1'], race: 'any' }), TODAY);
-    expect(Object.keys(r).sort()).toEqual(['amount', 'cost', 'counties', 'eligibility', 'group', 'id', 'name', 'org', 'stages', 'type', 'url', 'verified']);
+    expect(Object.keys(r).sort()).toEqual(['amount', 'cost', 'counties', 'eligibility', 'feeScreen', 'feeScreened', 'group', 'id', 'name', 'org', 'reverifyBy', 'stages', 'type', 'url', 'verified']);
   });
   it('isSafeUrl accepts a normal https link and rejects look-alikes', () => {
     expect(isSafeUrl('https://www.score.org/fl/broward/')).toBe(true);
@@ -199,6 +199,57 @@ describe('query string: fixed lists only (AC-RES-3.4, 3.9)', () => {
     expect(buildQuery({ county: 'mars', name: 'Maya', email: 'a@b.co', race: 'x' })).toBe('');
     const f = { county: 'palm-beach', type: 'help', stage: 'scale' };
     expect(parseQuery(buildQuery(f))).toEqual(f);
+  });
+});
+
+describe('fee screen and reverify_by (the fields the card and freshness read)', () => {
+  const ok = rec({ id: 'fee-one', name: 'Fee', type: 'advising', counties: ['broward'] });
+  const one = (o) => adapt(raw({ ...ok, ...o }), TODAY)[0];
+  it('passes fee_screen, fee_screened and reverify_by through as plain values', () => {
+    const r = one({ fee_screen: 'no application fee stated; official site', fee_screened: '2026-12-01', reverify_by: '2027-01-30' });
+    expect([r.feeScreen, r.feeScreened, r.reverifyBy]).toEqual(['no application fee stated; official site', '2026-12-01', '2027-01-30']);
+  });
+  it('they are null when the file has none', () => {
+    const r = one({});
+    expect([r.feeScreen, r.feeScreened, r.reverifyBy]).toEqual([null, null, null]);
+  });
+  it('drops a record whose fee screen failed, or with markup, a bad date or a future screen date', () => {
+    for (const patch of [{ fee_screen: 'FAILED: $15 application fee' }, { fee_screen: 'no fee <b>' }, { fee_screen: 'x'.repeat(401) },
+      { fee_screened: '2027-01-01' }, { fee_screened: 'soon' }, { reverify_by: '2027-13-40' }, { reverify_by: 20270101 }]) {
+      expect(adapt(raw({ ...ok, ...patch }), TODAY), JSON.stringify(patch)).toEqual([]);
+    }
+  });
+  it('a live record past reverify_by is stale even when it was checked recently', () => {
+    const r = one({ verified: '2026-12-01', reverify_by: '2026-12-10' });
+    expect(isStale(r, TODAY)).toBe(true);
+    expect(isStale(one({ verified: '2026-12-01', reverify_by: '2026-12-11' }), TODAY)).toBe(false);
+    expect(isStale(one({ verified: '2026-12-01', reverify_by: '2027-02-01' }), TODAY)).toBe(false);
+  });
+});
+
+describe('Scorecard hand-off helpers', () => {
+  it('hasAdvising is true only when a free-advising or program record exists', () => {
+    expect(hasAdvising(FIX)).toBe(true);
+    expect(hasAdvising(FIX.filter((r) => r.group !== 'help'))).toBe(false);
+    expect(hasAdvising([])).toBe(false);
+  });
+  it('maps the county step: three counties, "somewhere else" is elsewhere, "rather not say" sends nothing', () => {
+    expect(countyChoice('broward')).toEqual({ api: 'broward', match: 'broward', link: 'broward' });
+    expect(countyChoice('other')).toEqual({ api: 'elsewhere', match: 'elsewhere', link: '' });
+    expect(countyChoice('rather-not')).toEqual({ api: null, match: 'elsewhere', link: '' });
+    expect(countyChoice('<script>')).toEqual({ api: null, match: 'elsewhere', link: '' });
+  });
+  it('the results link carries the stage, and the county only when it is one of the three', () => {
+    expect(resultsLink('launch', 'broward')).toBe('/resources?county=broward&stage=launch');
+    expect(resultsLink('scale', '')).toBe('/resources?stage=scale');
+    expect(resultsLink('nope', 'mars')).toBe('/resources');
+  });
+  it('fit chips read the program tags only', () => {
+    const [a] = FIX.filter((r) => r.id === 'rec-a');
+    expect(fitTags(a, 'idea', 'broward')).toEqual({ stage: true, county: 'broward', coverage: null });
+    expect(fitTags(a, 'idea', 'miami-dade').county).toBe(null);
+    const [d] = FIX.filter((r) => r.id === 'rec-d');
+    expect(fitTags(d, 'launch', 'broward')).toEqual({ stage: true, county: null, coverage: 'national' });
   });
 });
 

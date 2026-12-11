@@ -1,0 +1,9 @@
+/* /partners. Uses .card-surface, .tag and .stat from the shared styles. */
+.partners-page .blocks { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+@media (min-width: 48rem) { .partners-page .blocks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 72rem) { .partners-page .blocks { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.partners-page .block { border-top: var(--border) solid var(--card-edge); padding-top: var(--space-4); min-width: 0; }
+.partners-page .block h2 { font-size: var(--text-h3); }
+.partners-page .numeral-sm { font-family: var(--font-logo); font-size: 1.75rem; }
+.partners-page .stat-claim { display: block; }
+.partners-page .surface-bone .card-surface { --card-fill: var(--paper); }

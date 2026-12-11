@@ -1,15 +1,25 @@
+import { Link } from 'react-router-dom';
 import { common } from '../lib/copy/index.js';
-import { useDemo } from './DemoDialog.jsx';
+import { RESOURCES } from '../lib/resources/data.js';
+import { hasAdvising } from '../lib/resources/index.js';
 
-/** Consistent help (WCAG 3.2.6): the same line and the same trigger, at the bottom of both routes. */
+/**
+ * Consistent help (WCAG 3.2.6): same words, same place (the end of every page), same link.
+ * With a live free-advising record it points to those programs; otherwise to the FAQ. It never opens a dialog.
+ */
 export function HelpLine() {
-  const { openDemo } = useDemo();
+  const H = common.help;
+  const advising = hasAdvising(RESOURCES);
   return (
-    <aside className="help-line" aria-label={common.help.label}>
+    <div className="help-line">
       <p className="fine">
-        <strong>{common.help.label}:</strong> {common.help.line}{' '}
-        <button type="button" className="link-button" onClick={() => openDemo('help')}>{common.help.trigger}</button>
+        <strong>{H.label}:</strong>{' '}
+        {advising ? (
+          <>{H.withAdvising} <Link className="help-link" to="/resources?type=program">{H.withAdvisingLink}</Link></>
+        ) : (
+          <>{H.fallbackLead} <Link className="help-link help-end" to={{ pathname: '/', hash: '#faq' }}>{H.fallbackLink}</Link></>
+        )}
       </p>
-    </aside>
+    </div>
   );
 }
