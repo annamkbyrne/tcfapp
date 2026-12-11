@@ -19,7 +19,7 @@ test.describe('Scorecard leave and retake confirms', () => {
     const close = page.getByRole('link', { name: 'Close' });
     await close.focus();
     await page.keyboard.press('Enter');
-    const dlg = page.locator('dialog.confirm-dialog');
+    const dlg = page.locator('dialog.confirm-dialog[open]');
     await expect(dlg).toBeVisible();
     await expect(dlg).toHaveAccessibleName('Leave the scorecard?');
     await expect(dlg).toHaveAccessibleDescription(/answers aren.t saved/);
@@ -58,9 +58,9 @@ test.describe('Scorecard leave and retake confirms', () => {
     await page.getByRole('button', { name: 'Try again' }).click();
     await expect.poll(() => calls).toBe(2);
     await page.getByRole('button', { name: 'Retake the scorecard' }).click();
-    const dlg = page.locator('dialog.confirm-dialog');
+    const dlg = page.locator('dialog.confirm-dialog[open]');
     await expect(dlg).toBeVisible();
-    await expect(dlg).toHaveAccessibleName('Retake the scorecard?');
+    await expect(dlg.getByRole('heading', { level: 2 })).toHaveText('Retake the scorecard?');
     await expect(dlg.getByRole('button', { name: 'Wait for the save' })).toBeFocused();
     await dlg.getByRole('button', { name: 'Wait for the save' }).click();
     await expect(dlg).toBeHidden();
@@ -87,7 +87,7 @@ test.describe('Scorecard leave and retake confirms', () => {
     await page.getByRole('button', { name: 'Try again' }).click();
     await expect.poll(() => calls).toBe(2);
     await page.getByRole('button', { name: 'Retake the scorecard' }).click();
-    await page.locator('dialog.confirm-dialog').getByRole('button', { name: 'Retake anyway' }).click();
+    await page.locator('dialog.confirm-dialog[open]').getByRole('button', { name: 'Retake anyway' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Are you funding-ready?');
     await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
   });
@@ -127,7 +127,8 @@ test.describe('Scorecard status region and messages', () => {
 });
 
 test.describe('HelpLine (WCAG 3.2.6 consistent help)', () => {
-  const read = (page) => page.evaluate(() => {
+  const read = async (page) => { await expect(page.locator('aside.help-line')).toHaveCount(1); return readNow(page); };
+  const readNow = (page) => page.evaluate(() => {
     const a = document.querySelector('aside.help-line');
     const all = [...document.querySelectorAll('a, button, input, select, summary')].filter((e) => e.getClientRects().length);
     const trig = a.querySelector('button');
@@ -164,5 +165,28 @@ test.describe('HelpLine (WCAG 3.2.6 consistent help)', () => {
     const b = await aside.getByRole('button').boundingBox();
     expect(b.width).toBeGreaterThanOrEqual(24);
     expect(b.height).toBeGreaterThanOrEqual(24);
+  });
+});
+
+test.describe('confirm dialogs: names and ids', () => {
+  test('no duplicate ids on /scorecard (each dialog needs its own title id)', async ({ page }) => {
+    await startScorecard(page);
+    const dups = await page.evaluate(() => { const seen = {}; for (const e of document.querySelectorAll('[id]')) seen[e.id] = (seen[e.id] || 0) + 1; return Object.entries(seen).filter(([, n]) => n > 1).map(([id, n]) => `${id} x${n}`); });
+    expect(dups).toEqual([]);
+  });
+
+  test('the Retake dialog is named "Retake the scorecard?" and described by its own text', async ({ page }) => {
+    let calls = 0;
+    await page.route('**/api/scorecard', (route) => { calls++; return calls === 1 ? route.fulfill({ status: 503, contentType: 'application/json', body: '{}' }) : new Promise(() => {}); });
+    await startScorecard(page);
+    await answerByPointer(page, ANSWERS.mixed);
+    await fillDetails(page);
+    await page.getByRole('button', { name: /Show my results/ }).click();
+    await page.getByRole('button', { name: 'Try again' }).click();
+    await expect.poll(() => calls).toBe(2);
+    await page.getByRole('button', { name: 'Retake the scorecard' }).click();
+    const dlg = page.locator('dialog.confirm-dialog[open]');
+    await expect(dlg).toHaveAccessibleName('Retake the scorecard?');
+    await expect(dlg).toHaveAccessibleDescription(/Your score is still saving/);
   });
 });

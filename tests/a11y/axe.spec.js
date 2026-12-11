@@ -188,6 +188,54 @@ test.describe('axe: Scorecard states', () => {
   });
 });
 
+
+test.describe('axe: wave 4 states', () => {
+  test('AC-A11Y-1 Scorecard: leave confirm open, help dialog open', async ({ page, makeAxeBuilder }, ti) => {
+    const bag = [];
+    await startScorecard(page);
+    await answerByPointer(page, ANSWERS.mixed.slice(0, 1));
+    await page.getByRole('button', { name: /Back/ }).click();
+    await page.getByRole('link', { name: 'Close' }).click();
+    await expect(page.locator('dialog.confirm-dialog[open]')).toBeVisible();
+    await scan(page, makeAxeBuilder, ti, 'leave confirm open', bag);
+    await page.keyboard.press('Escape');
+    await page.locator('aside.help-line button').click();
+    await expect(page.getByTestId('demo-dialog')).toBeVisible();
+    await scan(page, makeAxeBuilder, ti, 'help dialog open', bag);
+    await page.keyboard.press('Escape');
+    expect(bag, 'axe violations by state').toEqual([]);
+  });
+
+  test('AC-A11Y-1 Scorecard results: retake confirm open while a save is pending', async ({ page, makeAxeBuilder }, ti) => {
+    let calls = 0;
+    await page.route('**/api/scorecard', (route) => { calls++; return calls === 1 ? route.fulfill({ status: 503, contentType: 'application/json', body: '{}' }) : new Promise(() => {}); });
+    await startScorecard(page);
+    await answerByPointer(page, ANSWERS.mixed);
+    await fillDetails(page);
+    await page.getByRole('button', { name: /Show my results/ }).click();
+    await page.getByRole('button', { name: 'Try again' }).click();
+    await expect.poll(() => calls).toBe(2);
+    await page.getByRole('button', { name: 'Retake the scorecard' }).click();
+    await expect(page.locator('dialog.confirm-dialog[open]')).toBeVisible();
+    await scan(page, makeAxeBuilder, ti, 'retake confirm open');
+  });
+
+  test('AC-A11Y-1 landing footer help line in view, and the email-without-@ error state', async ({ page, makeAxeBuilder }, ti) => {
+    const bag = [];
+    await page.goto('/');
+    await page.locator('aside.help-line').scrollIntoViewIfNeeded();
+    await scan(page, makeAxeBuilder, ti, 'landing help line', bag);
+    await startScorecard(page);
+    await answerByPointer(page, ANSWERS.mixed);
+    await page.getByLabel('First name').fill('Tess');
+    await page.getByLabel('Email').fill('no-at.example.com');
+    await page.getByLabel('Email').blur();
+    await expect(page.locator('#sc-email-err')).toContainText(/missing an @/i);
+    await scan(page, makeAxeBuilder, ti, 'email missing @', bag);
+    expect(bag).toEqual([]);
+  });
+});
+
 test.describe('axe: environment variants (AC-A11Y-10, glass fallbacks, theme)', () => {
   for (const [name, opts] of [
     ['dark OS preference (app ships one light theme)', { colorScheme: 'dark' }],

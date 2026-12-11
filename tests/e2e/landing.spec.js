@@ -179,7 +179,7 @@ test.describe('Landing page structure', () => {
     await page.goto('/');
     const band = await page.locator('#scorecard-band').innerText();
     if (/e-?mail|inbox|\bsend|\bsent\b/i.test(band)) expect(band).toContain('Demo: no email is actually sent.');
-    else expect(band).toMatch(/Get my free score/);
+    else expect(band).toMatch(/get my free score/i); // innerText is upper-cased by CSS
     await expect(page.locator('#scorecard-band').getByRole('link', { name: /Get my free score/ })).toHaveAttribute('href', '/scorecard');
   });
 

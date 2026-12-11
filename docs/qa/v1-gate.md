@@ -1,21 +1,19 @@
 # v1 release gate
 
-Owner: `qa-engineer` (Tess). Run date: 2026-12-11. Branch `claude/bold-curie-flc7js`, working tree after the wave-3 security review (`docs/security/v1-review.md`).
+Owner: `qa-engineer` (Tess). Run date: 2026-12-11. Branch `claude/bold-curie-flc7js`, working tree after the wave-4 fixes (re-run of the wave-3 gate).
 Scope: the local gate. A Deploy Preview and `main` were not available (see "What was not run").
 
-## GATE verdict: BLOCKED
+## GATE verdict: BLOCKED (one Medium defect, F10)
 
-Three Medium defects break WCAG 2.2 AA or an acceptance criterion in ways a visitor can hit. Nothing has been weakened, skipped or loosened to hide them. The suite runs 294 checks: 271 pass, 22 fail, 1 is not applicable. The 22 failures are 12 distinct problems, each listed below with its owner.
+One Medium defect remains, found by the new wave-4 tests: **F10, the two confirm dialogs (Leave and Retake) share the ids `confirm-title` and `confirm-body`, so the Retake dialog is announced as "Leave the scorecard?"** (WCAG 4.1.2 and 1.3.1). Nothing has been weakened, skipped or loosened to hide it. The last full run: 322 checks, 317 pass, 4 fail (F10, two tests on two projects), 1 not applicable.
 
 | Blocking (Medium) | Owner |
 |---|---|
-| F1. The mobile menu sends focus back to the Menu button instead of the section she chose (AC-LAND-1, WCAG 2.4.3) | frontend-builder |
-| F2. A bad calculator entry gets no error text, only `aria-invalid` (AC-LAND-15, WCAG 3.3.1) | frontend-builder |
-| F3. With text at 200% on a 390 px phone, the Menu button goes off screen and the page scrolls sideways (AC-V3-4, WCAG 1.4.4 and 1.4.10) | frontend-builder |
+| F10. Both `Confirm` dialogs in `Scorecard.jsx` use `aria-labelledby="confirm-title"` and `aria-describedby="confirm-body"`. The DOM holds two `#confirm-title`, so the Retake dialog takes its name and description from the Leave dialog | frontend-builder |
 
-What unblocks it: fix F1 to F3 and re-run. The Low items (F4 to F9) do not block by themselves, but each needs a fix or a written waiver from `product-lead`. F4 is also security condition C2.
+What unblocks it: give each Confirm dialog unique ids (for example `useId()`), then re-run `npx playwright test tests/e2e/ui-wave4.spec.js --trace off` and the full suite. Both F10 tests must pass unchanged.
 
-What passes, so the yes can be trusted too: the critical journey on both sizes, scoring (every worked example from the AC), keyboard-only use, every failed-save path, the demo dialog from all 12 openers, CSP (0 violations, with a control that proves the detector works), no PII in URLs or browser storage, the exact POST body, offline after one visit, the service-worker update flow, glass fallbacks, the PRD hard rules on the rendered page, and axe at 0 violations on every key state.
+Everything else passes. F1 to F6 and F9 are fixed and verified; F7 and F8 were waived by product-lead and their tests were rewritten to the revised criteria (not deleted). The yes can be trusted too: the critical journey on both sizes, scoring (every worked example), keyboard-only use, every failed-save path, the demo dialog from all 12 openers, CSP (0 violations, with a control that proves the detector works), no PII in URLs or browser storage, the exact POST body, offline after one visit (including `/?source=pwa`), the service-worker update flow, glass fallbacks, the PRD hard rules on the rendered page, 200% text and 320 px reflow, and axe at 0 violations on every key state, including the new leave and retake dialogs, the status region and the HelpLine.
 
 ## How to run
 
@@ -33,10 +31,13 @@ Projects: `mobile` (iPhone 13 profile, 390 px, Chromium engine) and `desktop` (1
 
 | Run | Result |
 |---|---|
-| `npm test` | 3 files, **51 passed** (the plan said 50; the security review added a function test) |
-| `npm run build` | OK. `build-sw`: 17 files precached. `scan-bundle-secrets`: 30 files, no secrets. Initial JS 117 KB gzipped (budget 170 KB) |
-| `npx playwright test --trace off` | **294 checks (147 per project): 271 passed, 22 failed, 1 not applicable** (5.2 min). This is the last full run, made after the final edits to the tests |
-| Flaky | none in the last full run. Two of my own tests were racy while I wrote them (the desktop swipe-card check, and two checks that read the shared in-memory store while other tests were saving); both were fixed in the tests, not loosened, and re-run with `--repeat-each 3` |
+| `npm test` | 3 files, **51 passed** |
+| `npm run build` | OK. `build-sw`: 17 files precached. `scan-bundle-secrets`: 30 files, no secrets |
+| `npx playwright test --trace off`, run 1 and run 2 (same code) | 322 checks (161 per project): 315 passed, 6 failed, 1 not applicable. Failures: AC-LAND-7 x2 (a bug in my test: `innerText` is upper-cased by CSS, so the regex needed `/i`) and F10 x4. Identical results in both runs, so no flakes |
+| `npx playwright test --trace off`, run 3 (after the test fix) | **322 checks: 317 passed, 4 failed, 1 not applicable.** The 4 failures are F10 (two tests, two projects) |
+| Flaky | none between runs. The reported "AC-SC-5 tie order for all-zero" flake on mobile was a test timing bug, see below |
+
+**The AC-SC-5 flake was in the test, not the app.** The test read `allTextContents()` of `ol.fixes li`, which does not wait. Under load it ran before the three fixes rendered and returned `[]`. The fix is an explicit `await expect(page.locator('ol.fixes li')).toHaveCount(3)` first (no sleep). Verified with 30 repeats on mobile at 4 workers, and it passed in all three full runs. There is no app race.
 
 | Spec file | Covers |
 |---|---|
@@ -46,57 +47,59 @@ Projects: `mobile` (iPhone 13 profile, 390 px, Chromium engine) and `desktop` (1
 | `tests/e2e/failures.spec.js` | AC-SC-6, AC-PWA-6 (503, 500, 429, abort, real offline, 10 s timeout, 400, 403, 413, 415) |
 | `tests/e2e/demo-dialog.spec.js` | AC-PAY-1 to 6, Ruling 1 |
 | `tests/e2e/demo-mode.spec.js` | AC-HARD-2 with the flag off |
-| `tests/e2e/pwa.spec.js` | AC-PWA-1 to 8 |
+| `tests/e2e/pwa.spec.js` | AC-PWA-1 to 8 (start_url per the revised AC, offline `/?source=pwa`) |
+| `tests/e2e/ui-wave4.spec.js` | Leave and Retake confirms, status region, email-without-@ message, HelpLine on both routes, duplicate ids (F10) |
 | `tests/e2e/security.spec.js` | AC-SEC-3/4, AC-FN over the wire, AC-V3-8, threat model section 5, review R-1 |
-| `tests/a11y/axe.spec.js` | AC-A11Y-1, AC-A11Y-10 |
+| `tests/a11y/axe.spec.js` | AC-A11Y-1, AC-A11Y-10 (now includes the wave-4 states) |
 | `tests/a11y/reflow.spec.js` | AC-A11Y-3/4/8/11, AC-V3-4 |
 
 The one "not applicable" check is the axe scan of the open mobile menu on the desktop project: there is no menu button at 1440 px. The same state is scanned on the mobile project and passes.
 
-## Failures (each one reproducible with `npx playwright test <file> -g "<test name>" --trace off`)
+## Findings and status (reproduce with `npx playwright test <file> -g "<test name>" --trace off`)
 
-### Medium (block)
+| # | Finding | Severity | Status |
+|---|---|---|---|
+| F1 | Mobile menu link left focus on the Menu button (AC-LAND-1, 2.4.3) | Medium | **Fixed.** The menu closes first, then focuses the heading. Landing menu test passes on mobile |
+| F2 | Calculator bad entry had no error text (AC-LAND-15, 3.3.1) | Medium | **Fixed.** Both calculator error tests pass |
+| F3 | 200% text on a 390 px phone overflowed (AC-V3-4, 1.4.4, 1.4.10) | Medium | **Fixed.** Landing and Scorecard text-only 200% tests pass |
+| F4 | Hero email stayed in `history.state.usr` (R-1, C2) | Low | **Fixed.** The Scorecard mount effect drops it; the R-1 test passes |
+| F5 | Desktop swipe cards never reached "Card 6 of 6" | Low | **Fixed.** Desktop carousel test passes |
+| F6 | Dialog title "Reservations open soon" vs "Reserve your spot" | Low | **Fixed** by copywriter. Title test passes |
+| F7 | Scorecard band lacked "Demo: no email is actually sent." | Low | **Waived by product-lead (Rose)** in `docs/plan/v1-acceptance.md`: AC-LAND-7 now needs the note only where email or sending is mentioned. Test rewritten: the band either never mentions email, or carries the note. Passes |
+| F8 | Manifest `start_url` is `/?source=pwa`, not `/` | Low | **Waived by product-lead (Rose)**: AC-PWA-1 allows `/` or `/?source=pwa`, with only a fixed `source` parameter. Test rewritten (value must be exactly `pwa`, no other parameter). New check: the `start_url` and `/?source=pwa` load offline after one visit (AC-PWA-4). Both pass |
+| F9 | Flag off dropped the SAMPLE and Illustrative labels on the Monday card and sponsor table | Low | **Fixed.** Both `demo-mode.spec.js` tests pass |
+| F10 | Duplicate ids `confirm-title` and `confirm-body` in the two Confirm dialogs | **Medium** | **OPEN.** Owner: frontend-builder |
 
-**F1. Mobile menu link leaves focus on the Menu button.** AC-LAND-1 (each link moves focus to that section's heading), WCAG 2.4.3. Owner: **frontend-builder** (`src/features/landing/chrome.jsx`).
-- Test: `tests/e2e/landing.spec.js` "AC-LAND-1 header: ... menu is a dialog on mobile with focus return", project `mobile`.
-- Steps: open `/` at 390 px, tap Menu, tap "Pricing".
-- Expected: the page scrolls to Pricing and `#pricing-h` has focus.
-- Actual: it scrolls (correct), but focus ends on the Menu button. `jumpTo` focuses the heading while the modal `<dialog>` is still open; closing the dialog then returns focus to its opener. A keyboard or screen-reader user lands on "Menu" at the top of a long page.
-- Fix idea: close the dialog first, then call `jumpTo` after it has closed (for example in the `close` event or `requestAnimationFrame`).
+### F10 detail (open)
 
-**F2. Calculator shows no error text for a bad entry.** AC-LAND-15 (an inline error appears), WCAG 3.3.1. Owner: **frontend-builder** (`src/features/landing/sections-c.jsx`).
-- Tests: "AC-LAND-15 invalid entry "abc" / "-5" shows an inline error message in text", both projects. The sibling tests (flagged `aria-invalid`, total keeps its last valid value) pass.
-- Steps: at `/`, type `abc` or `-5` into "Applications this year", press Tab.
-- Expected: visible text such as "Numbers only. Enter digits, like 5 or 25." linked to the field.
-- Actual: only `aria-invalid="true"`, and the field snaps back to the old value. No text, so the error is invisible and silent. The copy exists (`landing.s15Calculator.errors.numbersOnly` and `.clamp`) but nothing renders it.
+AC-A11Y-7 and WCAG 4.1.2 (a dialog needs the right accessible name), 1.3.1. Owner: **frontend-builder** (`src/features/scorecard/Scorecard.jsx`, component `Confirm`).
+- Tests: `tests/e2e/ui-wave4.spec.js` "no duplicate ids on /scorecard" and "Retake dialog is named 'Retake the scorecard?' and described by its own text". Both fail on both projects.
+- Steps: at `/scorecard`, the Scorecard renders both confirm dialogs in the DOM (closed). Run `document.querySelectorAll('#confirm-title').length`.
+- Expected: 1 per id; the Retake dialog named "Retake the scorecard?" and described by its own body.
+- Actual: 2. `aria-labelledby` resolves to the first element in the document, "Leave the scorecard?", so a screen reader announces the Retake dialog with the wrong name and the Leave text.
+- Fix idea: `const id = useId()` inside `Confirm`, and `${id}-title` and `${id}-body`.
+- Axe does not flag it in the states scanned (the duplicate-id rule for ARIA references is not reached while both are closed), which is why a dedicated test exists.
 
-**F3. At 200% text size on a 390 px phone the landing header and some panels overflow; the Scorecard question overflows by 11 px.** AC-V3-4, AC-A11Y-8, WCAG 1.4.4 and 1.4.10. Owner: **frontend-builder** (`src/features/landing/landing.css`, the header row and `.glance-panel`).
-- Tests: `tests/a11y/reflow.spec.js` "AC-V3-4 / 1.4.4 landing with root text scaled to 200% ..." and "... Scorecard with root text scaled to 200% ...", both projects.
-- Steps: viewport 390 px, set the root font size to 200% (the same as a larger text setting), open `/` and then `/scorecard`, press Start.
-- Expected: no sideways scroll and the Menu button on screen.
-- Actual (landing): the page is 616 px wide in a 390 px viewport. The Menu button's right edge is at 616 px, so it is off screen. The two "At a glance" panels are 401 px wide. Actual (Scorecard question 1): 11 px of sideways scroll (the form, progress bar and answer rows are 401 px).
-- What passes: reflow at 320 px and at 200% browser zoom (640 CSS px) works on every page and state tested; the failure is specific to enlarged text on a phone-width screen.
+### New wave-4 UI reviewed and covered
 
-### Low (fix or waive)
-
-| # | What | AC | Owner | Test |
-|---|---|---|---|---|
-| F4 | The hero email stays in `history.state.usr.email`, also after a reload. The privacy line says it stays "on this device"; this is browser history, not memory. Same as security finding R-1 / condition C2 | SPEC 5.7, T-DATA-5, AC-LAND-2 | frontend-builder (`Scorecard.jsx` mount effect; the fix is in `v1-review.md` R-1) | `security.spec.js` "R-1 ..." |
-| F5 | On desktop (three swipe cards visible at once) "What you get" can never reach "Card 6 of 6": after End the indicator settles on "Card 4 of 6" and Next stays enabled but does nothing. Mobile is fine | AC-V3-2 | frontend-builder (`Carousel.jsx` scroll-sync) | `landing.spec.js` "AC-LAND-9 / AC-V3-2 swipe cards", desktop |
-| F6 | The dialog is titled "Reservations open soon"; AC-PAY-1 and Ruling 1 say "Reserve your spot". Behaviour (no fields, 0 requests, focus) all passes | AC-PAY-1 | copywriter (`common.reserve.title`); product-lead may instead update the AC | `demo-dialog.spec.js` "AC-PAY-1 the dialog title" |
-| F7 | The Scorecard band (section 7) does not carry "Demo: no email is actually sent." It makes no email promise, so the substance holds; the AC asks for the note | AC-LAND-7, Ruling B4 | copywriter, or product-lead waives because the band no longer mentions email | `landing.spec.js` "AC-LAND-7 the Scorecard band carries the note" |
-| F8 | Manifest `start_url` is `/?source=pwa`; the AC and plan say `/`. The query string holds no personal data and the offline route still works | AC-PWA-1 | pwa-engineer, or product-lead waives | `pwa.spec.js` "AC-PWA-1 start_url is "/" exactly" |
-| F9 | With `VITE_DEMO_MODE=false` the invented Monday Matches card and the sponsor price table lose their SAMPLE and Illustrative labels (`SampleLabel` renders nothing when the flag is off). v1 ships with the flag on, so nobody sees this today. Sections 11, 12, 13, the "27" and the clinic date do hide correctly | AC-HARD-2 (second half), AC-LAND-18 | frontend-builder | `demo-mode.spec.js` (two tests) |
+| UI | Tests |
+|---|---|
+| Leave confirm (Close mid-quiz) | `ui-wave4.spec.js`: Close with nothing answered leaves at once; with answers it opens the confirm; focus starts on Stay; Escape stays; Leave goes home. Axe scan with it open |
+| Retake confirm (while a save is pending) | `ui-wave4.spec.js`: Wait and Retake anyway both work; axe scan with it open. Name and description: F10 |
+| Status region (`role=status`, polite) | `ui-wave4.spec.js`: says "Saving your results", then "Your results are ready." |
+| Email without "@" | `ui-wave4.spec.js`: shows the "missing an @" message (this closes O4). Axe scan of the error state |
+| HelpLine on both routes | `ui-wave4.spec.js`: same text and trigger on `/` and `/scorecard`, near the end of the page (WCAG 3.2.6 consistent help), labelled complementary landmark, opens the message-only dialog, button at least 24 x 24. Axe on the landing help line and the dialog |
 
 ## Observations (not failures, for the owners named)
 
 - **O1, product-lead / copywriter:** the Letter heading "The money moved. We went and found it." reads as a past-results claim. AC-V3-5 only bans "real money moved", and B10 says the founder must approve the Letter, so the test passes; please confirm she has.
 - **O2, copywriter:** the Member feature "In the full app: all your Monday matches, first" reads as cut off. The `first/only` check allow-lists it; the list also allow-lists "invited to new Circles first". Both are benefits, not claims that Fanm is first or only. Product-lead to confirm.
 - **O3, copywriter / product-lead:** AC-LAND-6 quotes "built for nonprofits"; the copy says "serve nonprofits". The test checks the substance, so it passes.
-- **O4, frontend-builder:** AC-SC-3.3 asks for "missing an @" wording. The email step shows the general "doesn't look right" message for an address with no @. `errors.emailMissingAt` exists but is not used. The criterion allows the copy-module equivalent, so no failure is raised.
-- **O5, frontend-builder:** `register.js` throws `Cannot read properties of undefined (reading 'waiting')` when `navigator.serviceWorker.register` resolves to nothing. That only happens under Playwright's `serviceWorkers: 'block'`, never in a real browser, so it is not a defect; a one-line guard would keep the console clean.
+- **O4 (closed):** the email step now shows the "missing an @" message (`errors.emailMissingAt`); covered in `ui-wave4.spec.js`.
+- **O5, frontend-builder (still open, optional):** `register.js` throws `Cannot read properties of undefined (reading 'waiting')` when `navigator.serviceWorker.register` resolves to nothing. That only happens under Playwright's `serviceWorkers: 'block'`, never in a real browser, so it is not a defect; a one-line guard would keep the console clean.
 - **O6:** AC-LAND-11 asks for a "Made by Pixels / Pexels" photo credit. v1 uses an initials portrait and no photo, so there is no credit to show. The test asserts the section has no image (also satisfies AC-SEC-6).
 - **O7:** only one theme ships (`fanm-light`); the dark theme is deferred and not AA-checked (`src/styles/tokens.css`). The axe pass with a dark-OS preference confirms the page stays light and passes.
+- **O9, copywriter:** the HelpLine says "The date is a SAMPLE for now", which reads oddly when the demo flag is off. Minor; the dialog behaves correctly.
 - **O8, api-integration-engineer / netlify-engineer:** `config.rateLimit` is now in `netlify/functions/scorecard.mjs` (security condition C1). It cannot be tested locally: the 31st request in a minute returning 429 is a Deploy Preview check.
 
 ## AC coverage
@@ -109,30 +112,30 @@ Result key: P = passes on mobile and desktop, F = fails (see the finding), M = m
 | AC-LAND-0.2, 0.3 | landing: "one h1, no skipped levels, landmarks, skip link first" | P |
 | AC-LAND-0.4 | landing: "no dead or missing-route links" (every link resolves; external links `noopener noreferrer`) | P |
 | AC-LAND-0.5 performance | none: needs a throttled run on a preview | M |
-| AC-LAND-0.6, AC-A11Y-8 | landing: "no horizontal scroll and every control 24x24"; reflow: 320 px and 640 px landing, menu, dialog, Scorecard | P (F3 for enlarged text only) |
-| AC-LAND-1 | landing: "header: links, Join free, sticky; menu is a dialog" | P desktop, **F1 mobile** |
+| AC-LAND-0.6, AC-A11Y-8 | landing: "no horizontal scroll and every control 24x24"; reflow: 320 px and 640 px landing, menu, dialog, Scorecard | P (F3 fixed) |
+| AC-LAND-1 | landing: "header: links, Join free, sticky; menu is a dialog" | P (F1 fixed) |
 | AC-LAND-2 | landing: "hero: validation announced, router state only"; "hero text" | P |
 | AC-LAND-3 | landing: "CTAs go where they say"; "clinic date has no weekday and a SAMPLE label" | P |
 | AC-LAND-4 | landing: "ticker read once, pause control"; "reduced motion: ticker static" | P |
 | AC-LAND-5 | landing: "Make it make sense toggles with aria-expanded" | P |
 | AC-LAND-6 | landing: "how it works: 3 ordered steps" | P (O3) |
-| AC-LAND-7 | landing: "no inbox claim" (in the CTA test) and "carries the note" | P, **F7** |
+| AC-LAND-7 | landing: "no inbox claim" (in the CTA test) and "carries the note" | P (F7 waived, test revised) |
 | AC-LAND-8 | landing: "CTAs go where they say" (partner packages scroll); demo-dialog (Giver) | P |
-| AC-LAND-9, AC-V3-2 | landing: "swipe cards: named region, Previous/Next, arrows, position" | P mobile, **F5 desktop** |
+| AC-LAND-9, AC-V3-2 | landing: "swipe cards: named region, Previous/Next, arrows, position" | P (F5 fixed) |
 | AC-LAND-10 | landing: "Path: tabs with arrow keys, aria-selected" | P |
 | AC-LAND-11, 12, 13 | landing: "SAMPLE labels sit in the same card" (person, quote, figures, 4 stories, 6 logos) | P |
 | AC-LAND-14 | landing: "pricing: switch announces, prices change, no popularity badge" | P |
-| AC-LAND-15 | landing: "calculator labelled inputs, total updates"; "invalid entry flagged invalid" | P; **F2** (error text) |
+| AC-LAND-15 | landing: "calculator labelled inputs, total updates"; "invalid entry flagged invalid" | P (F2 fixed) |
 | AC-LAND-16 | landing: heading order and axe; drop cap not separately tested | P (axe) |
 | AC-LAND-17 | landing: "FAQ: nine details, funding question starts with No, never-pay line" | P |
-| AC-LAND-18 | landing: "partners: packages labelled illustrative" | P (**F9** with flag off) |
+| AC-LAND-18 | landing: "partners: packages labelled illustrative" | P (F9 fixed) |
 | AC-LAND-19, 20 | landing: "Join bar", "footer newsletter"; demo-dialog: "footer links open the dialog" | P |
 | AC-SC-1 | scorecard: "intro" | P |
 | AC-SC-2.1, 2.2 | scorecard: "critical journey" (progressbar value), "tap advances ONCE", "timing 250 ms and reduced motion", "touch tap" | P |
 | AC-SC-2.3 (as ruled) | keyboard: "Space and arrows select WITHOUT advancing; Enter advances"; "Next with no answer" | P |
 | AC-SC-2.4, 2.5 | scorecard: "Back keeps the earlier answer" | P |
 | AC-SC-2.7, 2.8 | scorecard: "answers and order", "no race question" | P |
-| AC-SC-3 | scorecard: "email step", "empty name and email", "county optional" | P (O4) |
+| AC-SC-3 | scorecard: "email step", "empty name and email", "county optional" | P (O4 closed) |
 | AC-SC-4 | scorecard: "critical journey" (greeting, score, stage, 3 fixes, plan, demo note, Retake, focus on h1), "Retake", "free matches opens the dialog" | P |
 | AC-SC-5 | scorecard: worked examples all-zero, all-max, tie, "Prefer not to say" (plus Vitest 51/51 for the formula, boundaries, all rows) | P |
 | AC-SC-6 | failures: 503, 500, 429, abort, real offline, auto-retry once, 403/413/415 no loop, 400, timeout, server score wins | P |
@@ -140,10 +143,10 @@ Result key: P = passes on mobile and desktop, F = fails (see the finding), M = m
 | AC-SC-7 | landing: "reduced motion"; scorecard: "reduced motion advances at once" | P |
 | AC-FN-1 to 9 | security: "real handler through the wire" (403, 400, 415, 413, tampered score, name and email ignored); scorecard: stored record has exactly 8 fields; "logged only function name, request ID, status"; plus Vitest `tests/function` 22 | P |
 | AC-FN-10, 11, 12 | Vitest (`tests/function`, `tests/unit`) | P |
-| AC-PWA-1 | pwa: "manifest has the required members"; "start_url is /" | P, **F8** |
+| AC-PWA-1 | pwa: "manifest has the required members"; "start_url is /" | P (F8 waived, test revised) |
 | AC-PWA-2 | pwa: "iOS install meta" (viewport-fit, 180 px icon, safe-area CSS) | P |
 | AC-PWA-3 | pwa: "a worker registers for scope / and reaches activated" | P |
-| AC-PWA-4 | pwa: "offline after one visit: / and /scorecard" (fonts load from cache), "deep link" | P |
+| AC-PWA-4 | pwa: "offline after one visit: / and /scorecard" (fonts load from cache), "/?source=pwa and the start_url load offline", "deep link" | P |
 | AC-PWA-5 | pwa: "worker never answers /api/*"; security: "never in a cache" | P |
 | AC-PWA-6 | failures: "really offline" and "route abort"; pwa: offline quiz ends in the offline message | P |
 | AC-PWA-7 | pwa: "a new deploy waits, toast, no interruption, Refresh swaps, old caches removed" | P |
@@ -153,12 +156,12 @@ Result key: P = passes on mobile and desktop, F = fails (see the finding), M = m
 | AC-GLASS-5 worst-case contrast | axe contrast on the surfaces in each state passes; the full over-content table is a manual pass | M |
 | AC-V3-1 | landing: "no Taupe label on Blush sections" (plus axe contrast) | P |
 | AC-V3-3 | landing: "stories slider: dots 24x24 with names, no auto-advance in 4.5 s, dot click works, position announced"; reflow: target size; axe on story 4 | P |
-| AC-V3-4 | landing: "type size: body 17 px, labels at least 12 px" | P (**F3** at 200% on a phone) |
+| AC-V3-4 | landing: "type size: body 17 px, labels at least 12 px" | P (F3 fixed) |
 | AC-V3-5, 6 | landing: "banned phrases absent" ("real money moved", Most chosen, Most popular, Best value) | P |
 | AC-V3-7 | landing: "every stat shows a source link (new tab) and a verified date" and dropped records never render | P |
 | AC-V3-8 | landing: "fonts self-hosted, same-origin only, Playfair italic loaded"; security: "every request same-origin" | P |
 | AC-HARD-1 | landing: "no promised funding" | P |
-| AC-HARD-2 | landing: "SAMPLE labels in the same card"; "not hidden from screen readers"; demo-mode (flag off) | P on; **F9** off |
+| AC-HARD-2 | landing: "SAMPLE labels in the same card"; "not hidden from screen readers"; demo-mode (flag off) | P on and off (F9 fixed) |
 | AC-HARD-3 | no counter rendered (checked by the same SAMPLE test and the banned-phrase scan) | P |
 | AC-HARD-4 | landing and scorecard: no race field, option or copy; FAQ says no program is restricted by race | P |
 | AC-HARD-5 | landing: stats test | P |
@@ -167,7 +170,7 @@ Result key: P = passes on mobile and desktop, F = fails (see the finding), M = m
 | AC-HARD-8 | landing: no "SMAKK" or "Solopreneur Studio" | P |
 | AC-HARD-9 | landing: no pay-to-apply, no SBA start-up grant claim, FAQ "never pay to apply" | P |
 | AC-HARD-10 | landing: no link to a missing route; scorecard: inline privacy line; no race, DOB or account field | P |
-| AC-PAY-1 | demo-dialog: all 12 openers | P; **F6** (title) |
+| AC-PAY-1 | demo-dialog: all 12 openers | P (F6 fixed) |
 | AC-PAY-2 | demo-dialog: no input, select, textarea, form or iframe; 0 requests on open and close; no storage | P |
 | AC-PAY-3 | demo-dialog: focus to Close, trapped, Escape and scrim close, focus returns to the opener | P |
 | AC-PAY-4 | landing glass tests (dialog is `glass-sheet`) | P |
@@ -179,9 +182,9 @@ Result key: P = passes on mobile and desktop, F = fails (see the finding), M = m
 | AC-A11Y-4 | reflow: "every visible interactive control is at least 24x24" | P |
 | AC-A11Y-5 | axe contrast in every state, in light, reduced motion and `contrast: more` | P (manual glass table: M) |
 | AC-A11Y-6 screen reader | none: VoiceOver and NVDA are manual | M |
-| AC-A11Y-7 | failures: save-status is `role=status` polite; calculator and pricing live regions asserted | P |
-| AC-A11Y-8, 11 | reflow: 320 px, 200% zoom, text spacing 1.4.12 | P (**F3** text-only) |
-| AC-A11Y-9 | no help or contact link exists in v1 | n/a |
+| AC-A11Y-7 | failures and ui-wave4: status region polite, says Saving then ready; calculator and pricing live regions | P; **F10** (Retake dialog name) |
+| AC-A11Y-8, 11 | reflow: 320 px, 200% zoom, text spacing 1.4.12 | P (F3 fixed) |
+| AC-A11Y-9 | ui-wave4: HelpLine same place and text on `/` and `/scorecard` | P |
 | AC-A11Y-10 | axe with reduced motion, `contrast: more`, dark OS; forced-colors structural check | P |
 | AC-A11Y-12 | scorecard: "document title updates on each step"; `lang="en"` | P |
 | AC-SEC-1, 2, 3 | `npm run build` runs the scan (OK); `node --test scripts/scan-bundle-secrets.test.mjs` is security's; security: "dist/ holds no secret patterns and no VITE_ variable other than VITE_DEMO_MODE" | P |
@@ -194,7 +197,7 @@ Tags `wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa`; no `exclude()` and no `disa
 
 Landing at rest, mobile menu open (mobile only), paid dialog open, FAQ expanded, "Make it make sense" expanded, Path stage 4, pricing annual, calculator changed with assumptions open, swipe cards on card 3, stories on story 4, ticker paused, hero email error, newsletter email error, Join bar showing. Scorecard intro, all 8 questions, the "choose an answer" error, email step at rest, email step with errors, results (known answers), results for all-max and all-zero, results plus the dialog, results with the offline message and after recovery, results after a 503. Variants: landing, dialog and Scorecard intro under reduced motion, `prefers-contrast: more` and a dark OS preference.
 
-The calculator's invalid state (F2) is not an axe finding: axe cannot know an error should have text.
+Wave 4 adds: leave confirm open, help dialog open, retake confirm open with a save pending, landing help line, email-without-@ error. All 0 violations on both projects. Axe cannot see F10 (duplicate ids across two closed dialogs), so `ui-wave4.spec.js` checks it directly.
 
 ## Hard rules checked on the rendered page
 
