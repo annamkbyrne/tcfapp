@@ -11,8 +11,13 @@ Every statistic on the landing page. Each record has `id`, `value`, `claim`, `so
 - `alias_ids` lists older ids that point to the same record.
 
 ## Where things stand
-Right now every sourced stat is `drop`. In this session www.brookings.edu and www.miamidade.gov could not be opened, so I could not copy exact lines. Search summaries agree on 1/6, 3.1%, ~4,700 and 51,285, and the likely source pages are in `source_url`. To release them, open each page, copy the sentence and data year into `quote`, set `verified_date`, and change `status` to `live`.
-Two stats have no citable source and stay dropped until one is found: the $1,500-$5,000 grant-writer cost ("market rates") and the Fanm estimate of 25,000+.
+Four stats are `live`, each checked on 2026-12-11 against a saved copy of the source page, with the exact sentence in `quote`:
+- about 1/6 (Brookings; secondary, citing a 2019 report, so copy must say "about" and not imply it is current)
+- 3.1% (Brookings, 2023 Census data)
+- ~4,700 (Brookings; the Miami-Fort Lauderdale-West Palm Beach metro, not Miami-Dade alone)
+- 51,285 (Miami-Dade County; the page gives no data year, so show "data year not stated")
+
+Two stay `drop` because they have no citable source: the $1,500-$5,000 grant-writer cost ("market rates") and the Fanm estimate of 25,000+. "Shrinking" (OpenGrants) is also dropped.
 
 The frontend must handle a page with no live stats (hide the stats block or show only the plain "3 counties"). Do not hard-code values.
 
