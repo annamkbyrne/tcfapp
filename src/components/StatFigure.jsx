@@ -1,0 +1,25 @@
+import { landing } from '../lib/copy/index.js';
+import { formatVerified } from '../lib/stats.js';
+
+/**
+ * One sourced statistic: value, claim, source link, verified date and the data-year caveat.
+ * Only ever called with a stat that getStat()/statsForSection() returned, so source and date exist.
+ */
+export function StatFigure({ stat }) {
+  const L = landing.statLabels;
+  return (
+    <figure className="stat">
+      <p className="numeral stat-value">{stat.value}</p>
+      <figcaption>
+        <span className="stat-claim">{stat.claim}</span>
+        <span className="source stat-source">
+          <a href={stat.source_url} target="_blank" rel="noopener noreferrer">
+            {L.sourceLink(stat.source_name)}<span className="sr-only"> ({landing.statLabels.newTab ?? 'opens in a new tab'})</span>
+          </a>
+        </span>
+        <span className="source">{L.verifiedOn(formatVerified(stat.verified_date))}</span>
+        {stat.data_year ? <span className="source">{(L.dataYear ?? 'Data year')}: {stat.data_year}</span> : null}
+      </figcaption>
+    </figure>
+  );
+}

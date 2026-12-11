@@ -42,13 +42,14 @@ const precache = files
   .filter((f) => f !== '/sw.js' && f !== '/index.html')
   .filter((f) => !f.endsWith('.map') && !f.endsWith('.woff'))
   .filter((f) => !(f.endsWith('.woff2') && skipFont.test(f)))
-  .filter((f) => !/^\/icons\/(maskable-512|icon-512|icon\.svg)/.test(f) || false)
+  .filter((f) => !/^\/icons\/(maskable-512|icon-512|icon\.svg)/.test(f))
   .filter((f) => f === '/manifest.webmanifest' || /^\/(assets|icons|fonts)\//.test(f) || /\.(js|css)$/.test(f));
 precache.unshift('/index.html');
 precache.sort((a, b) => (a === '/index.html' ? -1 : b === '/index.html' ? 1 : a.localeCompare(b)));
 
-// Build id = hash of every precached file's bytes, so it changes only when the app does.
+// Build id = hash of the template and every precached file's bytes, so it changes only when the app does.
 const hash = createHash('sha256');
+hash.update(source); // a change to the worker's own logic is a new build too
 for (const f of precache) { hash.update(f); hash.update(readFileSync(join(dist, f))); }
 const buildId = hash.digest('hex').slice(0, 12);
 
