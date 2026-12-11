@@ -3,7 +3,7 @@
 Owner: `software-architect` (Mireille). Written 2026-12-11. Status: **updated for v1.1, 2026-12-11.** Section numbers are kept from v1. v1.1 changes are marked **(v1.1)**.
 Sources: `PRD.md` Part VII §1–3 and Part V Decision #13, `docs/plan/v1-plan.md` ("Decisions already made"), `docs/plan/v1.1-product.md` §0 (its rulings win for v1.1), `docs/security/v1.1-notes.md`, `docs/03-architecture-netlify.md`, `knowledge/software-architect/`.
 
-This file is the technical source for builders. If it disagrees with the PRD on **product** behaviour, PRD Part VII wins: raise it with `product-lead`. If it disagrees with the PRD on **stack**, this file and `CLAUDE.md` win, because the architecture decision replaced Supabase.
+This file is the technical source for builders. Order of authority: the hard rules and the architecture decision in `CLAUDE.md`, then founder decisions in `docs/decisions.md`, then the product rulings (`docs/plan/v1.1-product.md`), then the PRD, which is a guide, not a spec. Raise any product conflict with `product-lead`. On **stack**, this file and `CLAUDE.md` win, because the architecture decision replaced Supabase.
 
 ---
 
@@ -161,7 +161,7 @@ Origin: https://<same origin as the page>
 | Field | Rule |
 |---|---|
 | `answers` | Required object with **exactly** keys `"1"`–`"8"`. Each value is a string that is an option id in `QUESTIONS[q].options` (`src/lib/scorecard/index.js`). Use `points()`/`isValidAnswers()` from that module; don't copy the option lists. Missing, extra or unknown keys or values give 400. |
-| `county` | Optional. One of `"miami-dade"`, `"broward"`, `"palm-beach"`, `"elsewhere"`, or `null`/absent (stored as `null`). Anything else gives 400. The copywriter owns the labels. **(v1.1)** The values come from Question 9 (unscored): Miami-Dade, Broward, Palm Beach, "Somewhere else in Florida" → **`"elsewhere"`**, and "I'd rather not say" → county omitted. Product ruling 3 says "Somewhere else" sends `other`, but the built validator (`netlify/lib/validate.mjs`) accepts `elsewhere` and returns 400 for `other`. The contract is unchanged, so the client sends `elsewhere`. |
+| `county` | Optional. One of `"miami-dade"`, `"broward"`, `"palm-beach"`, `"elsewhere"`, or `null`/absent (stored as `null`). Anything else gives 400. The copywriter owns the labels. **(v1.1)** The values come from Question 9 (unscored): Miami-Dade, Broward, Palm Beach, "Somewhere else in Florida" → **`"elsewhere"`**, and "I'd rather not say" → county omitted. `other` is not a valid value (400). |
 | anything else | **Ignored and never stored**: `score`, `stage`, `topFixes`, `firstName`, `email`, or any other field. A client-sent score is never trusted or echoed. |
 
 **First name and email are not sent.** **(v1.1)** They aren't collected either: the details step is removed, and no route has a name or email field. `/scorecard` opens on Question 1 and shows "Question N of 9". Question 9 is the county: unscored, the same one-tap pattern as the others, and `src/lib/scorecard/` is untouched. The request is still exactly `{ answers, county }`. If an older or tampered client sends `firstName`/`email`, the server drops them (see the rule above), and the function tests that prove this stay. Section 7 gives the reasoning.
@@ -416,9 +416,8 @@ v1 stays a PWA. No requirement in v1 needs App Store presence or a native-only A
 4. **`netlify-engineer`:** confirm the `config.rateLimit` shape and plan availability; on the first Deploy Preview, confirm that `new URL(req.url).origin` equals the browser's `Origin`.
 5. **`security-engineer`:** review §5 and §9 in the v1 threat model.
 6. **`api-integration-engineer`:** the `scorecards-retention` scheduled function before 2027-12-01.
-7. **(v1.1) `product-lead` and `frontend-builder`:** the "Somewhere else in Florida" answer sends `elsewhere`, not `other` (§5.2). Changing the wire value would mean a Function change and a re-review.
-8. **(v1.1) User:** accept the Low residual risk that stage and county appear in Netlify's request logs for direct loads of a filtered `/resources` URL.
-9. **(v1.1) `security-engineer`:** RJ-1 names fields (`eligibility_summary`, `verified_date`, `source_url`) that differ from the file's real names (`eligibility`, `verified`, `url`/`source_quote`). §8.1 applies the controls to the real names. Please confirm the mapping.
+7. **(v1.1) User:** accept the Low residual risk that stage and county appear in Netlify's request logs for direct loads of a filtered `/resources` URL.
+8. **(v1.1) `security-engineer`:** RJ-1 names fields (`eligibility_summary`, `verified_date`, `source_url`) that differ from the file's real names (`eligibility`, `verified`, `url`/`source_quote`). §8.1 applies the controls to the real names. Please confirm the mapping.
 
 ## 13. Build script contract (Decision 9)
 
