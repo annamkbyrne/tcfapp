@@ -20,9 +20,13 @@ export function registerSW({ onUpdateReady, onOfflineReady } = {}) {
     }
 
     const hadController = Boolean(navigator.serviceWorker.controller);
+    let userRequested = false;
 
     const announce = (worker) => {
-      const applyUpdate = () => worker.postMessage('SKIP_WAITING');
+      const applyUpdate = () => {
+        userRequested = true;
+        worker.postMessage('SKIP_WAITING');
+      };
       onUpdateReady?.(applyUpdate);
       window.dispatchEvent(new CustomEvent('fanm:sw-update', { detail: { applyUpdate } }));
     };
@@ -38,10 +42,10 @@ export function registerSW({ onUpdateReady, onOfflineReady } = {}) {
       });
     });
 
-    // After she taps Refresh the new worker takes control: reload once into the new version.
+    // Reload only after she taps Refresh (first-install claims and other changes never reload her mid-question).
     let reloading = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (!hadController || reloading) return; // first install claims clients; no reload needed
+      if (!userRequested || reloading) return;
       reloading = true;
       window.location.reload();
     });
