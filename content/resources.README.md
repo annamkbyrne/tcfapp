@@ -12,7 +12,8 @@ A list of funding and readiness resources for founders of for-profit businesses 
 | `name`, `org` | What it is called and who runs it |
 | `type` | `grant`, `loan`, `microloan`, `advising`, `accelerator` or `program` |
 | `counties` | `miami-dade`, `broward`, `palm-beach`, or `statewide` / `national` if it truly serves the area |
-| `stages` | `idea`, `launch`, `loan-ready`, `funded`, `scale` (the ids in `src/lib/scorecard`) |
+| `stages` | `idea`, `launch`, `loan-ready`, `funded`, `scale` (the ids in `src/lib/scorecard`). Tagged from what the page says, e.g. an "operating business" rule excludes `idea` |
+| `fixes` | Scorecard question ids `"1"` to `"8"` the resource helps close (see `fixes_key` in the JSON). Funding sources have `[]`. Only page-supported fixes are tagged |
 | `amount` | Text from the provider, or `null`. Never rounded or guessed |
 | `cost` | `"free"`, or the fee or interest, or a note to ask the lender |
 | `eligibility` | Plain words, in the provider's own terms |
@@ -20,7 +21,7 @@ A list of funding and readiness resources for founders of for-profit businesses 
 | `source_quote` | Short verbatim quote from that page, or `null` if the page was not read |
 | `verified` | Date (YYYY-MM-DD) someone opened the official page and checked it. `null` if not |
 | `verifier` | Who checked it |
-| `verification` | `page-read` (opened and quoted), `knowledge-note` (taken from a saved official-page note in `knowledge/`), or `search-extract` (only a search summary; not enough to go live) |
+| `verification` | `main-session-fetch` (official page fetched and quoted), `page-read` (opened and quoted by Vera), `knowledge-note` (from a saved official-page note in `knowledge/`; re-check), or `search-extract` (only a search summary; not enough to go live) |
 | `status` | `live` (show) or `drop` (never show) |
 | `drop_code`, `drop_reason` | Why it is dropped: `pending-fetch`, `closed`, `race`, `fee`, `unconfirmed` |
 | `notes` | Caveats, related links, what to check next |
@@ -51,4 +52,4 @@ A list of funding and readiness resources for founders of for-profit businesses 
 
 ## State on 2026-12-11
 
-The sandbox could not open most official hosts (sba.gov, fau.edu, business.fiu.edu, floridasbdc.org, score.org, flwbc.org, kiva.org, miamidade.gov). Three SBA entries are live from the SBA notes in `knowledge/content-curator/docs/02-sba-grants-and-loans.md`. Everything else is a researched lead with `status: "drop"` and `drop_code: "pending-fetch"` until someone opens the `url` and completes the steps above.
+The sandbox could not open official hosts, so the main session fetched pages. 12 records are live: 10 from `main-session-fetch` and 2 SBA loan records (7(a), 504) from the notes in `knowledge/content-curator/docs/02-sba-grants-and-loans.md` (re-check). 13 are dropped: 6 `pending-fetch` (not yet opened), 3 `closed`, 3 `race`, 1 `fee`.

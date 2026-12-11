@@ -77,3 +77,9 @@ h3 { font-size: var(--text-h3); }
 .reveal { opacity: 0; transform: translateY(0.75rem); transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out); }
 .reveal.is-in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; } }
+
+/* v1.1 bug fix: the closing section's decorative FANM watermark was painted ON TOP of the headline, buttons and
+   microcopy (both are positioned, so DOM order decided, and the watermark comes last). It hid letters of
+   "weren't meant to build alone" in the screenshots. Content now sits above the watermark. */
+.watermark { z-index: 0; }
+.closing .container > :not(.watermark) { position: relative; z-index: 1; }  /* the watermark is the container's last child */

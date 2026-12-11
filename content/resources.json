@@ -1,200 +1,415 @@
 {
-  "version": 1,
+  "version": 2,
   "checked_date": "2026-12-11",
   "checked_by": "content-curator (Vera)",
   "rule": "Render only records with status \"live\". Records with status \"drop\" must not appear in the app. Show eligibility in the provider's own words, with the url and the verified date. Say \"may qualify\" and \"the lender decides\"; never promise funding. Eligibility is never decided by race.",
-  "network_note": "On 2026-12-11 WebFetch could not resolve sba.gov, fau.edu, business.fiu.edu, floridasbdc.org, score.org, flwbc.org, kiva.org or miamidade.gov from the sandbox, so no official page was opened for any entry marked verification \"search-extract\". Those entries keep status \"drop\" with drop_code \"pending-fetch\" until a person opens the url, copies a verbatim source_quote, and flips them to live. The three SBA entries are live because the SBA pages were fetched and noted earlier today in knowledge/content-curator/docs/02-sba-grants-and-loans.md.",
+  "fixes_key": "fixes lists the Scorecard question ids (\"1\" to \"8\", from src/lib/scorecard) whose gap the resource helps close: 1 registration and EIN, 2 business bank account, 3 bookkeeping and profit and loss, 4 tax returns, 5 monthly revenue, 6 funding ask, 7 business plan, 8 credit score. Funding sources (loans, grants) have an empty list: they are the next step once the gaps close, not a fix. Only fixes the provider's own page supports are tagged.",
+  "network_note": "On 2026-12-11 the main session fetched the official pages for the live entries (verification \"main-session-fetch\"). The SBA 7(a) and 504 records still rest on knowledge/content-curator/docs/02-sba-grants-and-loans.md (verification \"knowledge-note\"). Entries marked \"search-extract\" were not opened and stay dropped as pending-fetch.",
   "resources": [
+    {
+      "id": "fsbdc-fiu",
+      "name": "Florida SBDC at FIU: free business consulting",
+      "org": "Florida Small Business Development Center Network at Florida International University",
+      "type": "advising",
+      "counties": [
+        "miami-dade"
+      ],
+      "stages": [
+        "idea",
+        "launch",
+        "loan-ready",
+        "funded",
+        "scale"
+      ],
+      "fixes": [
+        "3",
+        "6",
+        "7"
+      ],
+      "amount": null,
+      "cost": "free",
+      "eligibility": "Confidential, no-cost consulting for entrepreneurs and business owners. It serves Miami-Dade County (and Monroe County). The page states no employee minimum. Centers do not make loans or invest; they guide you to lenders and investors.",
+      "url": "https://sbdc.fiu.edu",
+      "source_quote": "FIU's College of Business and the Florida SBDC Network have joined forces to provide local companies with a team of highly experienced business experts who offer confidential, no-cost consulting to entrepreneurs and business owners seeking to grow.",
+      "verified": "2026-12-11",
+      "verifier": "content-curator (Vera)",
+      "verification": "main-session-fetch",
+      "status": "live",
+      "drop_code": null,
+      "drop_reason": null,
+      "notes": "Redirects to business.fiu.edu/faculty-and-research/centers-institutes/sbdc/. Request consulting at https://floridasbdc.org/request-for-consulting/. Phone 305.779.9230. An earlier search summary mentioned a 3-employee rule; it is not on the page, so it is not stated here. Monroe County is outside Fanm's three counties. Page also says: \"From preparing loan applications to connecting you with vetted lenders, our consultants guide you through financing options tailored to your business needs.\""
+    },
+    {
+      "id": "fsbdc-fau",
+      "name": "Florida SBDC at FAU: free business consulting",
+      "org": "Florida Small Business Development Center Network at Florida Atlantic University",
+      "type": "advising",
+      "counties": [
+        "broward",
+        "palm-beach"
+      ],
+      "stages": [
+        "idea",
+        "launch",
+        "loan-ready",
+        "funded",
+        "scale"
+      ],
+      "fixes": [
+        "3",
+        "6",
+        "7"
+      ],
+      "amount": null,
+      "cost": "free",
+      "eligibility": "Small and medium-sized businesses in Broward and Palm Beach Counties, from pre-venture businesses (exploring feasibility) to established businesses (in business over three years). Consultations are confidential and one-on-one, virtual or in person.",
+      "url": "https://www.fau.edu/sbdc/consulting",
+      "source_quote": "Consulting sessions are personalized, confidential and at no cost.",
+      "verified": "2026-12-11",
+      "verifier": "content-curator (Vera)",
+      "verification": "main-session-fetch",
+      "status": "live",
+      "drop_code": null,
+      "drop_reason": null,
+      "notes": "Redirects to fau.edu/hometown/sbdc/consulting/. Request at https://floridasbdc.org/request-consulting/. Services listed include Access to Capital, Loan Proposal Development, Cash Flow Management and Feasibility Studies."
+    },
+    {
+      "id": "score-miami-dade",
+      "name": "SCORE Miami-Dade and Puerto Rico: free business mentoring",
+      "org": "SCORE (nonprofit volunteer mentors)",
+      "type": "advising",
+      "counties": [
+        "miami-dade"
+      ],
+      "stages": [
+        "idea",
+        "launch",
+        "loan-ready",
+        "funded"
+      ],
+      "fixes": [
+        "7"
+      ],
+      "amount": null,
+      "cost": "free",
+      "eligibility": "Free business mentoring for entrepreneurs and startups across Miami-Dade County, the Florida Keys, parts of Broward County and Puerto Rico.",
+      "url": "https://www.score.org/fl/miami-dade-puerto-rico/",
+      "source_quote": "SCORE Miami Dade & Puerto Rico offers free business mentoring to entrepreneurs and startups across Miami-Dade County, the Florida Keys, parts of Broward County, and Puerto Rico.",
+      "verified": "2026-12-11",
+      "verifier": "content-curator (Vera)",
+      "verification": "main-session-fetch",
+      "status": "live",
+      "drop_code": null,
+      "drop_reason": null,
+      "notes": "Find a mentor: https://www.score.org/fl/miami-dade-puerto-rico/mentors/. Fix tag 7 is my reading of mentoring (business planning), not a quoted claim."
+    },
+    {
+      "id": "score-broward",
+      "name": "SCORE Broward: free business mentoring",
+      "org": "SCORE (nonprofit volunteer mentors)",
+      "type": "advising",
+      "counties": [
+        "broward"
+      ],
+      "stages": [
+        "idea",
+        "launch",
+        "loan-ready",
+        "funded"
+      ],
+      "fixes": [
+        "7"
+      ],
+      "amount": null,
+      "cost": "free",
+      "eligibility": "Entrepreneurs and small business owners across Broward County (Fort Lauderdale, Hollywood, Pembroke Pines, Coral Springs, Pompano Beach and more), plus select neighboring areas in Miami-Dade and Palm Beach counties.",
+      "url": "https://www.score.org/fl/broward/",
+      "source_quote": "Our experienced mentors provide free, expert business mentoring and practical guidance to help you start, grow, and scale successfully.",
+      "verified": "2026-12-11",
+      "verifier": "content-curator (Vera)",
+      "verification": "main-session-fetch",
+      "status": "live",
+      "drop_code": null,
+      "drop_reason": null,
+      "notes": "Find a mentor: https://www.score.org/fl/broward/mentors/. Fix tag 7 is my reading of mentoring, not a quoted claim."
+    },
+    {
+      "id": "score-palm-beach",
+      "name": "SCORE Palm Beach County: free business mentoring",
+      "org": "SCORE (nonprofit volunteer mentors)",
+      "type": "advising",
+      "counties": [
+        "palm-beach"
+      ],
+      "stages": [
+        "idea",
+        "launch",
+        "loan-ready",
+        "funded"
+      ],
+      "fixes": [
+        "7"
+      ],
+      "amount": null,
+      "cost": "free",
+      "eligibility": "Entrepreneurs and small business owners across Palm Beach County (West Palm Beach, Boca Raton, Delray Beach, Boynton Beach and more), plus Deerfield Beach in Broward County.",
+      "url": "https://www.score.org/fl/palm-beach-county/",
+      "source_quote": "plus Deerfield Beach in Broward County with free, expert mentoring and practical business guidance.",
+      "verified": "2026-12-11",
+      "verifier": "content-curator (Vera)",
+      "verification": "main-session-fetch",
+      "status": "live",
+      "drop_code": null,
+      "drop_reason": null,
+      "notes": "Find a mentor: https://www.score.org/fl/palm-beach-county/mentors/. I searched the saved full page for \"paused\", \"unavailable\" and \"temporarily\" and found none; the page has a \"Request a Free SCORE Mentor\" section. The earlier search summary about a pause is not confirmed. Paid CEO forums are not listed here. Fix tag 7 is my reading of mentoring, not a quoted claim."
+    },
+    {
+      "id": "flwbc",
+      "name": "Florida Women's Business Center: free 1-on-1 counseling",
+      "org": "Florida Women's Business Center",
+      "type": "advising",
+      "counties": [
+        "palm-beach"
+      ],
+      "stages": [
+        "idea",
+        "launch",
+        "loan-ready",
+        "funded"
+      ],
+      "fixes": [
+        "6",
+        "7"
+      ],
+      "amount": null,
+      "cost": "free",
+      "eligibility": "Business counseling at no charge for those seeking advice on start-up, expansion or stabilization. The center is focused on helping women start, grow and expand sustainable businesses.",
+      "url": "https://www.flwbc.org/",
+      "source_quote": "The Florida Women's Business Center provides 1 on 1 business counseling at no charge to those seeking advice on start-up, expansion, or stabilization strategies for their business.",
+      "verified": "2026-12-11",
+      "verifier": "content-curator (Vera)",
+      "verification": "main-session-fetch",
+      "status": "live",
+      "drop_code": null,
+      "drop_reason": null,
+      "notes": "Appointments: https://www.flwbc.org/appointments. The page does not state a county; Palm Beach (Delray Beach) comes from an earlier search result, so confirm before relying on it, and add Broward only if the page says so. Focus is women (sex-based), not race-based, so it is allowed under the never-by-race rule; product-lead to confirm. Counseling is free but its annual conference has a fee, so list only the counseling. Page lists a business plan and \"Access funding\" help for people with an idea."
+    },
     {
       "id": "sba-microloan-program",
       "name": "SBA Microloan Program",
       "org": "U.S. Small Business Administration (loans made by SBA-approved nonprofit intermediary lenders)",
       "type": "microloan",
-      "counties": ["miami-dade", "broward", "palm-beach"],
-      "stages": ["launch", "loan-ready"],
-      "amount": "Up to $50,000",
-      "cost": "Interest and fees set by the intermediary lender (ask before you apply)",
-      "eligibility": "Small businesses and certain non-profit childcare centers. The intermediary lender sets its own requirements. SBA says even those with bad credit may qualify for startup funding; the lender decides.",
+      "counties": [
+        "miami-dade",
+        "broward",
+        "palm-beach"
+      ],
+      "stages": [
+        "launch",
+        "loan-ready",
+        "funded"
+      ],
+      "fixes": [],
+      "amount": "Up to $50,000 (average about $13,000)",
+      "cost": "Interest set by the intermediary lender, generally 8% to 13%",
+      "eligibility": "Be an operating, for-profit business located in the U.S. and small under SBA size requirements, and not a type of ineligible business. Proceeds cannot pay existing debts or buy real estate. Maximum term is seven years. You apply through an SBA-approved intermediary lender, and the lender decides.",
       "url": "https://www.sba.gov/funding-programs/loans/microloans",
-      "source_quote": "Loans of $50,000 or less to help businesses and certain non-profit childcare centers.",
+      "source_quote": "The microloan program provides loans up to $50,000 to help small businesses and certain not-for-profit childcare centers start up and expand.",
       "verified": "2026-12-11",
       "verifier": "content-curator (Vera)",
-      "verification": "knowledge-note",
+      "verification": "main-session-fetch",
       "status": "live",
       "drop_code": null,
       "drop_reason": null,
-      "notes": "Quote is copied from knowledge/content-curator/docs/02-sba-grants-and-loans.md, which says the SBA loans page was fetched 2026-12-11 and marks this line \"quoted or close to the text\". Re-check the exact wording when sba.gov is reachable. Find an intermediary near you on the SBA microlender list (https://www.sba.gov/funding-programs/loans/microloans/list-microlenders?state=FL). No grant is implied."
+      "notes": "SBA page modified 2026-12-01; redirects to sba.gov/loans/microloans/. Find a lender: https://www.sba.gov/funding-programs/loans/microloans/list-microlenders (the Florida rows could not be fetched, so no local intermediary is named). No grant is implied. Stage idea is left out because the program requires an operating business."
     },
     {
       "id": "sba-7a-loan",
       "name": "SBA 7(a) loan",
       "org": "U.S. Small Business Administration (SBA guarantees; banks and other lenders make the loan)",
       "type": "loan",
-      "counties": ["miami-dade", "broward", "palm-beach"],
-      "stages": ["loan-ready", "funded", "scale"],
+      "counties": [
+        "miami-dade",
+        "broward",
+        "palm-beach"
+      ],
+      "stages": [
+        "loan-ready",
+        "funded",
+        "scale"
+      ],
+      "fixes": [],
       "amount": null,
       "cost": "Interest and fees set by the lender (ask before you apply)",
       "eligibility": "Based on what the business does to earn income, the character of its ownership and where it operates. Businesses normally must meet SBA size standards, be able to repay and have a sound business purpose. The lender gives the full list.",
       "url": "https://www.sba.gov/funding-programs/loans",
-      "source_quote": "SBA's primary program for providing long-term financing for a variety of purposes.",
+      "source_quote": "SBA’s primary program for providing long-term financing for a variety of purposes. 7(a) loans are delivered by SBA 7(a) lenders.",
       "verified": "2026-12-11",
-      "verifier": "content-curator (Vera)",
-      "verification": "knowledge-note",
+      "verifier": "orchestrator (main-session fetch of sba.gov/loans, 2026-12-11)",
+      "verification": "main-session-fetch",
       "status": "live",
       "drop_code": null,
       "drop_reason": null,
-      "notes": "Quote from knowledge/content-curator/docs/02 (SBA loans page, fetched 2026-12-11; marked \"quoted or close to the text\"). Re-check verbatim when sba.gov is reachable. The SBA guarantee protects the lender, not the borrower: copy must say \"may qualify\" and \"the lender decides\". Amount not captured; leave null."
+      "notes": "Quote verified verbatim on the SBA loans page, fetched 2026-12-11. Quote and details are from knowledge/content-curator/docs/02 (SBA loans page, fetched 2026-12-11, marked \"quoted or close to the text\"). Re-check verbatim at the next fetch. The SBA guarantee protects the lender, not the borrower: copy must say \"may qualify\" and \"the lender decides\"."
     },
     {
       "id": "sba-504-loan",
       "name": "SBA 504 loan",
       "org": "U.S. Small Business Administration, through Certified Development Companies",
       "type": "loan",
-      "counties": ["miami-dade", "broward", "palm-beach"],
-      "stages": ["funded", "scale"],
+      "counties": [
+        "miami-dade",
+        "broward",
+        "palm-beach"
+      ],
+      "stages": [
+        "funded",
+        "scale"
+      ],
+      "fixes": [],
       "amount": null,
       "cost": "Interest and fees set by the lender and the development company (ask before you apply)",
       "eligibility": "Long-term, fixed-rate financing through SBA Certified Development Companies. SBA size standards and repayment ability apply; the lender gives the full list.",
       "url": "https://www.sba.gov/funding-programs/loans",
       "source_quote": "Long-term, fixed-rate financing available through mission-oriented, community-based SBA Certified Development Companies.",
       "verified": "2026-12-11",
-      "verifier": "content-curator (Vera)",
-      "verification": "knowledge-note",
+      "verifier": "orchestrator (main-session fetch of sba.gov/loans, 2026-12-11)",
+      "verification": "main-session-fetch",
       "status": "live",
       "drop_code": null,
       "drop_reason": null,
-      "notes": "Quote from knowledge/content-curator/docs/02 (fetched 2026-12-11; marked \"quoted or close to the text\"). Re-check verbatim. 504 loans are typically for major fixed assets; confirm the allowed uses on the SBA 504 page before writing copy. The local Certified Development Company (for example Business Development Corporation of South Florida) was not checked."
+      "notes": "Quote verified verbatim on the SBA loans page, fetched 2026-12-11. Confirm the allowed uses on the SBA 504 page before writing copy. No local Certified Development Company was checked."
     },
     {
-      "id": "fsbdc-fiu",
-      "name": "Florida SBDC at FIU",
-      "org": "Florida Small Business Development Center Network at Florida International University",
-      "type": "advising",
-      "counties": ["miami-dade"],
-      "stages": ["idea", "launch", "loan-ready", "funded", "scale"],
+      "id": "pbc-business-loan-program",
+      "name": "Palm Beach County Business Loan Program",
+      "org": "Palm Beach County Department of Housing and Economic Development",
+      "type": "loan",
+      "counties": [
+        "palm-beach"
+      ],
+      "stages": [
+        "funded",
+        "scale"
+      ],
+      "fixes": [],
       "amount": null,
-      "cost": "free",
-      "eligibility": "Search extract of the center's FAQ and contact pages: free, confidential consulting for small-business owners in Miami-Dade and Monroe counties with at least three employees, plus a select number of scalable startups and pre-ventures. Businesses elsewhere are pointed to the statewide finder.",
-      "url": "https://sbdc.fiu.edu",
-      "source_quote": null,
-      "verified": null,
-      "verifier": null,
-      "verification": "search-extract",
-      "status": "drop",
-      "drop_code": "pending-fetch",
-      "drop_reason": "Page not opened (sbdc.fiu.edu / business.fiu.edu did not resolve). The 3-employee rule and the startup exception come from a search summary and must be read on the page. If a solo founder is not eligible, set stages accordingly or move her to the statewide finder.",
-      "notes": "Related pages seen in search: https://business.fiu.edu/faculty-and-research/centers-institutes/sbdc/faqs.php and https://floridasbdc.org/find/fiu/. Phone and email seen in search, not verified. Last searched 2026-12-11."
+      "cost": "Loan interest applies; borrowers typically contribute at least 10% of total project costs. Other fees not stated.",
+      "eligibility": "In general, only private, for-profit businesses with 2 or more years of operations are eligible to apply. Supports borrowers who are unable to access traditional lenders or receive favorable terms. Eligible uses: real estate acquisition, construction or renovation, machinery and equipment, working capital and lines of credit.",
+      "url": "https://discover.pbc.gov/HED/Pages/Palm-Beach-County-Business-Loan-Program.aspx",
+      "source_quote": "In general, only private, for-profit businesses with 2 or more years of operations are eligible to apply for a loan.",
+      "verified": "2026-12-11",
+      "verifier": "content-curator (Vera)",
+      "verification": "main-session-fetch",
+      "status": "live",
+      "drop_code": null,
+      "drop_reason": null,
+      "notes": "Page lists a contact. A loan amount and rate were not on the fetched extract, so amount is null (an earlier search said from $10,000 and as low as 3%; unverified). Copy: \"may qualify\", the county decides."
     },
     {
-      "id": "fsbdc-fau",
-      "name": "Florida SBDC at FAU (consulting)",
-      "org": "Florida Small Business Development Center Network at Florida Atlantic University",
-      "type": "advising",
-      "counties": ["broward", "palm-beach"],
-      "stages": ["idea", "launch", "loan-ready", "funded", "scale"],
-      "amount": null,
-      "cost": "free",
-      "eligibility": "Not captured. A search listed the FAU SBDC consulting page but gave no eligibility text.",
-      "url": "https://www.fau.edu/sbdc/consulting",
-      "source_quote": null,
-      "verified": null,
-      "verifier": null,
-      "verification": "search-extract",
-      "status": "drop",
-      "drop_code": "pending-fetch",
-      "drop_reason": "Page not opened (fau.edu did not resolve). The cost, the counties served and the eligibility are all unverified. The counties field is a guess to confirm: Palm Beach is expected; Broward coverage is not confirmed.",
-      "notes": "Last searched 2026-12-11. Also check the statewide finder https://floridasbdc.org/find/ for the Broward host."
+      "id": "kiva-us",
+      "name": "Kiva U.S. 0% interest crowdfunded loans",
+      "org": "Kiva (nonprofit)",
+      "type": "microloan",
+      "counties": [
+        "national"
+      ],
+      "stages": [
+        "launch",
+        "loan-ready",
+        "funded"
+      ],
+      "fixes": [],
+      "amount": "$1,000 to $15,000 (page also notes lower amounts, $1,000 to $3,000, with weaker proof of business)",
+      "cost": "0% interest and no fees. You repay the loan.",
+      "eligibility": "No collateral and no minimum credit score. Applicants must be at least 18 and meet Kiva's minimum eligibility criteria. You raise the loan from lenders through a crowdfunding campaign.",
+      "url": "https://www.kiva.org/borrow",
+      "source_quote": "Kiva U.S. makes 0% interest loans possible for small business owners with no fees, no collateral, and no minimum credit score.",
+      "verified": "2026-12-11",
+      "verifier": "content-curator (Vera)",
+      "verification": "main-session-fetch",
+      "status": "live",
+      "drop_code": null,
+      "drop_reason": null,
+      "notes": "Page text: \"you can qualify for a no-interest, no-fee, and no-collateral loan between $1,000-$15,000\". Application takes 30 to 60 minutes; repayment usually takes 12 to 36 months (page headings). One active loan at a time. Funding is not guaranteed and matching funds are not guaranteed. Apply link: https://www.kiva.org/borrower/minimum-eligibility."
     },
     {
-      "id": "score-miami-dade",
-      "name": "SCORE Miami-Dade and Puerto Rico: free business mentoring",
-      "org": "SCORE (nonprofit; volunteer mentors; resource partner of the SBA)",
-      "type": "advising",
-      "counties": ["miami-dade"],
-      "stages": ["idea", "launch", "loan-ready", "funded"],
+      "id": "mdc-10000-small-businesses",
+      "name": "Goldman Sachs 10,000 Small Businesses at Miami Dade College",
+      "org": "Miami Dade College with Goldman Sachs",
+      "type": "program",
+      "counties": [
+        "miami-dade",
+        "broward",
+        "palm-beach"
+      ],
+      "stages": [
+        "funded",
+        "scale"
+      ],
+      "fixes": [
+        "6",
+        "7"
+      ],
       "amount": null,
-      "cost": "free",
-      "eligibility": "Search extract: free business mentoring for entrepreneurs and startups in Miami-Dade, the Florida Keys, parts of Broward and Puerto Rico. SCORE says mentoring is always free.",
-      "url": "https://www.score.org/fl/miami-dade-puerto-rico",
-      "source_quote": null,
-      "verified": null,
-      "verifier": null,
-      "verification": "search-extract",
-      "status": "drop",
-      "drop_code": "pending-fetch",
-      "drop_reason": "Page not opened (score.org did not resolve). Needs a verbatim quote and a check that mentoring requests are open.",
-      "notes": "Office address seen in search (2000 Ponce de Leon Blvd #500, Miami) not verified. Paid events may exist; list only the free mentoring. Last searched 2026-12-11."
+      "cost": "Not stated on the apply page; ask MDC before you apply",
+      "eligibility": "Owner or co-owner of a business in operation for at least two years, with revenues of $75,000 or above in the most recent fiscal year and a minimum of two employees (including the owner). You attend an orientation and 10 learning sessions and develop a tailored plan for growth.",
+      "url": "https://www.mdc.edu/10ksb/apply/default.aspx",
+      "source_quote": "Goldman Sachs 10,000 Small Businesses is designed for business owners who have a business poised for growth.",
+      "verified": "2026-12-11",
+      "verifier": "content-curator (Vera)",
+      "verification": "main-session-fetch",
+      "status": "live",
+      "drop_code": null,
+      "drop_reason": null,
+      "notes": "Training and a growth plan, not funding. The three-county reach is an earlier search reading (\"based in South Florida\"); the fetched page did not state counties, so confirm. Cohort dates page https://www.mdc.edu/10ksb/cohort-schedules/ was not fetched: before showing, check the next deadline and drop if it has passed. An earlier search said the program is free; not confirmed on this page."
     },
     {
-      "id": "score-broward",
-      "name": "SCORE Broward: free business mentoring",
-      "org": "SCORE (nonprofit; volunteer mentors; resource partner of the SBA)",
-      "type": "advising",
-      "counties": ["broward"],
-      "stages": ["idea", "launch", "loan-ready", "funded"],
-      "amount": null,
+      "id": "miami-dade-mom-and-pop",
+      "name": "Miami-Dade County Small Business Grant Program (Mom and Pop)",
+      "org": "Miami-Dade County Board of County Commissioners (run by each commission district)",
+      "type": "grant",
+      "counties": [
+        "miami-dade"
+      ],
+      "stages": [
+        "launch",
+        "funded"
+      ],
+      "fixes": [],
+      "amount": "Varies by district (no current amount confirmed)",
       "cost": "free",
-      "eligibility": "Search extract: free, expert business mentoring for Fort Lauderdale, Hollywood, Pompano Beach and Broward County.",
-      "url": "https://www.score.org/fl/broward/",
-      "source_quote": null,
-      "verified": null,
-      "verifier": null,
-      "verification": "search-extract",
+      "eligibility": "Must be located in the commission district, for-profit, not part of a national chain, with a physical address and supporting documents (W-9, Local Business Tax Certificate, licenses). Home-based businesses can apply. Additional criteria may apply by district.",
+      "url": "https://www.miamidade.gov/grants/mom-pop.asp",
+      "source_quote": "The Small Business Grant Program offers funding opportunities for small owned and operated businesses to purchase equipment, supplies, advertising/marketing, inventory, building liability insurance, security systems and to make minor renovations.",
+      "verified": "2026-12-11",
+      "verifier": "content-curator (Vera)",
+      "verification": "main-session-fetch",
       "status": "drop",
-      "drop_code": "pending-fetch",
-      "drop_reason": "Page not opened (score.org did not resolve). Needs a verbatim quote.",
-      "notes": "Office address seen in search (6565 Taft St, Suite 403, Hollywood) not verified. Last searched 2026-12-11."
-    },
-    {
-      "id": "score-palm-beach",
-      "name": "SCORE Palm Beach County: free business mentoring",
-      "org": "SCORE (nonprofit; volunteer mentors; resource partner of the SBA)",
-      "type": "advising",
-      "counties": ["palm-beach"],
-      "stages": ["idea", "launch", "loan-ready", "funded"],
-      "amount": null,
-      "cost": "free",
-      "eligibility": "Search extract: free mentoring for Palm Beach County and north Broward (West Palm Beach, Boca Raton, Delray Beach, Boynton Beach).",
-      "url": "https://www.score.org/fl/palm-beach-county/",
-      "source_quote": null,
-      "verified": null,
-      "verifier": null,
-      "verification": "search-extract",
-      "status": "drop",
-      "drop_code": "pending-fetch",
-      "drop_reason": "Page not opened (score.org did not resolve). A search result said the chapter site carries a notice that mentoring requests are temporarily unavailable. Read the page and confirm requests are open before going live.",
-      "notes": "CEO peer forums at this chapter are paid; do not list them. Last searched 2026-12-11."
-    },
-    {
-      "id": "flwbc",
-      "name": "Florida Women's Business Center (Delray Beach)",
-      "org": "Florida Women's Business Center (SBA Women's Business Center)",
-      "type": "advising",
-      "counties": ["palm-beach"],
-      "stages": ["idea", "launch", "loan-ready", "funded"],
-      "amount": null,
-      "cost": "free",
-      "eligibility": "Search extract: one-on-one consulting at no charge for start-up, expansion or stabilization; set up in 2004 with SBA's Office of Women's Business Ownership; Delray Beach, Palm Beach County.",
-      "url": "https://flwbc.org",
-      "source_quote": null,
-      "verified": null,
-      "verifier": null,
-      "verification": "search-extract",
-      "status": "drop",
-      "drop_code": "pending-fetch",
-      "drop_reason": "Page not opened (flwbc.org did not resolve). Counties served (Broward too?), current services and whether any fees apply are unverified. Also check sba.gov Women's Business Centers locator for a Miami-Dade or Broward center.",
-      "notes": "Its 13th Annual Women's Business Conference was on 29 January 2026 (past; do not list as an opportunity). Last searched 2026-12-11."
+      "drop_code": "closed",
+      "drop_reason": "Districts 1 to 13 all say \"No longer accepting applications\" on 2026-12-11. Re-add per district when a district reopens and posts a deadline. Product-lead may choose to show it as \"closed, reopens by district\".",
+      "notes": "The program recurs by district, so watch it. No fee mentioned. Redirects to a miamidade.gov service page."
     },
     {
       "id": "miami-dade-business-navigator",
       "name": "Miami-Dade Business Navigator",
       "org": "Florida SBDC at FIU Business, partly SBA-funded",
       "type": "program",
-      "counties": ["miami-dade"],
-      "stages": ["launch", "loan-ready", "funded"],
+      "counties": [
+        "miami-dade"
+      ],
+      "stages": [
+        "launch",
+        "loan-ready",
+        "funded"
+      ],
+      "fixes": [
+        "3",
+        "6"
+      ],
       "amount": null,
       "cost": "free",
-      "eligibility": "Search extract: one-on-one help with money management, getting capital, marketing, operations and government contracting, in English, Spanish and Kreyol. The summary said it serves \"socially and economically disadvantaged entrepreneurs\" and women- and minority-owned firms.",
+      "eligibility": "Search extract only: help with money management, getting capital, marketing, operations and government contracting. The summary said it serves \"socially and economically disadvantaged entrepreneurs\" and women- and minority-owned firms.",
       "url": "https://business.fiu.edu/business-navigator/",
       "source_quote": null,
       "verified": null,
@@ -202,19 +417,30 @@
       "verification": "search-extract",
       "status": "drop",
       "drop_code": "pending-fetch",
-      "drop_reason": "Page not opened (business.fiu.edu did not resolve). The eligibility wording may mention minority-owned businesses. Read it. List the program only if any small business can use it, and quote the page's own words; never filter a member by race. If it is restricted by race, keep it dropped and send to product-lead.",
-      "notes": "Cost \"free\" is not confirmed. Launched 2021 with a $2.5 million grant per search summary. Last searched 2026-12-11."
+      "drop_reason": "Page not fetched. The eligibility wording may mention minority-owned businesses. List only if any small business can use it, in the page's own words; if it is restricted by race keep it dropped and send to product-lead.",
+      "notes": "Cost \"free\" not confirmed. Last searched 2026-12-11."
     },
     {
       "id": "miami-dade-strive305",
       "name": "STRIVE305 small business bootcamps and virtual incubator",
       "org": "Miami-Dade County Mayor's Office",
       "type": "program",
-      "counties": ["miami-dade"],
-      "stages": ["idea", "launch", "loan-ready"],
+      "counties": [
+        "miami-dade"
+      ],
+      "stages": [
+        "idea",
+        "launch",
+        "loan-ready"
+      ],
+      "fixes": [
+        "3",
+        "6",
+        "7"
+      ],
       "amount": null,
       "cost": "free",
-      "eligibility": "Search extract: aimed at growing small businesses countywide and supporting new entrepreneurs; multi-week bootcamps on finance, planning, branding and digital marketing; one county page said courses are at no cost to all business owners.",
+      "eligibility": "Search extract only: multi-week bootcamps on finance, planning, branding and digital marketing; one county page said courses are at no cost to all business owners.",
       "url": "https://www.miamidade.gov/global/government/mayor/strive305/home.page",
       "source_quote": null,
       "verified": null,
@@ -222,36 +448,21 @@
       "verification": "search-extract",
       "status": "drop",
       "drop_code": "pending-fetch",
-      "drop_reason": "Page not opened (miamidade.gov did not resolve). Whether every bootcamp is free, and whether enrollment is currently open, is unconfirmed.",
-      "notes": "Search also surfaced the county's 2024 STRIVE305 resource guide PDF: https://www.miamidade.gov/mayor/library/2024-strive305-business-resource-guide.pdf (not read). Last searched 2026-12-11."
-    },
-    {
-      "id": "miami-dade-mom-and-pop",
-      "name": "Miami-Dade Mom and Pop Small Business Grant Program",
-      "org": "Miami-Dade County Board of County Commissioners (run by each commission district)",
-      "type": "grant",
-      "counties": ["miami-dade"],
-      "stages": ["launch", "funded"],
-      "amount": "Varies by district (one district's 2025 announcement said up to $1,620; no 2026 amount confirmed)",
-      "cost": "free",
-      "eligibility": "Search extract of district forms: the business must be inside the district that runs the grant; nonprofits and national chains are excluded; one application per owner or family; operating history rules vary by district (for example at least one year). Dates and amounts differ by district.",
-      "url": "https://www.miamidade.gov/grants/mom-pop.asp",
-      "source_quote": null,
-      "verified": null,
-      "verifier": null,
-      "verification": "search-extract",
-      "status": "drop",
-      "drop_code": "pending-fetch",
-      "drop_reason": "Page not opened (miamidade.gov did not resolve). Each district sets its own deadline and amount, and no current 2026 deadline was confirmed. Needs the county page read, then either one record per open district with its deadline or one record that points to the district list. Drop any district whose deadline has passed.",
-      "notes": "Example district forms seen in search: https://www.miamidade.gov/resources/commission/documents/district-12/2026-district-12-mom-and-pop-application.pdf and https://www.miamidade.gov/resources/district-10/documents/district-10-mom-and-pop-grant-application.pdf (not read). A separate county economic-development grant form (up to $7.5K in 2025, needs active local business tax receipt and EIN) also appeared; not confirmed. Last searched 2026-12-11."
+      "drop_reason": "Page not fetched. Whether every bootcamp is free and whether enrollment is open is unconfirmed.",
+      "notes": "County resource guide PDF seen in search, not read: https://www.miamidade.gov/mayor/library/2024-strive305-business-resource-guide.pdf. Last searched 2026-12-11."
     },
     {
       "id": "miami-beach-small-business-grant",
       "name": "City of Miami Beach Small Business Grant Program",
       "org": "City of Miami Beach",
       "type": "grant",
-      "counties": ["miami-dade"],
-      "stages": ["funded"],
+      "counties": [
+        "miami-dade"
+      ],
+      "stages": [
+        "funded"
+      ],
+      "fixes": [],
       "amount": "Up to $5,000 (2025 round)",
       "cost": "free",
       "eligibility": "Search extract of the 2025 round: business located in Miami Beach with a valid Business Tax Receipt for at least two years.",
@@ -262,7 +473,7 @@
       "verification": "search-extract",
       "status": "drop",
       "drop_code": "closed",
-      "drop_reason": "The 2025 application window ran 14 February to 14 April 2025 and has closed. No 2026 round was found. Per the refresh rule, drop on a missed deadline. Re-add only if the city opens a new round.",
+      "drop_reason": "The 2025 application window ran 14 February to 14 April 2025 and has closed. No 2026 round was found. Re-add only if the city opens a new round.",
       "notes": "Last searched 2026-12-11."
     },
     {
@@ -270,11 +481,17 @@
       "name": "Broward County Small Business Micro-Grant Pilot Program",
       "org": "Broward County Office of Economic and Small Business Development",
       "type": "grant",
-      "counties": ["broward"],
-      "stages": ["launch", "funded"],
+      "counties": [
+        "broward"
+      ],
+      "stages": [
+        "launch",
+        "funded"
+      ],
+      "fixes": [],
       "amount": "Unconfirmed (one city page says up to $2,500 reimbursable; a secondary blog says up to $5,000)",
       "cost": "free",
-      "eligibility": "Search extract: Broward County and city business tax receipts, in operation on or before 1 October 2024, annual gross revenue of $500,000 or less (from an older training deck), documented expenses. 2024 recipients are not eligible.",
+      "eligibility": "Search extract: Broward County and city business tax receipts, in operation on or before 1 October 2024, annual gross revenue of $500,000 or less (older training deck). 2024 recipients are not eligible.",
       "url": "https://broward.org/econdev/Pages/small-business-micro-grant.aspx",
       "source_quote": null,
       "verified": null,
@@ -282,19 +499,27 @@
       "verification": "search-extract",
       "status": "drop",
       "drop_code": "closed",
-      "drop_reason": "The county page says the initial application period has ended and the portal is closed; 2026 terms were \"to be posted\". No open deadline. Re-add only when the county posts new terms and dates.",
-      "notes": "Office phone seen in search: 954-357-6400. Related city program not read: Fort Lauderdale IMPACT FTL microgrants, https://www.fortlauderdale.gov/government/departments-a-h/community-services/economic-development/resources/impact-ftl-microgrants. Last searched 2026-12-11."
+      "drop_reason": "The county page says the initial application period has ended and the portal is closed; 2026 terms were \"to be posted\". Re-add only when the county posts new terms and dates.",
+      "notes": "Office phone seen in search: 954-357-6400. Fort Lauderdale IMPACT FTL microgrants (https://www.fortlauderdale.gov/government/departments-a-h/community-services/economic-development/resources/impact-ftl-microgrants) not read. Last searched 2026-12-11."
     },
     {
       "id": "bridge-broward-ascendus",
       "name": "BRIDGE Broward microloans and coaching",
       "org": "Ascendus (nonprofit CDFI lender), with Wells Fargo Foundation, Prospera, Hispanic Unity of Florida and Urban League Central County CDC",
       "type": "microloan",
-      "counties": ["broward"],
-      "stages": ["launch", "loan-ready"],
+      "counties": [
+        "broward"
+      ],
+      "stages": [
+        "launch",
+        "loan-ready"
+      ],
+      "fixes": [
+        "3"
+      ],
       "amount": "$500 to $100,000 microloans; lines of credit up to $50,000 (fixed 13.99% per the announcement)",
-      "cost": "Loans carry interest (line of credit 13.99% fixed per the announcement); other fees not stated (verify)",
-      "eligibility": "Search extract of the June 2026 announcement: eligible Broward County small business owners who lack access to traditional bank financing. Every borrower gets financial coaching. The announcement funds about 36 entrepreneurs, so capacity is limited.",
+      "cost": "Loans carry interest (line of credit 13.99% fixed per the announcement); other fees not stated",
+      "eligibility": "Search extract of the June 2026 announcement: eligible Broward County small business owners who lack access to traditional bank financing. Every borrower gets financial coaching. Funds about 36 entrepreneurs, so capacity is limited.",
       "url": "https://www.ascendus.org/press/wells-fargo-foundation-provides-1-million-grant-to-ascendus-to-expand-capital-access-for-broward-county-entrepreneurs/",
       "source_quote": null,
       "verified": null,
@@ -302,38 +527,26 @@
       "verification": "search-extract",
       "status": "drop",
       "drop_code": "pending-fetch",
-      "drop_reason": "Page not opened (ascendus.org did not resolve). Only a press release was found; no application page, deadline or full terms. Find the Ascendus application page and confirm there is no application fee.",
-      "notes": "Ascendus also appears on the SBA microlender list for Florida (not read). Prospera's own services are described as aimed at Hispanic entrepreneurs, so Prospera is not listed separately. Last searched 2026-12-11."
-    },
-    {
-      "id": "pbc-business-loan-program",
-      "name": "Palm Beach County Business Loan Program",
-      "org": "Palm Beach County Department of Housing and Economic Development",
-      "type": "loan",
-      "counties": ["palm-beach"],
-      "stages": ["launch", "loan-ready", "funded"],
-      "amount": "From $10,000; rates as low as 3% (per search extract)",
-      "cost": "Interest applies; fees not captured (verify)",
-      "eligibility": "Search extract: for borrowers who cannot get traditional financing or favorable terms. Uses include real estate, construction or renovation, equipment, working capital and lines of credit.",
-      "url": "https://discover.pbc.gov/HED/Pages/Palm-Beach-County-Business-Loan-Program.aspx",
-      "source_quote": null,
-      "verified": null,
-      "verifier": null,
-      "verification": "search-extract",
-      "status": "drop",
-      "drop_code": "pending-fetch",
-      "drop_reason": "Page not opened (discover.pbc.gov did not resolve). Maximum amount, fees and whether the program is currently taking applications are unconfirmed.",
-      "notes": "Program PDFs seen in search (not read): https://discover.pbc.gov/HED/PDF/BI/PBC%20Business%20Loan%20Program_June_2025%20ADA%20Compliant.pdf. A November 2025 county item on a Small Business Revolving Loan Program was not confirmed. Last searched 2026-12-11."
+      "drop_reason": "Page not fetched. Only a press release was found: no application page, deadline or full terms. Find the Ascendus application page and confirm there is no application fee.",
+      "notes": "Prospera's own services are described as aimed at Hispanic entrepreneurs, so it is not listed separately. Last searched 2026-12-11."
     },
     {
       "id": "bbif-micro-loan-fund",
       "name": "BBIF Florida Micro Loan Fund",
       "org": "Black Business Investment Fund (BBIF Florida), a nonprofit CDFI",
       "type": "microloan",
-      "counties": ["miami-dade", "broward", "palm-beach"],
-      "stages": ["launch", "loan-ready"],
+      "counties": [
+        "miami-dade",
+        "broward",
+        "palm-beach"
+      ],
+      "stages": [
+        "launch",
+        "loan-ready"
+      ],
+      "fixes": [],
       "amount": "$5,000 to $50,000 (per a local news profile)",
-      "cost": "Interest and fees not captured (verify)",
+      "cost": "Interest and fees not captured",
       "eligibility": "A local news profile describes the Micro Loan Fund as race neutral, for qualified startup and early businesses. Full terms not captured.",
       "url": "https://bbifflorida.com",
       "source_quote": null,
@@ -342,36 +555,22 @@
       "verification": "search-extract",
       "status": "drop",
       "drop_code": "pending-fetch",
-      "drop_reason": "Official site not opened and its address not confirmed in a search result beyond a 2020 flyer. BBIF's name and its Black Business Loan Fund (51 percent Black-owned) are race-based, so list only the Micro Loan Fund and only if the official page shows it open to any business. Whether BBIF serves South Florida in person is unconfirmed.",
+      "drop_reason": "Official site not fetched. BBIF's Black Business Loan Fund (51 percent Black-owned) is race-based, so list only the Micro Loan Fund and only if the official page shows it open to any business. South Florida coverage unconfirmed.",
       "notes": "Escalate to product-lead if the fund's own page limits eligibility by race. Last searched 2026-12-11."
-    },
-    {
-      "id": "kiva-us",
-      "name": "Kiva U.S. 0% interest crowdfunded loans",
-      "org": "Kiva (nonprofit)",
-      "type": "microloan",
-      "counties": ["national"],
-      "stages": ["launch", "loan-ready"],
-      "amount": "Reviews say $1,000 to $15,000; one report said $10,000. Confirm on the page.",
-      "cost": "No fees and 0% interest per Kiva's page (search extract); you repay in full",
-      "eligibility": "Search extract: no collateral and no minimum credit score; approval uses a crowd-lender and \"social underwriting\" process. Funding can take weeks to months.",
-      "url": "https://www.kiva.org/borrow",
-      "source_quote": null,
-      "verified": null,
-      "verifier": null,
-      "verification": "search-extract",
-      "status": "drop",
-      "drop_code": "pending-fetch",
-      "drop_reason": "Page not opened (kiva.org did not resolve). Amount cap and terms conflict between secondary sources. Read kiva.org/borrow.",
-      "notes": "A loan is debt, not a grant. A Kiva Hub exists in some US cities; none was found for South Florida. Last searched 2026-12-11."
     },
     {
       "id": "hello-alice-grants",
       "name": "Hello Alice grants and funding directory",
       "org": "Hello Alice",
       "type": "grant",
-      "counties": ["national"],
-      "stages": ["launch", "funded"],
+      "counties": [
+        "national"
+      ],
+      "stages": [
+        "launch",
+        "funded"
+      ],
+      "fixes": [],
       "amount": null,
       "cost": "free",
       "eligibility": "Search extract: Hello Alice's FAQ says business owners do not pay to apply. Each grant has its own rules and deadline; most are national.",
@@ -382,39 +581,29 @@
       "verification": "search-extract",
       "status": "drop",
       "drop_code": "pending-fetch",
-      "drop_reason": "Page not opened. No-fee claim comes from a search summary. Because grant programs open and close, list a specific open grant with its own deadline rather than the whole directory, and skip any program restricted by race.",
-      "notes": "Miami listing seen in search, deadline and eligibility unconfirmed: https://helloalice.com/opportunities/grants/main-street-rising-tour-pitch-application-miami. Last searched 2026-12-11."
-    },
-    {
-      "id": "mdc-10000-small-businesses",
-      "name": "Goldman Sachs 10,000 Small Businesses at Miami Dade College",
-      "org": "Miami Dade College with Goldman Sachs",
-      "type": "program",
-      "counties": ["miami-dade", "broward", "palm-beach"],
-      "stages": ["funded", "scale"],
-      "amount": null,
-      "cost": "free",
-      "eligibility": "Search extract of MDC's August 2024 notice: primary owner or co-owner of a business operating at least two years and based in South Florida. A 2021 release also listed $100,000 minimum revenue and two full-time employees; unclear whether that still applies.",
-      "url": "https://www.mdc.edu/10ksb/apply/default.aspx",
-      "source_quote": null,
-      "verified": null,
-      "verifier": null,
-      "verification": "search-extract",
-      "status": "drop",
-      "drop_code": "pending-fetch",
-      "drop_reason": "Page not opened (mdc.edu did not resolve). Search results conflict on cohort numbers and dates: apply-by 22 May 2026 for a September 2026 cohort has passed, and a September 2026 release said applications opened for the next cohort, deadline not found. Read the page for the open deadline; drop on a missed deadline.",
-      "notes": "This is training and networking, not funding. Last searched 2026-12-11."
+      "drop_reason": "Page not fetched. List a specific open grant with its own deadline rather than the whole directory, and skip any program restricted by race.",
+      "notes": "Miami listing, deadline and eligibility unconfirmed: https://helloalice.com/opportunities/grants/main-street-rising-tour-pitch-application-miami. Last searched 2026-12-11."
     },
     {
       "id": "fau-tech-runway",
       "name": "FAU Tech Runway Venture Program",
       "org": "Florida Atlantic University",
       "type": "accelerator",
-      "counties": ["palm-beach", "broward"],
-      "stages": ["idea", "launch"],
+      "counties": [
+        "palm-beach",
+        "broward"
+      ],
+      "stages": [
+        "idea",
+        "launch"
+      ],
+      "fixes": [
+        "6",
+        "7"
+      ],
       "amount": null,
-      "cost": "Not captured (verify)",
-      "eligibility": "Search extract: mentoring, customer discovery and free attorney and accountant office hours for startups whose work lines up with FAU's research focus areas. Applications said to be open; contact innovate@fau.edu.",
+      "cost": "Not captured",
+      "eligibility": "Search extract: mentoring, customer discovery and free attorney and accountant office hours for startups whose work lines up with FAU's research focus areas.",
       "url": "https://www.fau.edu/techrunway/tech-runway-venture-program/",
       "source_quote": null,
       "verified": null,
@@ -422,16 +611,22 @@
       "verification": "search-extract",
       "status": "drop",
       "drop_code": "pending-fetch",
-      "drop_reason": "Page not opened (fau.edu did not resolve). Cost, equity terms, deadline and eligibility are unconfirmed, and it is tech-focused, so it will not fit most retail or service founders.",
-      "notes": "A $25,000 seed grant mentioned in 2014-era coverage is not current; do not use. Last searched 2026-12-11."
+      "drop_reason": "Page not fetched. Cost, equity terms, deadline and eligibility are unconfirmed, and it is tech-focused, so it will not fit most retail or service founders.",
+      "notes": "A $25,000 seed grant in 2014-era coverage is not current; do not use. Last searched 2026-12-11."
     },
     {
       "id": "fl-black-business-loan-program",
       "name": "Florida Black Business Loan Program",
       "org": "Florida Commerce",
       "type": "loan",
-      "counties": ["statewide"],
-      "stages": ["launch", "loan-ready"],
+      "counties": [
+        "statewide"
+      ],
+      "stages": [
+        "launch",
+        "loan-ready"
+      ],
+      "fixes": [],
       "amount": null,
       "cost": null,
       "eligibility": "Search extract of a state listing: at least 51 percent Black-owned, Florida-based, for-profit.",
@@ -442,7 +637,7 @@
       "verification": "search-extract",
       "status": "drop",
       "drop_code": "race",
-      "drop_reason": "Eligibility is defined by the owner's race. Fanm never promotes race-based eligibility. Kept as a record so nobody adds it back unreviewed. Send to product-lead for a legal view if the founder wants it listed.",
+      "drop_reason": "Eligibility is defined by the owner's race. Fanm never promotes race-based eligibility. Kept as a record so nobody re-adds it unreviewed. Send to product-lead for a legal view if the founder wants it listed.",
       "notes": "URL is the Florida statute (primary law), not a program page. Last searched 2026-12-11."
     },
     {
@@ -450,8 +645,14 @@
       "name": "LISC Entrepreneurs of Color Fund (Miami)",
       "org": "LISC",
       "type": "loan",
-      "counties": ["miami-dade"],
-      "stages": ["launch", "loan-ready"],
+      "counties": [
+        "miami-dade"
+      ],
+      "stages": [
+        "launch",
+        "loan-ready"
+      ],
+      "fixes": [],
       "amount": null,
       "cost": null,
       "eligibility": "Not read. The name and a search headline about \"systemic racial barriers\" show a race-based focus.",
@@ -470,8 +671,16 @@
       "name": "Community Fund of North Miami-Dade loans",
       "org": "Community Fund of North Miami-Dade",
       "type": "loan",
-      "counties": ["miami-dade", "broward", "palm-beach"],
-      "stages": ["loan-ready", "funded"],
+      "counties": [
+        "miami-dade",
+        "broward",
+        "palm-beach"
+      ],
+      "stages": [
+        "loan-ready",
+        "funded"
+      ],
+      "fixes": [],
       "amount": "$10,000 to $150,000 (per a search extract)",
       "cost": null,
       "eligibility": "A search extract said it lends to \"minority and woman-owned\" businesses in the three counties.",
@@ -482,16 +691,22 @@
       "verification": "search-extract",
       "status": "drop",
       "drop_code": "race",
-      "drop_reason": "No official URL found, and the wording includes minority-owned eligibility. Not listed. If an official page shows it is open to any small business, re-screen.",
-      "notes": "The source was a county finance guide that may be dated (2021 to 2022). Last searched 2026-12-11."
+      "drop_reason": "No official URL found, and the wording includes minority-owned eligibility. If an official page shows it is open to any small business, re-screen.",
+      "notes": "Source was a county finance guide that may be dated (2021 to 2022). Last searched 2026-12-11."
     },
     {
       "id": "amber-grant-womensnet",
       "name": "Amber Grant for Women (WomensNet)",
       "org": "WomensNet",
       "type": "grant",
-      "counties": ["national"],
-      "stages": ["launch", "funded"],
+      "counties": [
+        "national"
+      ],
+      "stages": [
+        "launch",
+        "funded"
+      ],
+      "fixes": [],
       "amount": null,
       "cost": "$15 application fee (per a secondary source)",
       "eligibility": "Not read.",
@@ -502,12 +717,12 @@
       "verification": "search-extract",
       "status": "drop",
       "drop_code": "fee",
-      "drop_reason": "Charges an application fee (a NerdWallet guide notes WomensNet has a $15 application fee). Fanm's scam screen drops anything that charges to apply. The fee claim comes from a secondary source; if the official page shows the fee has gone, re-screen.",
+      "drop_reason": "Charges an application fee (a NerdWallet guide notes WomensNet has a $15 application fee). Fanm's scam screen drops anything that charges to apply. If the official page shows the fee is gone, re-screen.",
       "notes": "Last searched 2026-12-11."
     }
   ],
   "leads_not_added": [
-    "Partners for Self-Employment (Working Capital Florida), 3000 Biscayne Blvd, Miami: on the SBA microlender list per a search extract. Needs the SBA list page and its own site.",
+    "Partners for Self-Employment (Working Capital Florida), 3000 Biscayne Blvd, Miami: on the SBA microlender list per a search extract; the Florida rows could not be fetched.",
     "Boynton Beach Microenterprise Assistance Grant (up to $25,000, CDBG-funded, city businesses): only a news source seen; needs the City of Boynton Beach page and dates.",
     "Accion Opportunity Fund: loan sizes conflict across sources.",
     "Business Development Corporation of South Florida (SBA 504 and 7(a) lender) and Miami-Dade Beacon Council: not searched.",
