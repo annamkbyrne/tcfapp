@@ -4,10 +4,10 @@
 // Every invented person, number, quote or logo carries a SAMPLE / illustrative / fictional label.
 // Statistics are NOT written here. They are referenced by id and read from content/stats.json (source link + verified date).
 
-// ---- Stat ids referenced on this page (confirm with content-curator) -------------------------------
-// Section 5 (plan Decision): founders-one-in-six, grant-size-range, black-women-vc-share
-// Section 18 (proposed ids, not yet confirmed): black-owned-firms-miami-dade,
-//   black-women-owned-miami-dade-estimate, black-owned-employer-firms-miami-gain
+// ---- Stat ids referenced on this page (match content/stats.json; dropped ids render no tile) ---------
+// Section 5: founders-one-in-six, grant-size-range (dropped), black-women-employer-share
+// Section 18: miami-dade-black-owned-firms, miami-dade-black-women-owned-estimate (dropped),
+//   miami-black-employer-firms-gained
 export const statLabels = {
   source: "Source",
   verified: "Verified",
@@ -549,8 +549,8 @@ export const s15Calculator = {
 
 // 16. Why we built Fanm: the Letter (Blush) --------------------------------------------------------
 // The first paragraph starts with a drop cap: the builder takes the first letter of paragraphs[0].
-// THE FOUNDER MUST READ AND APPROVE THIS LETTER BEFORE IT SHIPS. It speaks in her voice, and Zora rebuilt it
-// from the V3 screenshot because the PRD does not hold its text.
+// Founder approved for the website on 2026-12-11. Zora rebuilt it from the V3 screenshot because the PRD
+// does not hold its text.
 export const s16Letter = {
   eyebrow: "Why we built Fanm",
   title: "The money",
@@ -593,7 +593,7 @@ export const s17Faq = {
     {
       id: "only-black-women",
       q: "Is Fanm only for Black women?",
-      // Counsel-approved wording is still pending (PRD Part V #8). Flagged for product-lead.
+      // Kept as-is for the class demo (founder, 2026-12-11). Get counsel review before a public launch.
       a: "Fanm is built for Black women founders and welcomes every founder who shares our values. No program here is restricted by race.",
     },
     {
@@ -606,7 +606,7 @@ export const s17Faq = {
     {
       id: "change-plans",
       q: "Can I change plans?",
-      // Plan-change rules are not in the PRD. Flagged for product-lead.
+      // Confirmed by the founder on 2026-12-11: members can change plans.
       a: "Yes. You can move between Free and Member when you like, and cancel anytime. Circles run as 6-month cohorts, so check the dates before you join one.",
     },
     {
@@ -679,7 +679,7 @@ export const s18PartnersInvestors = {
       label: "The proof",
       title: "Results,",
       titleAccent: "published",
-      body: "We plan to publish founders matched, applications submitted, dollars won and asks answered every quarter. Funders back what they can measure.",
+      body: "We'll publish founders matched, applications submitted, dollars won and asks answered every quarter. Funders back what they can measure.",
     },
   },
   banner: {
