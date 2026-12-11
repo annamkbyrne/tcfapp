@@ -27,6 +27,29 @@ export const controls = {
   hintKeyboard: "Use the arrow keys to pick an answer. Press Enter to choose it.",
 };
 
+// Shown when she tries to leave mid-scorecard. v1 keeps nothing in storage, so leaving loses her answers.
+export const leaveConfirm = {
+  title: "Leave the scorecard?",
+  body: "Your answers aren't saved. If you leave now, you'll start again next time.",
+  leave: "Leave",
+  stay: "Stay and keep going",
+};
+
+// Retake while a save is still pending.
+export const retakeConfirm = {
+  title: "Retake the scorecard?",
+  body: "Your score is still saving. If you retake now, this result may not save.",
+  retake: "Retake anyway",
+  stay: "Wait for the save",
+};
+
+// Status text for live regions (role="status", polite).
+export const status = {
+  saving: "Saving…",
+  savingSpoken: "Saving your results",
+  resultsReady: "Your results are ready.",
+};
+
 export const questions = {
   1: {
     text: "Is your business registered?",
@@ -140,6 +163,7 @@ export const errors = {
   noAnswerPreferNot: "Choose an answer to continue. \"Prefer not to say\" is fine.",
   nameMissing: "Enter your first name to continue.",
   emailMissing: "Enter your email to see your results.",
+  emailMissingAt: "That email is missing an @. Check it and try again.",
   emailInvalid: "That email doesn't look right. Enter one like name@example.com.",
   // Save failed but her result is still on screen.
   saveFailed: "Your score didn't save this time. Check your connection and tap Try again. Your results are still here.",
@@ -206,4 +230,4 @@ export const stages = {
   },
 };
 
-export default { intro, progress, controls, questions, emailStep, errors, results, stages };
+export default { intro, progress, controls, leaveConfirm, retakeConfirm, status, questions, emailStep, errors, results, stages };
