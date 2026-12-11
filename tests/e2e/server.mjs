@@ -12,11 +12,11 @@ import { fileURLToPath } from 'node:url';
 import { createScorecardHandler } from '../../netlify/lib/scorecard-handler.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
-const DIST = join(ROOT, 'dist');
+const DIST = process.env.E2E_DIST ? resolve(process.env.E2E_DIST) : join(ROOT, 'dist'); // E2E_DIST: a second build (demo mode off)
 const PORT = Number(process.env.PORT || 4173);
 
 if (!existsSync(join(DIST, 'index.html'))) {
-  console.error('dist/index.html is missing. Run `npm run build` first.');
+  console.error(`${DIST}/index.html is missing. Run \`npm run build\` first.`);
   process.exit(1);
 }
 
@@ -98,7 +98,12 @@ const server = createServer(async (req, res) => {
     let s = null;
     try { s = await stat(abs); } catch { /* 404 below */ }
     if (!s || !s.isFile()) return send(res, 404, { 'content-type': 'text/plain', ...headersFor(path) }, 'Not found');
-    const data = await readFile(abs);
+    let data = await readFile(abs);
+    // Test hook for AC-PWA-7: a context with cookie e2e_sw_build=<id> gets a service worker with that BUILD_ID, i.e. "a new deploy".
+    if (path === '/sw.js') {
+      const m = /(?:^|;\s*)e2e_sw_build=([\w-]+)/.exec(req.headers.cookie || '');
+      if (m) data = Buffer.from(data.toString('utf8').replace(/const BUILD_ID = "[^"]*"/, `const BUILD_ID = "${m[1]}"`));
+    }
     const type = TYPES[extname(abs)] || 'application/octet-stream';
     return send(res, 200, { 'content-type': type, ...headersFor(path), ...(path === '/scorecard' ? headersFor('/scorecard') : {}) }, req.method === 'HEAD' ? undefined : data);
   } catch (err) {

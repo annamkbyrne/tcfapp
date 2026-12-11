@@ -50,11 +50,11 @@ test.describe('Scorecard journey', () => {
 
     // The Function saw exactly one anonymous record
     const { records: recs, logs } = await records(request);
-    const mine = recs.map(([, v]) => v).filter((v) => v.score === 67);
+    // other tests save to the same in-memory store in parallel: judge every record, and find ours by score and county
+    for (const [, v] of recs) expect(Object.keys(v).sort()).toEqual(['county', 'createdAt', 'id', 'recommendedPlan', 'schema', 'score', 'stage', 'topFixes']);
+    const mine = recs.map(([, v]) => v).filter((v) => v.score === 67 && v.county === 'broward');
     expect(mine.length).toBeGreaterThan(0);
-    const rec = mine.at(-1);
-    expect(Object.keys(rec).sort()).toEqual(['county', 'createdAt', 'id', 'recommendedPlan', 'schema', 'score', 'stage', 'topFixes']);
-    expect(rec).toMatchObject({ stage: 'loan-ready', topFixes: [6, 8, 3], county: 'broward' });
+    expect(mine[0]).toMatchObject({ stage: 'loan-ready', topFixes: [6, 8, 3], county: 'broward' });
     expect(JSON.stringify(recs)).not.toMatch(/journey@example|Tess/);
     expect(logs.join(' ')).not.toMatch(/journey@example|Tess|broward|origin/i);
   });
@@ -97,6 +97,52 @@ test.describe('Scorecard journey', () => {
     await page.getByRole('button', { name: /Back/ }).click();
     await expect(page.getByRole('button', { name: /Back/ })).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'Close' })).toBeVisible();
+  });
+
+
+  test('AC-SC-2.2 a pointer tap auto-advances ONCE after about 250 ms, however many taps (ruling)', async ({ page }) => {
+    await startScorecard(page);
+    const label = page.locator('input[name="q1"][value="sole-ein"]').locator('xpath=ancestor::label');
+    await label.dblclick();
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Question 2 of 8');
+    await page.waitForTimeout(800);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Question 2 of 8'); // not 3
+    await expect(page.locator('input[name="q2"]:checked')).toHaveCount(0);
+  });
+
+  test('AC-SC-2.2 timing: the advance happens after the 250 ms pause, and at once under reduced motion', async ({ browser, baseURL }) => {
+    const measure = async (reducedMotion) => {
+      const ctx = await browser.newContext({ baseURL, serviceWorkers: 'block', reducedMotion });
+      const page = await ctx.newPage();
+      await startScorecard(page);
+      await page.evaluate(() => {
+        const h1 = () => document.querySelector('h1');
+        document.addEventListener('click', () => { window.__t0 = performance.now(); }, true);
+        new MutationObserver(() => { if (/Question 2/.test(h1()?.textContent || '') && !window.__t1) window.__t1 = performance.now(); }).observe(document.body, { subtree: true, childList: true, characterData: true });
+      });
+      await page.locator('input[name="q1"][value="llc-ein"]').locator('xpath=ancestor::label').click();
+      await expect(page.getByRole('heading', { level: 1 })).toContainText('Question 2 of 8');
+      const ms = await page.evaluate(() => window.__t1 - window.__t0);
+      await ctx.close();
+      return ms;
+    };
+    const normal = await measure('no-preference');
+    const reduced = await measure('reduce');
+    expect(normal, `normal advance ${normal}ms`).toBeGreaterThanOrEqual(200);
+    expect(normal).toBeLessThanOrEqual(600);
+    expect(reduced, `reduced-motion advance ${reduced}ms`).toBeLessThan(150);
+  });
+
+
+  test('AC-SC-2.2 a real touch tap on an answer advances once (touch emulation)', async ({ browser, baseURL }) => {
+    const ctx = await browser.newContext({ baseURL, serviceWorkers: 'block', hasTouch: true, isMobile: true, viewport: { width: 390, height: 780 } });
+    const page = await ctx.newPage();
+    await startScorecard(page);
+    await page.locator('input[name="q1"][value="sole-ein"]').locator('xpath=ancestor::label').tap();
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Question 2 of 8');
+    await page.waitForTimeout(600);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Question 2 of 8');
+    await ctx.close();
   });
 
   test('AC-SC-2.7 answers and order are exactly PRD Decision 13 (counts per question, Q8 has Prefer not to say last)', async ({ page }) => {
@@ -166,12 +212,10 @@ test.describe('Scorecard journey', () => {
   });
 
   test('AC-SC-3.1 county is optional: default selection still saves (county null)', async ({ page, request }) => {
-    const before = (await records(request)).records.length;
     await reachResults(page, 'allMax', { county: '' });
     await expect(page.getByTestId('score')).toHaveText('100 out of 100');
-    const after = (await records(request)).records;
-    expect(after.length).toBe(before + 1);
-    expect(after.at(-1)[1].county).toBeNull();
+    // other tests save to the same in-memory store in parallel, so look for the record by what is unique to this one: county null
+    await expect.poll(async () => (await records(request)).records.map(([, v]) => v).filter((v) => v.score === 100 && v.county === null).length).toBeGreaterThan(0);
   });
 
   test('AC-SC-4.7 Retake clears the answers and returns to the intro heading', async ({ page }) => {

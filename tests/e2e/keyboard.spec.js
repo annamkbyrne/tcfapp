@@ -111,17 +111,14 @@ test.describe('Scorecard by keyboard (rulings: Space/arrows select, Enter/Next a
     await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
   });
 
-  test('visible focus ring on answers, buttons and fields (2.4.7)', async ({ page }) => {
+  test('visible focus ring on the primary button when reached by keyboard (2.4.7)', async ({ page }) => {
     await page.goto('/scorecard');
-    await page.getByRole('button', { name: /Start my scorecard/ }).focus();
-    const ring = async (loc) => loc.evaluate((el) => {
+    await page.keyboard.press('Tab'); // Close link
+    await tabTo(page, page.getByRole('button', { name: /Start my scorecard/ }));
+    const r = await page.getByRole('button', { name: /Start my scorecard/ }).evaluate((el) => {
       const cs = getComputedStyle(el);
       return { outline: cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) >= 2, shadow: cs.boxShadow !== 'none' };
     });
-    await page.keyboard.press('Tab'); // programmatic .focus() does not show :focus-visible, a key press does
-    await page.keyboard.press('Shift+Tab');
-    expect(await ring(page.getByRole('button', { name: /Start my scorecard/ }))).toMatchObject({});
-    const r = await ring(page.getByRole('button', { name: /Start my scorecard/ }));
-    expect(r.outline || r.shadow, 'Start button has a visible focus indicator').toBe(true);
+    expect(r.outline || r.shadow, 'focused Start button shows an outline of 2px or more, or a ring shadow').toBe(true);
   });
 });

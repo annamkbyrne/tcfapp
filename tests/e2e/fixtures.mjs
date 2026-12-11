@@ -68,7 +68,7 @@ export async function startScorecard(page) {
   await page.getByRole('button', { name: /Start my scorecard/ }).click();
 }
 
-export async function answerByPointer(page, answerIds, QUESTIONS_COPY) {
+export async function answerByPointer(page, answerIds) {
   for (let i = 0; i < answerIds.length; i++) {
     const q = i + 1;
     await expect(page.getByRole('heading', { level: 1 })).toContainText(`Question ${q} of 8`);

@@ -3,11 +3,17 @@
 // Local run:  npm run build && npx playwright test --trace off
 // Deploy Preview / main:  BASE_URL=https://<preview-url> npx playwright test   (skips the local server)
 import { existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
 
 const CI = !!process.env.CI;
 const PORT = Number(process.env.E2E_PORT || 4173);
 const baseURL = process.env.BASE_URL || `http://127.0.0.1:${PORT}`;
+// A second build with VITE_DEMO_MODE=false, served on its own port, for tests/e2e/demo-mode.spec.js.
+const OFF_PORT = PORT + 1;
+const OFF_DIST = join(tmpdir(), 'fanm-e2e-demo-off');
+process.env.E2E_DEMO_OFF_URL = process.env.E2E_DEMO_OFF_URL || `http://127.0.0.1:${OFF_PORT}`;
 
 // The sandbox has a Chromium build that differs from the one this Playwright version expects.
 // Use it when it exists; CI (no such file) falls back to the browser `npx playwright install` provides.
@@ -45,11 +51,20 @@ export default defineConfig({
     serviceWorkers: 'block',
   },
   projects,
-  webServer: process.env.BASE_URL ? undefined : {
-    command: 'npm run build && node tests/e2e/server.mjs',
-    url: baseURL,
-    reuseExistingServer: !CI,
-    timeout: 120_000,
-    env: { PORT: String(PORT) },
-  },
+  webServer: process.env.BASE_URL ? undefined : [
+    {
+      command: 'npm run build && node tests/e2e/server.mjs',
+      url: baseURL,
+      reuseExistingServer: !CI,
+      timeout: 120_000,
+      env: { PORT: String(PORT) },
+    },
+    {
+      command: `npx vite build --outDir "${OFF_DIST}" --emptyOutDir && node tests/e2e/server.mjs`,
+      url: `http://127.0.0.1:${OFF_PORT}`,
+      reuseExistingServer: !CI,
+      timeout: 120_000,
+      env: { PORT: String(OFF_PORT), E2E_DIST: OFF_DIST, VITE_DEMO_MODE: 'false' },
+    },
+  ],
 });
