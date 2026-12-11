@@ -1,16 +1,18 @@
 # v1 security review: The Fanm Collective
 
-Reviewer: `security-engineer` (Odile). Date: 2026-12-11. Branch `claude/bold-curie-flc7js` at `38861f6`.
+Reviewer: `security-engineer` (Odile). Date: 2026-12-11. First review at `38861f6`; **re-check at `14cffc6`** (same branch `claude/bold-curie-flc7js`).
 Reviewed against: `docs/security/v1-threat-model.md` §6 (the required controls), SPEC.md §5, §7 and §9.
 
-## Verdict
+## Final verdict (re-check at `14cffc6`)
 
-**Release sign-off: YES, WITH CONDITIONS.** No blocking findings. Every Function, header, CSP, service-worker and bundle control passed, mostly by direct test rather than by reading the code. Two conditions apply before the Dec 14 demo, and three items need the user.
+**Release sign-off: YES, for the local build at `14cffc6`.** R-1 is fixed and verified. R-2 is fixed in code; whether it works on the platform can only be confirmed on the first Deploy Preview (the checklist under "Still to confirm on the first Deploy Preview" below). The new UI (HelpLine, the leave and retake confirm dialogs, Carousel, DemoDialog) adds no risky sinks, no storage and no requests. No open security finding blocks release.
 
-| # | Condition | Owner | Blocking? |
+Production sign-off has one gate: the Deploy Preview checklist below passes. If the preview shows the `rateLimit` rule isn't applied (it won't deploy, or no 429 comes back), then the user accepts the quota risk in writing or the rule is fixed before production. User items U1–U3 are unchanged.
+
+| # | Condition | Owner | Status |
 |---|---|---|---|
-| C1 | Add the Netlify rate-limit rule to the Function's `config` (R-2), **or** the user accepts quota exhaustion in writing | api-integration-engineer, confirmed by netlify-engineer | Yes, unless the user accepts the risk |
-| C2 | Stop the hero email persisting in `history.state` (R-1) | frontend-builder | No. Low; fix before the demo if it's cheap, otherwise by v1.1 |
+| C1 | Netlify rate-limit rule on the Function (R-2) | api-integration-engineer, netlify-engineer | **Fixed in code** at `14cffc6`; platform confirmation pending (Deploy Preview) |
+| C2 | Hero email no longer persists in `history.state` (R-1) | frontend-builder | **Fixed and verified** |
 | U1 | Confirm the two PRD departures: no name or email stored (Part VII §3), message-only Reserve dialog (Part VII §5) | user | Product, not security |
 | U2 | Turn on GitHub secret scanning and push protection; set a Netlify usage notification; make sure Deploy Previews from forks are off or approval-gated | user / netlify-engineer | No |
 | U3 | Accept the residual risks in threat model §7 (forged-Origin junk writes, dependency compromise) | user | No |
@@ -49,9 +51,40 @@ Live run, step by step: load `/` → scroll the whole page → open the "Reserve
 
 Limits of this run: it's local, not a Deploy Preview, so Netlify's real header injection, the `req.url` origin and the 429 still have to be checked on the first preview (netlify-engineer, threat model §6 Platform item 7). `upgrade-insecure-requests` was active over `http://127.0.0.1` and caused no violation.
 
+## Re-check at `14cffc6` (2026-12-11)
+
+| Check | Result |
+|---|---|
+| `npm test` | **51/51 pass** (the 50 from before, plus the `config.rateLimit` assertion) |
+| `node --test scripts/scan-bundle-secrets.test.mjs` | 24/24 pass |
+| `npm run build` | OK. build-sw precached 17 files; **scan: 30 files, no secrets** |
+| `dist/` | 0 source maps; 0 `url(data:font`; no inline script or style in `index.html` |
+| Grep of all `src/`, including `src/components/HelpLine.jsx`, `Carousel.jsx`, `DemoDialog.jsx`, `src/features/scorecard/Scorecard.jsx` (confirm dialogs), for `dangerouslySetInnerHTML`, `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `eval`, `new Function`, `localStorage`, `sessionStorage`, `indexedDB`, `document.cookie`, `netlify/`, `@netlify/blobs`, `URLSearchParams`/`searchParams`, `fetch(`, `href={…}`, `target=` | **0 new hits.** The only `fetch` is still `src/lib/api.js`; the only external `href`s are still the two `isHttps()`-guarded links; the only `VITE_` read is `VITE_DEMO_MODE` |
+| Code read: `HelpLine.jsx` | A button that calls `openDemo('help')`. Copy from `src/lib/copy/` only. No link, no input |
+| Code read: `Confirm` in `Scorecard.jsx` (leave and retake) | Native `<dialog>` with `showModal()`: title, body, two buttons; copy only; "Stay" has default focus; Escape and the scrim both stay. No fields, no navigation sink beyond React Router's `Link to="/"` |
+| **Live run, repeated** (same harness as before: `netlify.toml` headers verbatim, real handler, Chromium, 390×844; API delayed 2 s). Steps: landing scroll → help dialog → carousel buttons → hero email → `/scorecard` → keyboard-select Q1 → Close → leave confirm → Stay → 8 answers → details → submit → Retake → reload | **0 CSP violations, 0 console or page errors**, 43 requests all same-origin; one POST with body exactly `{ answers, county }`; typed email and name in 0 requests; the help dialog and the leave confirm open with **0 fields and 0 requests**; email prefilled at details; record keys exactly the 8; `location.search` empty; `localStorage`, `sessionStorage`, IndexedDB and cookies empty; no `/api/` or query-string entries in Cache Storage |
+| R-1 timing probe | `history.state` contains the email only in the instant between the navigation and the Scorecard mount effect. **After first render: absent** (`{"key":…,"idx":1,"step":"intro"}`). Absent after Start, at details, at results, and after a reload with no click |
+
+The retake confirm didn't open in the live run: results only show once the save has resolved, so "retake while saving" is reached only on a retry path. I reviewed it in code (the same `Confirm` component as the leave dialog). Not a security gap.
+
+## Still to confirm on the first Deploy Preview (netlify-engineer, with qa-engineer)
+
+These can't be checked locally. Record the results in this file, or in `docs/qa/v1-gate.md` with a link from here.
+
+1. **R-2:** the deploy succeeds with `config.rateLimit` (if the shape is wrong, the deploy log or the Functions tab will show it). Then send 31 or more valid POSTs to `/api/scorecard` within 60 s from one IP; at least one returns **429** (allow for the documented ~10 s enforcement lag). Confirm the plan's rule count (the skill says 2 on Free/Personal; this is the only rule in v1).
+2. **Origin:** a browser POST from the preview page gets 201, so `new URL(req.url).origin` equals the browser `Origin` on Netlify (SPEC §5.3). A curl POST with `Origin: https://evil.example` gets 403.
+3. **Headers:** `curl -sI <preview>/` and `/scorecard` show the exact `netlify.toml` CSP, HSTS, nosniff, Referrer-Policy and Permissions-Policy; `/sw.js` and `/manifest.webmanifest` are `no-cache`; `/assets/*` is immutable; a `/api/scorecard` response has `no-store` and `nosniff`.
+4. **Settings (U2):** a usage notification for function invocations; Deploy Previews from forks off or approval-gated.
+
+If item 1 fails and can't be fixed before the demo, the user accepts T-FN-7 (quota exhaustion) in writing and the usage notification is set. Then production may ship.
+
 ## Findings
 
-### R-1 (Low, non-blocking): hero email persists in `history.state`. Owner: frontend-builder
+### R-1 (Low): hero email persisted in `history.state`. Owner: frontend-builder. **FIXED at `14cffc6` (verified)**
+
+Fix: the `Scorecard.jsx` mount effect now does `const { usr: _usr, ...rest } = history.state || {}; history.replaceState({ ...rest, step: 'intro' }, '');`. The email is still read first through `useState(location.state?.email)`, so the prefill still works (verified). Proven by my live run and timing probe (above), and by qa-engineer's test `R-1 the hero email does not persist in history.state…` in `tests/e2e/security.spec.js`.
+
+Original finding, kept for the record:
 
 - **Risk:** the email typed in the hero is kept in the tab's session history, not only in React memory, so it outlives the page. That contradicts SPEC §5.7, threat model T-DATA-5 and the privacy line ("her name and email stay on her device"; the intent is memory only).
 - **How it happens:** `Hero` calls `nav('/scorecard', { state: { email } })`. React Router stores that as `history.state.usr`. `Scorecard.jsx` then spreads `...(history.state || {})` into every `replaceState`/`pushState`, so `usr.email` is copied into each step entry. Observed: `{"usr":{"email":"sample.founder@example.com"},…,"step":"results"}`, still there after reloading `/scorecard`. Browsers persist session history for tab restore, so on a shared or borrowed phone (a venue demo device) the email can come back after the tab is closed and restored. It never leaves the device and is not in any request, URL or cache. Hence Low.
@@ -63,7 +96,11 @@ Limits of this run: it's local, not a Deploy Preview, so Netlify's real header i
   That drops `usr` once the email is in React state; the later spreads then carry nothing personal.
 - **Test** (qa-engineer, e2e): after the hero → `/scorecard` hand-off, `JSON.stringify(history.state)` does not contain the typed email, before and after `page.reload()`.
 
-### R-2 (Medium until fixed or accepted): no rate limit on `/api/scorecard`. Owner: api-integration-engineer (config), netlify-engineer (plan confirmation)
+### R-2 (Medium): no rate limit on `/api/scorecard`. Owner: api-integration-engineer (config), netlify-engineer (plan confirmation). **FIXED IN CODE at `14cffc6`; platform confirmation pending**
+
+Fix: `netlify/functions/scorecard.mjs` exports `config = { path: '/api/scorecard', rateLimit: { windowLimit: 30, windowSize: 60, aggregateBy: ['ip', 'domain'] } }`, with a comment that the shape is unverified against live docs. A function test asserts the values. SPEC §5.1 records it as unverified until the first Deploy Preview. Remaining: Deploy Preview item 1 above.
+
+Original finding, kept for the record:
 
 - **Risk:** threat model T-FN-7. The Function is public and anonymous, and `Origin` is forgeable by non-browser clients. A bot loop can spend the month's function invocations and Blobs operations, and on a free plan that can throttle or pause the site during the demo.
 - **Exploit:** `while true; do curl -s -X POST -H 'Origin: https://<site>' -H 'Content-Type: application/json' -d '<valid body>' https://<site>/api/scorecard; done` from a few hosts.
@@ -103,7 +140,7 @@ It reads chunk by chunk, adds each chunk's `byteLength`, and on the first chunk 
 | F8 | `Content-Type`, `no-store`, `nosniff` on every status | **PASS** | `http.mjs`; test "no-store and nosniff on every status code" |
 | F9 | Fixed error bodies; logs hold `fn`, `requestId`, `status`, `cause` only | **PASS** | Tests "503 when the store throws, with no error text", "logs only request id and status", "does not store firstName or email, nor log them" |
 | F10 | No outbound `fetch`; no env reads | **PASS** | Test "makes no outbound call"; no `process.env` in `netlify/` |
-| F11 | `config.rateLimit` | **FAIL → R-2** (or ACCEPTED-RISK if the user accepts) | Not present in `netlify/functions/scorecard.mjs` |
+| F11 | `config.rateLimit` | **PASS in code** at `14cffc6`; **platform confirmation pending** (Deploy Preview item 1) | Was missing at `38861f6` (R-2); now set and asserted by a test |
 | F12 | The extra tests from the threat model | **PASS** | All 7 present (22 function tests in total) |
 
 ### Platform (netlify-engineer)
@@ -116,7 +153,7 @@ It reads chunk by chunk, adds each chunk's `byteLength`, and on the first chunk 
 | P4 | `[build.environment]` holds only `NODE_VERSION`, `VITE_DEMO_MODE` | **PASS** | `netlify.toml` |
 | P5 | `.gitignore` covers `.env`, `.env.*` except `.env.example`, `node_modules`, `dist`, `.netlify`, `test-results` | **PASS** | `.gitignore`; `git check-ignore` confirmed for `.env`, `.env.local`, `.env.production` |
 | P6 | `.env.example`: names only, v1 needs no secrets, Supabase marked unused | **PASS** | `.env.example` (no values except public config and `VITE_DEMO_MODE=true`) |
-| P7 | First Deploy Preview: `req.url` origin equals the browser `Origin`, 429 works, headers recorded | **OPEN**: can't be done locally | netlify-engineer, on the first preview |
+| P7 | First Deploy Preview: `req.url` origin equals the browser `Origin`, 429 works, headers recorded | **OPEN**: can't be done locally | netlify-engineer, on the first preview (checklist above) |
 | P8 | Usage notification; fork previews gated; push protection on | **OPEN** → U2 | Settings; not verifiable from the repo |
 
 ### PWA (pwa-engineer)
@@ -134,7 +171,7 @@ It reads chunk by chunk, adds each chunk's `byteLength`, and on the first chunk 
 | # | Control | Verdict | Evidence |
 |---|---|---|---|
 | U1 | Submit sends only `{ answers, county }`; no browser storage | **PASS** | `Scorecard.jsx` `finish` builds exactly that; `src/lib/api.js`; grep found no `localStorage`/`sessionStorage`/`indexedDB`/`document.cookie`; live run confirms |
-| U2 | No personal data in URLs; forms `preventDefault` | **PASS**, with **R-1** on `history.state` | Every `<form>` has an `onSubmit` with `preventDefault`; `location.search` empty in the live run; the email travels in router state (not a URL), but it persists: R-1 |
+| U2 | No personal data in URLs; forms `preventDefault` | **PASS** (R-1 fixed at `14cffc6`) | Every `<form>` has an `onSubmit` with `preventDefault`; `location.search` empty in the live run; the email travels in router state (not a URL), but it persists: R-1 |
 | U3 | No `dangerouslySetInnerHTML`, `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `eval`, `new Function` | **PASS** | Grep of `src/`: 0 hits |
 | U4 | External links `https:` only, `noopener noreferrer` | **PASS** | `isHttps()` in `src/lib/stats.js` (`new URL(u).protocol === 'https:'`) guards both `StatFigure.jsx` and `sections-d.jsx`; both use `rel="noopener noreferrer"`; other links are `#` anchors |
 | U5 | No inline script, style or `style=` in `index.html`; `assetsInlineLimit: 0`; no source maps | **PASS** | `index.html`, `vite.config.js`, `dist/` checks |
@@ -166,4 +203,4 @@ It reads chunk by chunk, adds each chunk's `byteLength`, and on the first chunk 
 ## Sign-offs carried forward
 
 - S1 (no-PII record) and S2 (no Reserve form): **conditions met.** The live run showed no PII in requests or records, and zero fields and zero requests in the paid dialogs. R-1 is browser-local and doesn't change S1.
-- This review is valid for commit `38861f6` plus the R-1 and R-2 fixes. Any change to `netlify/**`, `netlify.toml`, `public/sw.js`, `scripts/**`, the CSP or the data the Scorecard sends needs a re-review.
+- This review is valid for commit `14cffc6`. Any change to `netlify/**`, `netlify.toml`, `public/sw.js`, `scripts/**`, the CSP or the data the Scorecard sends needs a re-review.
