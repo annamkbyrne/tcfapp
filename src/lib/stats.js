@@ -22,3 +22,8 @@ export function formatVerified(iso) {
   const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
   return new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(d);
 }
+
+/** External links must be https. Anything else is not rendered as a link. */
+export const isHttps = (url) => {
+  try { return new URL(url).protocol === 'https:'; } catch { return false; }
+};

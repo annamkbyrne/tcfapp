@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { common, landing } from '../../lib/copy/index.js';
-import { getStat, statsForSection } from '../../lib/stats.js';
+import { getStat, isHttps, statsForSection } from '../../lib/stats.js';
 import { Arrow } from '../../components/Arrow.jsx';
 import { StatFigure } from '../../components/StatFigure.jsx';
 import { SampleLabel } from '../../components/SampleLabel.jsx';
@@ -47,7 +47,7 @@ export function Faq() {
             {it.linkHref ? (
               it.linkHref.startsWith('#')
                 ? <p><a href={it.linkHref} onClick={(e) => { e.preventDefault(); jumpTo(it.linkHref.slice(1)); }}>{it.linkLabel}</a></p>
-                : <p><a href={it.linkHref} target="_blank" rel="noopener noreferrer">{it.linkLabel}<span className="sr-only"> ({common.a11y.opensNewTab})</span></a></p>
+                : !isHttps(it.linkHref) ? null : <p><a href={it.linkHref} target="_blank" rel="noopener noreferrer">{it.linkLabel}<span className="sr-only"> ({common.a11y.opensNewTab})</span></a></p>
             ) : null}
           </details>
         ))}

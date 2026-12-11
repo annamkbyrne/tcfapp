@@ -1,5 +1,5 @@
 import { common, landing } from '../lib/copy/index.js';
-import { formatVerified } from '../lib/stats.js';
+import { formatVerified, isHttps } from '../lib/stats.js';
 
 /**
  * One sourced statistic: value, claim, source link, verified date and the data-year caveat.
@@ -13,9 +13,11 @@ export function StatFigure({ stat }) {
       <figcaption>
         <span className="stat-claim">{stat.claim}</span>
         <span className="source stat-source">
-          <a href={stat.source_url} target="_blank" rel="noopener noreferrer">
-            {L.sourceLink(stat.source_name)}<span className="sr-only"> ({common.a11y.opensNewTab})</span>
-          </a>
+          {isHttps(stat.source_url) ? (
+            <a href={stat.source_url} target="_blank" rel="noopener noreferrer">
+              {L.sourceLink(stat.source_name)}<span className="sr-only"> ({common.a11y.opensNewTab})</span>
+            </a>
+          ) : L.sourceLink(stat.source_name)}
         </span>
         <span className="source">{L.verifiedOn(formatVerified(stat.verified_date))}</span>
         {stat.data_year ? <span className="source">{(L.dataYear ?? 'Data year')}: {stat.data_year}</span> : null}
