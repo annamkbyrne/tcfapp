@@ -69,7 +69,7 @@ export const sample = {
 
 // Paid buttons open a message, not a checkout. Nothing is stored in v1 (plan Decision 6).
 export const reserve = {
-  title: "Reservations open soon",
+  title: "Reserve your spot",
   message: "Demo: reservations open soon. Nothing is charged or stored.",
   nextStep: "Want to get started now? Take the free score. It takes about two minutes.",
   primary: "Get my free score",
