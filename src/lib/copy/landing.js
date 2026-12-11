@@ -118,7 +118,9 @@ export const s05SoundFamiliar = {
     meta: "Each real listing shows its deadline and the date we last verified it.",
   },
   // Stats come from content/stats.json. Render the claim, the source link and the verified date by each one.
-  statIds: ["founders-one-in-six", "grant-size-range", "black-women-vc-share"],
+  // Ids match content/stats.json. grant-size-range has status "drop": the builder hides that tile.
+  // No copy string states its number.
+  statIds: ["founders-one-in-six", "grant-size-range", "black-women-employer-share"],
 };
 
 // 6. How it works (Paper) --------------------------------------------------------------------------
@@ -526,10 +528,13 @@ export const s15Calculator = {
   searchTimeNote: "We don't claim how much time Fanm saves you. This line is only what your hours are worth.",
   difference: (amount) => `The difference: ${amount} this year`,
   assumptionsTitle: "How we calculated this",
-  // The builder passes in the formatted numbers. Market range comes from stat id grant-size-range.
-  assumptions: (writerMid, mastermindMonth, addonFee) =>
-    `Grant writer ${writerMid} per proposal, the middle of the market range. Mastermind ${mastermindMonth} a month. Fanm grant writing ${addonFee} per standard application at Member rates.`,
-  statIds: ["grant-size-range"],
+  // The builder passes in the formatted numbers. The first two are assumptions the user can edit, not sourced facts.
+  assumptions: (writerCost, mastermindMonth, addonFee) =>
+    `These are assumptions you can change: a grant writer at ${writerCost} per proposal and a mastermind at ${mastermindMonth} a month. Fanm grant writing is ${addonFee} per standard application at Member rates.`,
+  assumptionInputs: {
+    writerCost: "Grant writer cost per proposal",
+    mastermindMonth: "Mastermind cost per month",
+  },
   disclaimer: "These are estimates to help you think, not quotes.",
   // PRD: "Save my numbers and join free". v1 stores no calculator numbers, so the button goes to the free score. Flagged.
   cta: "Get my free score",
@@ -622,12 +627,18 @@ export const s18PartnersInvestors = {
   titleAccent: "its own home.",
   // No "tens of thousands": no source. The numbers below come from content/stats.json.
   body: "Black women are building businesses across South Florida. Small business funding also comes through local CDFIs, counties, banks and corporate programs. Fanm connects founders to those programs and keeps a community around them.",
-  // Proposed ids, to confirm with content-curator. The "3 counties" tile is a product fact, not a stat.
+  // Ids match content/stats.json. The estimate id has status "drop": the builder hides that tile.
+  // The "3 counties" tile is a product fact, not a stat.
   statIds: [
-    "black-owned-firms-miami-dade",
-    "black-women-owned-miami-dade-estimate",
-    "black-owned-employer-firms-miami-gain",
+    "miami-dade-black-owned-firms",
+    "miami-dade-black-women-owned-estimate",
+    "miami-black-employer-firms-gained",
   ],
+  // Label overrides so the tile says what the source measured: metro area, employer firms.
+  statTileLabels: {
+    "miami-black-employer-firms-gained": "Black-owned employer firms gained in the Miami metro area, 2017 to 2023",
+    "miami-dade-black-owned-firms": "Black-owned firms in Miami-Dade County",
+  },
   countiesTile: { value: "3", label: "Counties at launch: Miami-Dade, Broward, Palm Beach" },
   blocks: {
     model: {

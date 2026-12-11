@@ -1,0 +1,58 @@
+# The Fanm Collective: static Vite PWA + Netlify Functions. Owner: netlify-engineer.
+# Changes go through a PR only. NO secrets here: env vars live in the Netlify UI.
+# v1 needs one build variable, VITE_DEMO_MODE=true, set below (public, not secret).
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+  functions = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "22"
+  VITE_DEMO_MODE = "true"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+# SPA route. One explicit rewrite and NO "/*" catch-all, so nothing can shadow
+# /api/* or /.netlify/*. A new client route gets its own rule here.
+[[redirects]]
+  from = "/scorecard"
+  to = "/index.html"
+  status = 200
+
+# Headers apply to static files only, not to Function responses.
+# Functions set their own (Content-Type, Cache-Control: no-store, nosniff).
+# Style note: React style={{}} props are applied through the DOM (CSSOM), which
+# style-src does not block, so 'unsafe-inline' is NOT needed. Inline style="..."
+# attributes or <style> tags in HTML would be blocked: do not use them.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
+
+# The service worker must never be cached, or updates stall.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+# Short-lived so icon or colour changes reach installed apps.
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json"
+    Cache-Control = "no-cache"
+
+# Hashed Vite assets never change under the same name.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Function rate limits are set in code (config.rateLimit), not in this file.

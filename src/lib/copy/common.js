@@ -80,7 +80,7 @@ export const reserve = {
 export const notices = {
   noEmailSent: "Demo: no email is actually sent.",
   emailNotSaved: "Demo: we don't save emails yet. Take the free score to get started.",
-  savedOk: "Your results are saved.",
+  savedOk: "Your score and county are saved. Your name and email stay on this device.",
   offlineBanner: "You're offline. You can still read this page and take the Scorecard.",
   backOnline: "You're back online.",
   updateReady: "A new version is ready.",

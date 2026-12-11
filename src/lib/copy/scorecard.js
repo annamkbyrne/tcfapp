@@ -129,8 +129,8 @@ export const emailStep = {
   submitting: "Saving your results",
   // Shown next to the disabled button so a screen reader knows why it is off.
   disabledHint: "Add your first name and a valid email to see your results.",
-  why: "We ask for your name, email and county to save your results and show your next steps. We don't ask for anything else.",
-  privacyLink: "Read our privacy policy",
+  // Matches SPEC.md: name and email stay in the browser; only the score result and county are saved.
+  why: "Your name and email stay on this device. Fanm doesn't receive them. We save only your score, your stage and your county.",
   noEmailSent: "Demo: no email is actually sent. You'll see your results on the next screen.",
 };
 
@@ -167,7 +167,7 @@ export const results = {
   retake: "Retake the scorecard",
   noEmailSent: "Demo: no email is actually sent.",
   noPromise: "This score is a guide, not a decision. Lenders and funders decide who gets money.",
-  saved: "Your results are saved.",
+  saved: "Your score and county are saved. Your name and email stay on this device.",
   retry: "Try again",
   printOrSave: "Take a screenshot to keep your results.",
 };
