@@ -63,4 +63,5 @@ Next: [agent] - [what they should do]   (one line per suggested handoff, or "non
 - `PRD.md`: product requirements
 - `docs/`: research (01–06), `expert-roster.md`, and later `design/`, `qa/`, `security/`, `agents/`
 - `.claude/agents/`, `.claude/skills/`: the team
+- `knowledge/<agent-name>/`: each agent's `docs/` (official-doc notes with sources) and `examples/` (run and passing). Agents read it before answering; see `knowledge/README.md`
 - Planned: `src/` (React/Vite app), `netlify/functions/` and `netlify/lib/`, `content/`, `tests/`, `scripts/`, `SPEC.md`

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en" data-theme="fanm-light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Fanm Collective</title>
+<style>
+  :root { --bg:#F4EEE4; --fg:#161412; --muted:#5E574F; --cta:#B5552F; }
+  [data-theme="fanm-dark"] { --bg:#161412; --fg:#F4EEE4; --muted:#C9C0B4; --cta:#B5552F; }
+  body { margin:0; font:17px/1.5 system-ui, sans-serif; background:var(--bg); color:var(--fg); }
+  main { padding:1rem; } .muted { color:var(--muted); }
+  a.cta { display:inline-flex; align-items:center; min-height:48px; padding:0 1rem; border-radius:12px;
+          background:var(--cta); color:#fff; font-weight:600; text-decoration:none; }
+  #offline { padding:.5rem 1rem; background:#2F5E73; color:#fff; }
+  #offline[hidden] { display:none; }
+</style>
+</head>
+<body>
+  <p id="offline" role="status" hidden>You're offline. Saved pages still work.</p>
+  <main>
+    <h1>From scattered to funded, together.</h1>
+    <p class="muted">SAMPLE data. Funding is never guaranteed.</p>
+    <a class="cta" href="/scorecard">Take the 2-minute Scorecard</a>
+  </main>
+<script>
+  const banner = document.getElementById('offline');
+  const sync = () => { banner.hidden = navigator.onLine; };
+  addEventListener('online', sync); addEventListener('offline', sync); sync();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
+</script>
+</body>
+</html>

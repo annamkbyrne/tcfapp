@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Save opportunity · The Fanm Collective</title>
+<style>
+  body { margin:0; font: 17px/1.5 system-ui, sans-serif; background:#F4EEE4; color:#161412; }
+  button { min-height:44px; min-width:44px; font: 600 1rem system-ui, sans-serif; border-radius:12px; }
+  .primary { background:#B5552F; color:#fff; border:0; padding:0 1rem; }
+  .plain { background:transparent; color:#161412; border:0; }
+  dialog { position:fixed; inset:auto 0 0 0; margin:0; width:100%; max-width:none; max-height:50vh;
+           border:0; border-radius:22px 22px 0 0; padding:0 1rem 1rem; background:#F4EEE4; color:#161412; }
+  dialog::backdrop { background: rgb(0 0 0 / .35); }
+  .grabber { display:block; margin:8px auto; width:36px; height:5px; border-radius:3px; background:#5E574F; }
+  .toolbar { display:flex; justify-content:space-between; align-items:center; }
+  @media (prefers-reduced-motion: no-preference) { dialog[open] { animation: up 200ms ease-out; } }
+  @keyframes up { from { transform: translateY(100%); } }
+</style>
+</head>
+<body>
+<main>
+  <h1>SAMPLE · Broward Small Business Grant</h1>
+  <button class="primary" id="open">Save</button>
+  <p role="status" id="status"></p>
+</main>
+<dialog id="sheet" aria-labelledby="sheet-title">
+  <span class="grabber" aria-hidden="true"></span>
+  <div class="toolbar">
+    <button class="plain" value="cancel" id="cancel">Cancel</button>
+    <h2 id="sheet-title">Save to a list</h2>
+    <button class="plain" id="done">Done</button>
+  </div>
+  <label for="list">List</label>
+  <select id="list" style="min-height:44px;width:100%"><option>Apply this month</option><option>Maybe later</option></select>
+</dialog>
+<script>
+  const sheet = document.getElementById('sheet'), opener = document.getElementById('open');
+  opener.onclick = () => sheet.showModal();
+  document.getElementById('cancel').onclick = () => sheet.close('cancel');
+  document.getElementById('done').onclick = () => sheet.close('done');
+  sheet.addEventListener('close', () => {
+    if (sheet.returnValue === 'done') document.getElementById('status').textContent = 'Saved to ' + document.getElementById('list').value + '.';
+    sheet.returnValue = '';
+    opener.focus(); // return focus to the button that opened the sheet
+  });
+</script>
+</body>
+</html>

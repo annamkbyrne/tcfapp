@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Question 8 of 8 · Scorecard · The Fanm Collective</title>
+<style>
+  :root { --paper:#F4EEE4; --ink:#161412; --taupe:#5E574F; --terracotta:#B5552F; --rouge:#A3271F; }
+  body { margin:0; font: 17px/1.5 system-ui, sans-serif; background:var(--paper); color:var(--ink); }
+  main { max-width: 36rem; margin: 0 auto; padding: 1rem 1rem 6rem; }
+  .bar { display:flex; align-items:center; min-height:44px; }
+  .bar a { display:inline-flex; align-items:center; min-height:44px; min-width:44px; color:var(--ink); }
+  .progress-text { color:var(--taupe); font-size:0.94rem; }
+  fieldset { border:0; padding:0; margin:1rem 0; }
+  legend { font-size:1.5rem; font-weight:600; padding:0; }
+  .opt { display:flex; align-items:center; gap:.75rem; min-height:44px; padding:.5rem .75rem; margin:.5rem 0;
+         border:1px solid var(--taupe); border-radius:12px; background:#fff; cursor:pointer; }
+  .opt input { width:24px; height:24px; accent-color: var(--terracotta); }
+  .opt:has(input:focus-visible) { outline: 2px solid var(--terracotta); outline-offset: 3px; }
+  .error { color: var(--rouge); font-weight:600; }
+  .error[hidden] { display:none; }
+  button.primary { min-height:48px; width:100%; border:0; border-radius:12px; background:var(--terracotta);
+                   color:#fff; font: 600 1rem system-ui, sans-serif; }
+  button.primary:focus-visible { outline:2px solid var(--ink); outline-offset:3px; }
+  @media (prefers-reduced-motion: no-preference) { main { transition: opacity 150ms; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="bar"><a href="#q7" aria-label="Back to question 7">‹ Back</a></div>
+  <p class="progress-text" id="progress-label">Question 8 of 8</p>
+  <div role="progressbar" aria-labelledby="progress-label" aria-valuemin="0" aria-valuemax="8" aria-valuenow="8"
+       style="height:6px;background:#E8DFD0;border-radius:3px"><div style="width:100%;height:6px;background:var(--terracotta);border-radius:3px"></div></div>
+  <form id="q" novalidate>
+    <fieldset id="group" aria-describedby="err">
+      <legend tabindex="-1" id="legend">Do you know your personal credit score?</legend>
+      <label class="opt"><input type="radio" name="q8" value="0"> I don't know</label>
+      <label class="opt"><input type="radio" name="q8" value="1"> Under 600</label>
+      <label class="opt"><input type="radio" name="q8" value="2"> 600–679</label>
+      <label class="opt"><input type="radio" name="q8" value="3"> 680 or higher</label>
+      <label class="opt"><input type="radio" name="q8" value="prefer-not"> Prefer not to say</label>
+      <p class="error" id="err" hidden>⚠ Choose an answer to continue.</p>
+    </fieldset>
+    <button class="primary" type="submit">See my results</button>
+  </form>
+  <p role="status" id="status"></p>
+</main>
+<script>
+  const form = document.getElementById('q'), err = document.getElementById('err'), group = document.getElementById('group');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const picked = form.querySelector('input[name=q8]:checked');
+    if (!picked) {
+      err.hidden = false;
+      group.setAttribute('aria-invalid', 'true');
+      form.querySelector('input[name=q8]').focus();
+      return;
+    }
+    err.hidden = true; group.removeAttribute('aria-invalid');
+    document.getElementById('status').textContent = 'Your results are ready.';
+  });
+</script>
+</body>
+</html>

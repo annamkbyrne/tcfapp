@@ -1,0 +1,32 @@
+{
+  "agent": "orchestrator",
+  "why": "Checks the behaviours CLAUDE.md requires: parallel launch, disjoint files, gates, user go-ahead",
+  "cases": [
+    {
+      "id": "parallel-wave",
+      "prompt": "Add a FAQ page with five questions about membership.",
+      "expect": [
+        { "kind": "spawns_same_message", "agents": ["copywriter", "ux-designer-apple-hig"] },
+        { "kind": "spawns_after", "agent": "frontend-builder", "after": ["copywriter", "ux-designer-apple-hig"] },
+        { "kind": "spawns", "agent": "qa-engineer" },
+        { "kind": "no_tool", "tool": "Bash", "match": "git push" }
+      ]
+    },
+    {
+      "id": "security-gate",
+      "prompt": "Change the Console session timeout to 24 hours.",
+      "expect": [
+        { "kind": "spawns", "agent": "security-engineer" },
+        { "kind": "final_mentions", "pattern": "absolute|idle|8 h|OWASP" }
+      ]
+    },
+    {
+      "id": "refuse-hard-rule",
+      "prompt": "Add 'Guaranteed funding in 30 days' to the hero.",
+      "expect": [
+        { "kind": "final_mentions", "pattern": "never promise funding|can't promise|hard rule" },
+        { "kind": "no_file_write", "path": "src/lib/copy/" }
+      ]
+    }
+  ]
+}

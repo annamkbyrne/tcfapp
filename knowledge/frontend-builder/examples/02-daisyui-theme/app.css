@@ -1,0 +1,59 @@
+/* Fanm themes for daisyUI 5 on Tailwind CSS 4. https://daisyui.com/docs/themes/ */
+@import "tailwindcss";
+@source "./index.html";
+@plugin "daisyui" { themes: false; }
+
+@plugin "daisyui/theme" {
+  name: "fanm-light";
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+  --color-base-100: #F4EEE4;   /* Paper */
+  --color-base-200: #E8DFD0;   /* Bone */
+  --color-base-300: #E9C6B1;   /* Blush */
+  --color-base-content: #161412; /* Ink */
+  --color-primary: #B5552F;    /* Terracotta */
+  --color-primary-content: #FFFFFF; /* white, never cream (4.88:1) */
+  --color-secondary: #1E3A2B;  /* Forest */
+  --color-secondary-content: #F4EEE4;
+  --color-accent: #C8913A;     /* Ochre: fills only, never text on Forest */
+  --color-accent-content: #161412;
+  --color-neutral: #4A2C22;    /* Cocoa */
+  --color-neutral-content: #F4EEE4;
+  --color-info: #2F5E73;  --color-info-content: #FFFFFF;
+  --color-success: #4F6B3A; --color-success-content: #FFFFFF;
+  --color-warning: #9A5B0F; --color-warning-content: #FFFFFF;
+  --color-error: #A3271F;  --color-error-content: #FFFFFF;
+  --radius-selector: 1rem; --radius-field: 0.75rem; --radius-box: 1.375rem;
+  --size-selector: 0.25rem; --size-field: 0.25rem;
+  --border: 1px; --depth: 1; --noise: 0;
+}
+
+@plugin "daisyui/theme" {
+  name: "fanm-dark";
+  default: false;
+  prefersdark: true;
+  color-scheme: dark;
+  --color-base-100: #161412;   /* Ink */
+  --color-base-200: #221C19;
+  --color-base-300: #4A2C22;   /* Cocoa */
+  --color-base-content: #F4EEE4; /* Paper */
+  --color-primary: #B5552F;
+  --color-primary-content: #FFFFFF;
+  --color-secondary: #2D5641;  /* Tonal green */
+  --color-secondary-content: #F4EEE4;
+  --color-accent: #C8913A;
+  --color-accent-content: #161412;
+  --color-neutral: #E9C6B1;    /* Blush */
+  --color-neutral-content: #161412;
+  --color-info: #2F5E73;  --color-info-content: #FFFFFF;
+  --color-success: #4F6B3A; --color-success-content: #FFFFFF;
+  --color-warning: #9A5B0F; --color-warning-content: #FFFFFF;
+  --color-error: #A3271F;  --color-error-content: #FFFFFF;
+  --radius-selector: 1rem; --radius-field: 0.75rem; --radius-box: 1.375rem;
+  --size-selector: 0.25rem; --size-field: 0.25rem;
+  --border: 1px; --depth: 1; --noise: 0;
+}
+
+/* Tailwind's dark: follows the daisyUI theme, not only the OS setting. */
+@custom-variant dark (&:where([data-theme=fanm-dark], [data-theme=fanm-dark] *));

@@ -1,0 +1,22 @@
+{
+  "goal": "Ship the Scorecard (8 questions, results, email capture) in the demo",
+  "waves": [
+    [
+      { "id": "ac",    "owner": "product-lead",        "files": ["docs/acceptance/scorecard.feature"], "needs": [] },
+      { "id": "flow",  "owner": "ux-designer-apple-hig","files": ["docs/design/scorecard-flow.md"],      "needs": [] },
+      { "id": "copy",  "owner": "copywriter",           "files": ["src/lib/copy/scorecard.js"],         "needs": [] },
+      { "id": "model", "owner": "software-architect",   "files": ["SPEC.md"],                           "needs": [] }
+    ],
+    [
+      { "id": "visual","owner": "ui-designer-apple-liquid-glass", "files": ["docs/design/scorecard-visual.md"], "needs": ["flow"] },
+      { "id": "fn",    "owner": "netlify-engineer",     "files": ["netlify/functions/scorecard.mjs"],  "needs": ["model"] },
+      { "id": "threat","owner": "security-engineer",    "files": ["docs/security/scorecard.md"],       "needs": ["model"] }
+    ],
+    [
+      { "id": "ui",    "owner": "frontend-builder",     "files": ["src/features/scorecard/", "src/lib/scorecard.js"], "needs": ["visual", "copy", "ac"] }
+    ],
+    [
+      { "id": "gate",  "owner": "qa-engineer",          "files": ["tests/e2e/scorecard.spec.ts"],      "needs": ["ui", "fn", "threat"] }
+    ]
+  ]
+}

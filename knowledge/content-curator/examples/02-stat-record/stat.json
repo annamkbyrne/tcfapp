@@ -1,0 +1,19 @@
+{
+  "id": "sbcs-2025-personal-funds",
+  "display": "When facing challenges, 54% of small employer firms lean on their owners' personal funds.",
+  "value": 54,
+  "unit": "percent",
+  "population": "US small employer firms (fewer than 500 employees)",
+  "surveyYear": 2025,
+  "quote": "When facing challenges, 54% of small firms lean on their owners’ personal funds.",
+  "source": {
+    "title": "Personal Stakes: Small Business Owners and the Personal Finances behind Their Companies",
+    "publisher": "Federal Reserve Banks, Small Business Credit Survey",
+    "published": "2026-11-24",
+    "url": "https://www.fedsmallbusiness.org/reports/survey/2026/small-business-owners-and-personal-finances",
+    "doi": "10.55350/sbcs-20261124",
+    "licence": "CC BY-NC 4.0"
+  },
+  "verifiedOn": "2026-12-11",
+  "verifiedBy": "content-curator"
+}

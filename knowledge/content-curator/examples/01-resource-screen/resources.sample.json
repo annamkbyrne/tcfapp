@@ -1,0 +1,40 @@
+[
+  {
+    "id": "sba-microloan",
+    "name": "SBA Microloan program",
+    "type": "loan",
+    "issuer": "government",
+    "url": "https://www.sba.gov/loans/microloans/",
+    "description": "Loans of $50,000 or less, made by intermediary lenders. The lender decides.",
+    "eligibility": "For-profit small businesses that meet SBA size standards. The intermediary lender sets the full requirements.",
+    "amountMaxUsd": 50000,
+    "feeUsd": 0,
+    "source": "https://www.sba.gov/funding-programs/loans",
+    "verifiedOn": "2026-12-11"
+  },
+  {
+    "id": "fake-federal-grant",
+    "name": "Federal Grants Administration Small Business Grant",
+    "type": "grant",
+    "issuer": "government",
+    "url": "https://federal-grants-admin.example.com/apply",
+    "description": "You qualify for $15,000 in free money. Pay the $199 processing fee by gift card to release your grant.",
+    "eligibility": "Anyone. Send your Social Security number so we can confirm you qualify.",
+    "feeUsd": 199,
+    "contactedUs": "unsolicited",
+    "source": "Instagram DM",
+    "verifiedOn": "2026-12-01"
+  },
+  {
+    "id": "sample-pitch-competition",
+    "name": "SAMPLE South Florida Founders Pitch Night",
+    "type": "competition",
+    "issuer": "private",
+    "url": "https://pitch.example.org/",
+    "description": "SAMPLE data for the demo. A quarterly pitch competition with a cash prize.",
+    "eligibility": "Black women-owned for-profit businesses in Miami-Dade, Broward or Palm Beach.",
+    "feeUsd": 0,
+    "source": "https://pitch.example.org/rules",
+    "verifiedOn": "2026-03-01"
+  }
+]

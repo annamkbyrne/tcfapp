@@ -1,0 +1,36 @@
+/* Fanm glass surface for the navigation/control layer only (HIG: never content). */
+:root {
+  --glass-tint: rgb(244 238 228 / 0.72); /* Paper at 72%: worst-case checked in example 03 */
+  --glass-solid: #F4EEE4;
+  --glass-edge: rgb(255 255 255 / 0.5);
+  --glass-blur: blur(16px) saturate(160%);
+}
+:root[data-theme="fanm-dark"] {
+  --glass-tint: rgb(22 20 18 / 0.72);
+  --glass-solid: #161412;
+  --glass-edge: rgb(255 255 255 / 0.12);
+}
+.glass {
+  background: var(--glass-solid);           /* 1. solid fallback first */
+  border: 1px solid var(--glass-edge);
+  border-radius: 22px;
+  transition: transform 200ms ease, opacity 200ms ease;
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass {                                   /* 2. glass only where supported */
+    background: var(--glass-tint);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+  }
+}
+/* 3. Go solid for people who ask for it. Safari lacks prefers-reduced-transparency,
+      so prefers-contrast and an in-app setting also switch it. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+:root[data-surfaces="solid"] .glass { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+@media (prefers-contrast: more) { .glass { border-color: currentColor; } }
+/* 4. Reduced motion: fades only, no movement. */
+@media (prefers-reduced-motion: reduce) {
+  .glass { transition: opacity 150ms linear; }
+}
