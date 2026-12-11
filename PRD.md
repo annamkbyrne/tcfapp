@@ -1783,6 +1783,7 @@ Also allow cohorts limited to one county, since sponsors care about their own se
 - Don't put Ochre text on Forest, Forest behind the partner banner, or Forest headings on Blush (hard to read). Use black headings on light backgrounds.
 - Terracotta buttons use **white** text; cream on Terracotta fails contrast.
 - Square corners, 1px rules, no shadows. Sections fade up on scroll; all motion respects reduced-motion settings.
+- **Glass where it makes sense** (decided Dec 11, 2026): translucent glass is used only for controls that float over scrolling content. That means the sticky header, the mobile "Join free" bar, the app's tab bar, sheets and dialogs, menus and toasts. Sections, cards, pricing, stats, the hero and reading text stay solid. Every glass surface has a solid fallback, turns solid with increased contrast or the in-app "solid surfaces" option, keeps text at least 4.5:1 over the worst-case content behind it, and keeps square corners and 1px rules.
 
 **Copy rules (updated):**
 - Plain, conversion-focused words. **No magazine terms in copy:** "The Issue" is now **Monday Matches**; no page numbers, no "chapters" (use "stages").
