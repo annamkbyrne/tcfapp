@@ -38,9 +38,14 @@ test.describe('manifest and install metadata', () => {
     }
   });
 
-  test('AC-PWA-1 start_url is "/" exactly', async ({ request }) => {
+  // AC-PWA-1 as revised (F8 waiver): start_url is "/" or "/?source=pwa"; the only query parameter allowed is `source`, with a fixed non-personal value.
+  test('AC-PWA-1 start_url is "/" or "/?source=pwa" (fixed source parameter only)', async ({ request }) => {
     const m = await (await request.get('/manifest.webmanifest')).json();
-    expect(m.start_url).toBe('/');
+    const u = new URL(m.start_url, 'http://x');
+    expect(u.pathname).toBe('/');
+    expect([...u.searchParams.keys()].filter((k) => k !== 'source')).toEqual([]);
+    if (u.searchParams.has('source')) expect(u.searchParams.get('source')).toBe('pwa');
+    expect(u.hash).toBe('');
   });
 
   test('AC-PWA-2 iOS install meta: viewport-fit=cover, theme-color, standalone, title, 180px apple-touch-icon that exists', async ({ page, request }) => {
@@ -116,6 +121,22 @@ test.describe('service worker and offline', () => {
     await context.setOffline(true);
     await page.goto('/scorecard');
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Are you funding-ready?');
+    await context.setOffline(false);
+  });
+
+
+  test('AC-PWA-4 the manifest start URL loads offline after one visit (installed-app launch)', async ({ page, context, request }) => {
+    const m = await (await request.get('/manifest.webmanifest')).json();
+    await page.goto('/');
+    await swReady(page);
+    await page.waitForLoadState('networkidle');
+    await context.setOffline(true);
+    await page.goto(m.start_url);
+    await expect(page.locator('h1')).toContainText(/get funded/i);
+    await expect(page.locator('main > section')).toHaveCount(18);
+    // and the explicit /?source=pwa form, in case the manifest changes back
+    await page.goto('/?source=pwa');
+    await expect(page.locator('h1')).toContainText(/get funded/i);
     await context.setOffline(false);
   });
 

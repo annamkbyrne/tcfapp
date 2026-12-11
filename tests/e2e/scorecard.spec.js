@@ -76,6 +76,7 @@ test.describe('Scorecard journey', () => {
 
   test('AC-SC-5 the fix lines follow the tie order for all-zero (Q2, Q3, Q1)', async ({ page }) => {
     await reachResults(page, 'allZero');
+    await expect(page.locator('ol.fixes li')).toHaveCount(3); // wait for the list: allTextContents() does not wait, and returned [] under load
     const items = await page.locator('ol.fixes li').allTextContents();
     expect(items[0]).toMatch(/Open a business account/);
     expect(items[1]).toMatch(/books current/);

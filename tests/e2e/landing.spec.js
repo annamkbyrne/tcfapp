@@ -173,10 +173,14 @@ test.describe('Landing page structure', () => {
     expect(band).not.toMatch(/inbox|we.ll email|emailed|sent to your/i);
   });
 
-  // Split out so the CTA behaviour above is judged on its own. AC-LAND-7 asks for this note beside the band (Ruling B4).
-  test('AC-LAND-7 the Scorecard band carries the note "Demo: no email is actually sent."', async ({ page }) => {
+  // AC-LAND-7 as revised by product-lead (F7 waiver): "Demo: no email is actually sent." is required wherever email or sending is mentioned.
+  // The band must not mention email; if it ever does, it must carry the note. The note itself stays on the Scorecard email step and results (scorecard.spec.js).
+  test('AC-LAND-7 the Scorecard band either never mentions email or carries "Demo: no email is actually sent."', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('#scorecard-band')).toContainText('Demo: no email is actually sent.');
+    const band = await page.locator('#scorecard-band').innerText();
+    if (/e-?mail|inbox|\bsend|\bsent\b/i.test(band)) expect(band).toContain('Demo: no email is actually sent.');
+    else expect(band).toMatch(/Get my free score/);
+    await expect(page.locator('#scorecard-band').getByRole('link', { name: /Get my free score/ })).toHaveAttribute('href', '/scorecard');
   });
 
   test('AC-LAND-3 clinic date has no weekday and a SAMPLE label (B8)', async ({ page }) => {
