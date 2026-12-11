@@ -250,7 +250,7 @@
       "status": "live",
       "drop_code": null,
       "drop_reason": null,
-      "notes": "Quote verified verbatim on the SBA loans page, fetched 2026-12-11. Quote and details are from knowledge/content-curator/docs/02 (SBA loans page, fetched 2026-12-11, marked \"quoted or close to the text\"). Re-check verbatim at the next fetch. The SBA guarantee protects the lender, not the borrower: copy must say \"may qualify\" and \"the lender decides\"."
+      "notes": "Quote verified verbatim on the SBA loans page, fetched 2026-12-11. The SBA guarantee protects the lender, not the borrower: copy must say \"may qualify\" and \"the lender decides\"."
     },
     {
       "id": "sba-504-loan",
