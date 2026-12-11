@@ -33,7 +33,7 @@
 .surface-oxblood .btn-outline:hover, .surface-terracotta .btn-outline:hover { background: rgb(244 238 228 / 0.12); }
 /* On the Forest glass bar, the Terracotta button gets a Paper 1px edge: Terracotta vs Forest alone is 2.54. */
 .bar-text { margin: 0; flex: 1; min-width: 0; padding-left: var(--space-2); color: var(--paper); font-size: 0.9375rem; line-height: 1.3; } /* optional message left of the button; Paper on Forest glass 7.38 worst case */
-.glass-bar .btn-primary { border-color: rgb(244 238 228 / 0.55); } /* v1.1: softer edge (was solid Paper, which read as a double ring on the rounded bar). Label contrast is the 4.88 above; the edge is Paper at 55% over Forest, about 5:1 */
+.glass-bar .btn-primary { border-color: rgb(244 238 228 / 0.55); } /* v1.1: softer edge (was solid Paper, which read as a double ring on the rounded bar). Label contrast is the 4.88 above; the edge is Paper at 55% over Forest, 3.54:1 (UI part needs 3) */
 .btn:disabled, .btn[aria-disabled="true"] {
   background: var(--bone); color: var(--taupe); border-color: var(--taupe); cursor: not-allowed; transform: none; /* Taupe on Bone 5.38 */
 }
@@ -158,7 +158,7 @@
 .surface-bone .next-step, .surface-blush .next-step { --card-fill: var(--paper); }
 .next-step::before {
   content: counter(step); content: counter(step) / '';
-  font-family: var(--font-logo); font-size: 2.5rem; line-height: 1; color: var(--forest); text-align: center; grid-row: 1 / span 6; align-self: start;  /* Forest on Paper 11.9, on Bone 10.4 */
+  font-family: var(--font-logo); font-size: 2.5rem; line-height: 1; color: var(--forest); text-align: center; grid-row: 1 / span 6; align-self: start;  /* Forest on Paper 10.73, on Bone 9.38 */
 }
 .next-step > * { grid-column: 2; margin: 0; max-width: none; }
 .next-step-title { font-size: var(--text-h3); }

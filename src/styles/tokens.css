@@ -34,7 +34,7 @@
   --rule: rgb(22 20 18 / 0.18);     /* decorative 1px rule */
   --rule-strong: var(--ink);        /* control borders (3:1 needed; Ink is 15.9) */
   --focus: var(--terracotta);       /* surfaces switch this; see components.css */
-  --card-edge: rgb(22 20 18 / 0.28); /* v1.1: quiet 1px edge for static cards (decorative, not a control boundary) */
+  --card-edge: rgb(22 20 18 / 0.4);  /* v1.1: quiet 1px edge for static cards (decorative, not a control boundary) */
   --card-fill: var(--bone);          /* static card on Paper; .surface-bone cards switch to Paper */
 
   /* Type */
