@@ -193,4 +193,83 @@ describe('POST /api/scorecard', () => {
     await handler(post({ answers: ANSWERS }), ctx);
     expect(log.mock.calls.map((c) => JSON.parse(c[0]))).toEqual([{ fn: 'scorecard', requestId: 'req-1', status: 201 }]);
   });
+
+  describe('hardening (threat model §6, item 12)', () => {
+    it('400 for prototype-chain names as answers, a __proto__ key, and county "constructor"', async () => {
+      const { store, handler } = setup();
+      for (const q of [1, 2, 3, 4, 5, 6, 7, 8]) {
+        const res = await handler(post({ answers: { ...ANSWERS, [q]: 'toString' } }), ctx);
+        expect(await expectCommon(res, 400)).toEqual({ error: 'invalid_request', fields: [`answers.${q}`] });
+      }
+      // Raw JSON so __proto__ is an own key after JSON.parse.
+      const raw = JSON.stringify({ answers: ANSWERS }).replace('{"1"', '{"__proto__":{"1":"llc-ein"},"1"');
+      expect((await handler(post(null, { raw }), ctx)).status).toBe(400);
+      expect(await expectCommon(await handler(post({ answers: ANSWERS, county: 'constructor' }), ctx), 400))
+        .toEqual({ error: 'invalid_request', fields: ['county'] });
+      expect(store.data.size).toBe(0);
+    });
+
+    it('403 for Origin "null" and suffix or prefix tricks', async () => {
+      const { store, handler } = setup();
+      const h = createScorecardHandler({ getStore: () => store, now: () => NOW, newId: () => ID });
+      const url = 'https://site.netlify.app/api/scorecard';
+      for (const origin of ['null', 'https://site.netlify.app.evil.com', 'https://evil.com/https://site.netlify.app', 'http://site.netlify.app', 'https://site.netlify.app:8443', 'https://SITE.netlify.app.evil.com']) {
+        const req = new Request(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: origin }, body: JSON.stringify({ answers: ANSWERS }) });
+        expect(await expectCommon(await h(req, ctx), 403)).toEqual({ error: 'forbidden_origin' });
+      }
+      expect(store.data.size).toBe(0);
+      void handler;
+    });
+
+    it('413 for a streamed oversize body with no Content-Length, without reading it all', async () => {
+      const { store, handler } = setup();
+      let pulled = 0;
+      const chunk = new TextEncoder().encode('x'.repeat(1024));
+      const stream = new ReadableStream({ pull(c) { pulled++; if (pulled > 1000) c.close(); else c.enqueue(chunk); } });
+      const req = new Request(URL_, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://fanm.example' }, body: stream, duplex: 'half' });
+      expect(req.headers.get('content-length')).toBeNull();
+      expect(await expectCommon(await handler(req, ctx), 413)).toEqual({ error: 'payload_too_large' });
+      expect(pulled).toBeLessThan(10); // stopped reading soon after the cap
+      expect(store.data.size).toBe(0);
+    });
+
+    it('Content-Length that is not a number is ignored; the real body size is still enforced (SPEC is silent: documented)', async () => {
+      const { handler } = setup();
+      const ok = post({ answers: ANSWERS }, { headers: { 'Content-Length': 'abc' } });
+      expect((await handler(ok, ctx)).status).toBe(201);
+      const big = post(null, { raw: JSON.stringify({ pad: 'x'.repeat(3000) }), headers: { 'Content-Length': 'abc' } });
+      expect((await handler(big, ctx)).status).toBe(413);
+    });
+
+    it('no-store and nosniff on every status code', async () => {
+      const { handler } = setup();
+      const big = post(null, { raw: 'x'.repeat(3000) });
+      const cases = [
+        [201, post({ answers: ANSWERS })],
+        [400, post(null, { raw: '{' })],
+        [403, post({ answers: ANSWERS }, { headers: { Origin: 'null' } })],
+        [405, new Request(URL_, { method: 'GET' })],
+        [413, big],
+        [415, post(null, { headers: { 'Content-Type': 'text/plain' }, raw: '{}' })],
+      ];
+      for (const [status, req] of cases) await expectCommon(await handler(req, ctx), status);
+      const failing = createScorecardHandler({ getStore: () => ({ setJSON: async () => { throw new Error('x'); } }) });
+      await expectCommon(await failing(post({ answers: ANSWERS }), ctx), 503);
+    });
+
+    it('stored record has exactly the 8 documented keys', async () => {
+      const { store, handler } = setup();
+      await handler(post({ answers: ANSWERS, county: 'palm-beach', ip: '1.2.3.4', userAgent: 'x', answersCopy: ANSWERS }), ctx);
+      const rec = JSON.parse(store.data.get(`v1/2026-12/${ID}`));
+      expect(Object.keys(rec).sort()).toEqual(['county', 'createdAt', 'id', 'recommendedPlan', 'schema', 'score', 'stage', 'topFixes']);
+    });
+
+    it('makes no outbound call', async () => {
+      const { handler } = setup();
+      const spy = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('no network'));
+      await handler(post({ answers: ANSWERS }), ctx);
+      await handler(post({ answers: ANSWERS }, { headers: { Origin: 'null' } }), ctx);
+      expect(spy).not.toHaveBeenCalled();
+    });
+  });
 });

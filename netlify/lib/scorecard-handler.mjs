@@ -5,7 +5,28 @@ import { scorecardKey } from './keys.mjs';
 import { validateRequest } from './validate.mjs';
 
 export const MAX_BYTES = 2048;
-const byteLength = (s) => new TextEncoder().encode(s).length;
+
+/** Reads the body but stops as soon as it exceeds `max` bytes. Returns null when too large. */
+async function readCapped(req, max) {
+  if (!req.body) return '';
+  const reader = req.body.getReader();
+  const chunks = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > max) {
+      await reader.cancel().catch(() => {});
+      return null;
+    }
+    chunks.push(value);
+  }
+  const all = new Uint8Array(total);
+  let off = 0;
+  for (const c of chunks) { all.set(c, off); off += c.byteLength; }
+  return new TextDecoder().decode(all);
+}
 
 /**
  * POST /api/scorecard. Order (first failure wins): 405, 403, 415, 413, 400, 503, then 201.
@@ -32,11 +53,11 @@ export function createScorecardHandler({ getStore, now = () => new Date(), newId
     if (declared !== null && Number(declared) > MAX_BYTES) return done(413, { error: 'payload_too_large' });
     let text;
     try {
-      text = await req.text();
+      text = await readCapped(req, MAX_BYTES);
     } catch {
       return done(400, { error: 'invalid_json' });
     }
-    if (byteLength(text) > MAX_BYTES) return done(413, { error: 'payload_too_large' });
+    if (text === null) return done(413, { error: 'payload_too_large' });
 
     let body;
     try {
