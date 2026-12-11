@@ -5,8 +5,10 @@ import { DemoProvider } from './components/DemoDialog.jsx';
 import { UpdateToast } from './components/UpdateToast.jsx';
 import Landing from './routes/Landing.jsx';
 
-// The Scorecard is its own chunk: the landing page never loads it.
+// The Scorecard, Resources and Partners are their own chunks: the landing page never loads it.
 const Scorecard = lazy(() => import('./routes/Scorecard.jsx'));
+const Resources = lazy(() => import('./routes/Resources.jsx'));
+const Partners = lazy(() => import('./routes/Partners.jsx'));
 
 function Layout() {
   return (
@@ -34,6 +36,8 @@ export const router = createBrowserRouter([
     children: [
       { path: '/', element: <Landing /> },
       { path: '/scorecard', element: <Scorecard /> },
+      { path: '/resources', element: <Resources /> },
+      { path: '/partners', element: <Partners /> },
       { path: '*', element: <NotFound /> },
     ],
   },

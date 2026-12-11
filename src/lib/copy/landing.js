@@ -1,13 +1,13 @@
-// src/lib/copy/landing.js: the landing page at "/", one export per section, numbered 1-20 in PRD Part VII section 2 order.
+// src/lib/copy/landing.js: the landing page at "/" (v1.1). Nine sections, one export each, in this order:
+// 1 Hero (with the proof strip), 2 How it works, 3 Verified programs, 4 What you get and the Fanm Path,
+// 5 Pricing, 6 FAQ, 7 The Letter, 8 Closing, 9 Footer. The sticky header is `header`.
 // Accent words (the Playfair italic ones) are separate keys named `...Accent` so no markup lives in copy.
 // Arrows are not in labels: render common.brand.arrow in an aria-hidden span.
-// Every invented person, number, quote or logo carries a SAMPLE / illustrative / fictional label.
 // Statistics are NOT written here. They are referenced by id and read from content/stats.json (source link + verified date).
+// The program count and the oldest check date are computed from content/resources.json, never typed here.
+// Cut in v1.1: ticker, Sound familiar section, Monday Matches card, calculator, stories, Giver spotlight, partner logos,
+// newsletter, Join free, "Which one are you?", swipe cards and Path tabs. Sponsor and Giver material is in partners.js.
 
-// ---- Stat ids referenced on this page (match content/stats.json; dropped ids render no tile) ---------
-// Section 5: founders-one-in-six, grant-size-range (dropped), black-women-employer-share
-// Section 18: miami-dade-black-owned-firms, miami-dade-black-women-owned-estimate (dropped),
-//   miami-black-employer-firms-gained
 export const statLabels = {
   source: "Source",
   verified: "Verified",
@@ -16,425 +16,241 @@ export const statLabels = {
   estimate: "Estimate",
 };
 
-// 1. Sticky header ---------------------------------------------------------------------------------
-export const s01Header = {
-  links: {
-    howItWorks: "How it works",
-    whatYouGet: "What you get",
-    pricing: "Pricing",
-    faq: "FAQ",
-    partners: "Partners",
-  },
-  joinFree: "Join free",
+// Sticky header. Partners is not here: it is a footer link only.
+export const header = {
+  resources: "Resources",
   menuButton: "Menu",
   menuButtonOpenLabel: "Open menu",
   menuButtonCloseLabel: "Close menu",
   menuTitle: "Menu",
-  stickyBar: "Join free",
+  stickyBar: "Get my free score",
 };
 
-// 2. Hero (Cocoa) ----------------------------------------------------------------------------------
-export const s02Hero = {
+// 1. Hero (Cocoa) ----------------------------------------------------------------------------------
+export const s01Hero = {
   strip: {
     audience: "For Black women founders",
     counties: "Miami-Dade · Broward · Palm Beach",
-    price: "Free to join",
+    price: "Free to start",
   },
   wordmark: "FANM",
   wordmarkSub: "The Collective",
-  // PRD Part VII headline, restored (product-lead ruling B1) until the user rules.
-  // Fallback if the user rejects "get funded" as an outcome promise: "Everything you need to find funding."
-  // The lint allows this exact sentence only.
+  // Founder decision (docs/decisions.md, 2026-12-11): this headline stays.
   headline: "Everything you need to get funded.",
   headlineAccent: "in one place. period.",
-  body: "Grants, loans and mentors in South Florida, matched to your business. A clear path to funding-ready. A circle of established founders who pass down what they know.",
-  emailLabel: "Your email",
-  emailPlaceholder: "you@yourbusiness.com",
-  // The button goes to /scorecard. The email is held in memory only and fills in the Scorecard email step.
-  emailHint: "Your email stays on this device. It fills in on the next screen.",
-  cta: "Get my free matches",
-  microcopy: "Free to start · No credit card · Founding rate for 100 early members",
-  scorecardLink: "Take the free Funding-Ready Scorecard",
+  body: "Grants, loans and free advising in South Florida, checked and in one place. A clear path to funding-ready. A circle of established founders who pass down what they know.",
+  // One short sentence for the pain, then the sourced stats.
+  pain: "Forty-one tabs. Zero next steps.",
+  painBody: "Dead links, closed deadlines and lists from 2021. We keep a short list of programs we've checked.",
+  // One primary button and one plain text link. No email field.
+  ctaPrimary: "Get my free score",
+  resourcesLink: "Browse verified programs",
+  // What is true now: free, no account, nothing personal asked. The Scorecard has 9 quick questions.
+  microcopy: "Free · No account · 9 quick questions · No name or email asked",
+  // Proof strip: ids from content/stats.json. A stat marked "drop" is not rendered.
+  proofLabel: "Facts, with sources",
+  statIds: ["founders-one-in-six", "black-women-employer-share"],
 };
 
-// 3. At a glance (Blush) ---------------------------------------------------------------------------
-export const s03AtAGlance = {
-  sectionLabel: "At a glance",
-  opportunities: {
-    eyebrow: "Open right now",
-    count: "27", // SAMPLE count. Replace with the live count in the app.
-    label: "South Florida opportunities",
-    labelAccent: "this week",
-    meta: "Grants, loans and programs · SAMPLE count",
-    sampleNote: "SAMPLE count. The real number goes live in the app.",
-  },
-  clinic: {
-    eyebrow: "Next funding clinic",
-    // Placeholder date, labelled. No weekday: PRD says "Thu, Jan 8" but Jan 8, 2027 is a Friday. Flagged.
-    when: "Jan 8 · 6 p.m.",
-    sampleNote: "SAMPLE date. We'll confirm the real one.",
-    body: "Live and online. Bring your questions and leave with your next step.",
-    cta: "Save my seat",
-  },
-  scorecard: {
-    eyebrow: "Not sure where to start?",
-    primary: "Take the free Funding-Ready Scorecard",
-    secondary: "See how it works",
-  },
-};
-
-// 4. Ticker (Forest) -------------------------------------------------------------------------------
-export const s04Ticker = {
-  label: "Counties and funding types Fanm covers",
-  items: ["Miami-Dade", "Broward", "Palm Beach", "Grants", "CDFI loans", "Microloans", "Mentors", "Free advisors"],
-  // Motion over 5 seconds needs a pause control (WCAG 2.2.2).
-  pause: "Pause scrolling",
-  play: "Start scrolling",
-};
-
-// 5. Sound familiar? (Ink) -------------------------------------------------------------------------
-export const s05SoundFamiliar = {
-  eyebrow: "Sound familiar?",
-  title: "Forty-one tabs. Zero next steps.",
-  body: "Dead links, closed deadlines, listicles from 2021 and a course that sold you a list. Sound familiar?",
-  toggleOff: "Make it make sense",
-  toggleOn: "Hide the example",
-  toggleRegionLabel: "Example of Monday Matches",
-  pileLabel: "Illustration, not real listings",
-  pile: [
-    "Women's growth grant · 404 page not found",
-    "Small biz fund · Closed Aug 31",
-    "Top 50 grants for women (posted 2021)",
-    "Eligibility: ??? Deadline: ???",
-    "$2,500 \"grant-ready\" course · receipt",
-  ],
-  // What the toggle reveals. All invented: shown with a SAMPLE label.
-  matchesCard: {
-    sample: "SAMPLE · Monday Matches",
-    title: "Your Monday Matches",
-    items: [
-      "CDFI microloan · Broward",
-      "Free business advising · Miami-Dade",
-      "Local pitch night · Palm Beach",
-    ],
-    nextStep: "Your next step: gather your last two business tax returns.",
-    meta: "In the full app, each listing will show its deadline and when we last checked it.",
-  },
-  // Stats come from content/stats.json. Render the claim, the source link and the verified date by each one.
-  // Ids match content/stats.json. grant-size-range has status "drop": the builder hides that tile.
-  // No copy string states its number.
-  statIds: ["founders-one-in-six", "grant-size-range", "black-women-employer-share"],
-};
-
-// 6. How it works (Paper) --------------------------------------------------------------------------
-export const s06HowItWorks = {
+// 2. How it works (Paper) --------------------------------------------------------------------------
+export const s02HowItWorks = {
   eyebrow: "How it works",
   title: "Three steps.",
   titleAccent: "zero guesswork.",
   body: "Most grant databases serve nonprofits. Fanm filters for for-profit businesses like yours, so you see programs you can apply for.",
-  aiLine: "In the full app, AI does the searching and sorting. Real people verify every listing and review your package.",
-  cta: "Get my free matches",
+  // Accurate to this version: no AI answers her, and no person reviews her package yet.
+  checkLine: "We check each program against its official site and show the date we checked it.",
   steps: [
     {
       number: "01",
-      title: "Tell us about",
-      titleAccent: "your business",
-      body: "Two minutes: your business type, stage, county, revenue and the one goal that matters right now.",
-      meta: "2 minutes · Free",
+      title: "Take the",
+      titleAccent: "Scorecard",
+      body: "Nine quick questions about your business and your county. It takes about two minutes.",
+      meta: "2 minutes · Free · No account",
+      cta: "Get my free score",
     },
     {
       number: "02",
-      title: "Get your matches,",
-      titleAccent: "when we launch",
-      body: "Grants, loans, mentors and programs matched to you, with who qualifies, the real deadline and the one next step that moves you forward.",
-      meta: "Verified listings · Real deadlines",
+      title: "See your score and",
+      titleAccent: "three fixes",
+      body: "You get your stage on the Fanm Path and the three things to work on first.",
+      meta: "Stage · Score · 3 fixes",
     },
     {
       number: "03",
-      title: "Move with",
-      titleAccent: "your circle",
-      body: "Your pod keeps you accountable. The monthly clinic helps you get funding-ready. Givers review your package before you submit.",
-      meta: "Pods of 4 to 6 · Live clinic · Givers",
+      title: "Look at programs",
+      titleAccent: "near you",
+      body: "Browse programs we've checked, from free advising to loans. Each one shows who runs it, what it costs and when we checked it.",
+      meta: "Checked programs · Official links",
     },
   ],
 };
 
-// 7. Scorecard band (Terracotta) -------------------------------------------------------------------
-export const s07ScorecardBand = {
-  eyebrow: "Free · 2 minutes · 8 questions",
-  title: "Are you funding-ready?",
-  titleAccent: "find out in two minutes.",
-  // PRD adds "sent straight to your inbox". v1 sends no email, so the promise is dropped. Flagged for product-lead.
-  body: "Your score, your stage on the Fanm Path, the three things to fix first and the plan that fits you.",
-  cta: "Get my free score",
-  note: "No credit card. See your results on screen right away.",
+// 3. Verified programs (Bone) ----------------------------------------------------------------------
+// The count and the oldest date come from content/resources.json at build time. No SAMPLE label: the data is real.
+export const s03VerifiedPrograms = {
+  eyebrow: "Verified programs",
+  title: "Programs we've checked,",
+  titleAccent: "close to home.",
+  // n = number of live programs, date = oldest check date.
+  summary: (n, date) => `${n} programs checked for South Florida founders. Oldest check: ${date}.`,
+  note: "Fanm doesn't run these programs. A listing isn't a promise of a result.",
+  countyLabel: "See programs in your county",
+  counties: {
+    "miami-dade": "See programs in Miami-Dade",
+    broward: "See programs in Broward",
+    "palm-beach": "See programs in Palm Beach",
+  },
+  allLink: "Browse all verified programs",
 };
 
-// 8. Which one are you? (Paper) --------------------------------------------------------------------
-export const s08WhichOne = {
-  eyebrow: "Start here",
-  title: "Which one",
-  titleAccent: "are you?",
-  builder: {
-    label: "Builder",
-    title: "I'm building",
-    titleAccent: "my business",
-    body: "Get matched to local funding and your next step. Weekly matches come with the full app.",
-    cta: "Get my free matches",
-  },
-  giver: {
-    label: "Giver",
-    title: "I've been",
-    titleAccent: "there",
-    body: "Pass on what you know: office hours, a package review or one good introduction.",
-    cta: "Become a founding Giver",
-  },
-  sponsor: {
-    label: "Sponsor",
-    title: "I want to",
-    titleAccent: "invest in founders",
-    body: "Fund seats, matches and pitch nights, and get results you can report.",
-    cta: "See partner packages",
-  },
-};
-
-// 9. What you get (Paper): six swipe cards ---------------------------------------------------------
-export const s09WhatYouGet = {
+// 4. What you get and the Fanm Path (Paper, then Blush) --------------------------------------------
+// Six items, each tagged. Tag text: common.tags.availableNow or common.tags.coming.
+// Only the Scorecard, the programs list and the Path checklists are "available" today.
+export const s04WhatYouGet = {
   eyebrow: "What you get",
   title: "Everything you need.",
   titleAccent: "one membership.",
-  swipeHint: "Swipe or use the buttons",
-  regionLabel: "What you get: six cards",
-  previous: "Previous card",
-  next: "Next card",
-  cardOf: (n, total) => `Card ${n} of ${total}`,
-  cta: "Get my free matches",
-  cards: [
+  listLabel: "What you get",
+  // `status` is "available" or "coming". The builder shows the matching tag from common.tags.
+  items: [
     {
-      numeral: "I",
-      eyebrow: "Monday Matches",
-      title: "Your week, sorted.",
-      body: "Top matches with deadlines and your next step. Save, apply and track every opportunity from shortlist to funded.",
+      id: "scorecard",
+      status: "available",
+      eyebrow: "The Scorecard",
+      title: "Know where you stand.",
+      body: "Nine quick questions give you a score, your stage and three things to fix first.",
     },
     {
-      numeral: "II",
-      eyebrow: "The Feed",
-      title: "Matched, not listed.",
-      body: "Filtered to your business type, county, stage and revenue. In the full app, each listing carries a Fanm Verified mark, and you never pay to apply.",
+      id: "programs",
+      status: "available",
+      eyebrow: "Verified programs",
+      title: "Programs we've checked.",
+      body: "Free advising, loans and more in your county. Each one links to its official site, and you never pay to apply.",
     },
     {
-      numeral: "III",
+      id: "path",
+      status: "available",
       eyebrow: "The Fanm Path",
       title: "Five clear stages.",
-      body: "Idea, Launch, Loan-ready, Funded and Scale. One checklist at a time.",
+      body: "Idea, Launch, Loan-ready, Ready to apply and Scale. One checklist at a time.",
     },
     {
-      numeral: "IV",
+      id: "monday-matches",
+      status: "coming",
+      eyebrow: "Monday Matches",
+      title: "Your week, sorted.",
+      body: "Top picks with deadlines and your next step, in your inbox. Save, apply and track each one.",
+    },
+    {
+      id: "clinic",
+      status: "coming",
       eyebrow: "Funding Clinic",
       title: "Funding-ready, with help.",
-      body: "A funding assistant shows what's missing from your package. A live clinic each month answers your questions. Grant writing is a flat-fee add-on.",
+      body: "A live clinic each month and a funding assistant that shows what's missing from your package.",
     },
     {
-      numeral: "V",
-      eyebrow: "Ask & Give",
-      title: "Ask. Give. Repeat.",
-      body: "Post a specific need, like a loan package review. Established founders claim it. As you grow, you give too.",
-    },
-    {
-      numeral: "VI",
-      eyebrow: "Circles",
+      id: "circles",
+      status: "coming",
+      eyebrow: "Ask, give and Circles",
       title: "Small rooms, real accountability.",
-      body: "Pods of 4 to 6 members, plus 6-month mastermind Circles led by established founders.",
+      body: "Ask for help, give help, and join pods of 4 to 6 or a 6-month mastermind Circle led by an established founder.",
     },
   ],
+  path: {
+    eyebrow: "The Fanm Path",
+    title: "Idea to funded,",
+    titleAccent: "step by step.",
+    listLabel: "Stages of the Fanm Path",
+    stageOf: (n) => `Stage ${n} of 5`,
+    // Link text is unique for each stage so it makes sense alone.
+    programsLink: (name) => `Programs for the ${name} stage`,
+    // Same stage names as the Scorecard results (scorecard.stages.*.name).
+    stages: [
+      {
+        id: "idea",
+        numeral: "I",
+        name: "Idea",
+        headline: "lay the foundation.",
+        body: "Make it official so lenders and funders can see a real business.",
+        checklist: [
+          "Register your business and get an EIN",
+          "Open a business bank account",
+          "Write down what you sell and who buys it",
+        ],
+      },
+      {
+        id: "launch",
+        numeral: "II",
+        name: "Launch",
+        headline: "build the base.",
+        body: "Steady sales and clean records come before any application.",
+        checklist: [
+          "Run every sale and expense through your business account",
+          "Update your books every month",
+          "Set a simple monthly sales goal",
+        ],
+      },
+      {
+        id: "loan-ready",
+        numeral: "III",
+        name: "Loan-ready",
+        headline: "get your house in order.",
+        body: "Lenders fund clean books and clear numbers. This stage gets you there.",
+        checklist: [
+          "Keep clean books for 6 to 12 months",
+          "Know your credit and your cash flow",
+          "Build your loan package with an advisor",
+        ],
+      },
+      {
+        id: "funded",
+        numeral: "IV",
+        name: "Ready to apply",
+        headline: "apply with a plan.",
+        body: "You know your number, what it buys and how it pays back. Now you apply to programs that fit.",
+        checklist: [
+          "Write down the amount, what it buys and how it pays back",
+          "Apply to programs that fit your stage and county",
+          "Raise from your village with a rewards crowdfunding plan",
+        ],
+      },
+      {
+        id: "scale",
+        numeral: "V",
+        name: "Scale",
+        headline: "grow and give back.",
+        body: "You're steady. Now you plan the next move and bring someone with you.",
+        checklist: [
+          "Plan your next round of funding",
+          "Join a Circle for a 6-month mastermind",
+          "Become a Giver and pass it on",
+        ],
+      },
+    ],
+  },
 };
 
-// 10. The Fanm Path (Blush): stages I-V as tabs ----------------------------------------------------
-// Use "stages", never "chapters" (PRD copy rules).
-export const s10Path = {
-  eyebrow: "The Fanm Path",
-  title: "Idea to funded,",
-  titleAccent: "step by step.",
-  hint: "Tap a stage",
-  tablistLabel: "Stages of the Fanm Path",
-  stageOf: (n) => `Stage ${n} of 5`,
-  stages: [
-    {
-      numeral: "I",
-      name: "Idea",
-      tabLabel: "Stage I: Idea",
-      headline: "lay the foundation.",
-      body: "Make it official so lenders and funders can see a real business.",
-      checklist: [
-        "Register your business and get an EIN",
-        "Open a business bank account",
-        "Write down what you sell and who buys it",
-      ],
-    },
-    {
-      numeral: "II",
-      name: "Launch",
-      tabLabel: "Stage II: Launch",
-      headline: "build the base.",
-      body: "Steady sales and clean records come before any application.",
-      checklist: [
-        "Run every sale and expense through your business account",
-        "Update your books every month",
-        "Set a simple monthly sales goal",
-      ],
-    },
-    {
-      numeral: "III",
-      name: "Loan-ready",
-      tabLabel: "Stage III: Loan-ready",
-      headline: "get your house in order.",
-      body: "Lenders fund clean books and clear numbers. This stage gets you there.",
-      checklist: [
-        "Keep clean books for 6 to 12 months",
-        "Know your credit and your cash flow",
-        "Build your loan package with an advisor",
-      ],
-    },
-    {
-      numeral: "IV",
-      name: "Funded",
-      tabLabel: "Stage IV: Funded",
-      headline: "apply with a plan.",
-      body: "You know your number, what it buys and how it pays back. Now you apply to programs that fit.",
-      checklist: [
-        "Write down the amount, what it buys and how it pays back",
-        "Apply to programs that fit your stage and county",
-        "Raise from your village with a rewards crowdfunding plan",
-      ],
-    },
-    {
-      numeral: "V",
-      name: "Scale",
-      tabLabel: "Stage V: Scale",
-      headline: "grow and give back.",
-      body: "You're steady. Now you plan the next move and bring someone with you.",
-      checklist: [
-        "Plan your next round of funding",
-        "Join a Circle for a 6-month mastermind",
-        "Become a Giver and pass it on",
-      ],
-    },
-  ],
-};
-
-// 11. Founding Giver spotlight (Oxblood): SAMPLE ---------------------------------------------------
-export const s11GiverSpotlight = {
-  eyebrow: "Founding Giver · Broward · 11 years in business",
-  sampleBadge: "SAMPLE spotlight",
-  quote: "Nobody handed me a loan package. I learned it the hard way, alone. Now I hand mine to every woman coming up behind me, so she doesn't have to.",
-  name: "Simone Laurent",
-  role: "Founder, Laurent Botanicals · Fort Lauderdale · Gives: loan package reviews and office hours",
-  sampleNote: "SAMPLE: an invented person and business, shown for the demo.",
-  photoAlt: "SAMPLE photo: a woman in a black dress sitting on rocks by the sea at dusk.",
-  photoCredit: "Photo: Made by Pixels / Pexels",
-  cta: "Become a founding Giver",
-};
-
-// 12. Sample stories (Paper) -----------------------------------------------------------------------
-// Heading changed from "Real founders. real money moved." The figures are SAMPLE, so the heading must not say "real".
-export const s12SampleStories = {
-  eyebrow: "Sample stories",
-  title: "What progress",
-  titleAccent: "can look like.",
-  sampleLabel: "SAMPLE stories and figures · illustrative · not real results",
-  stats: [
-    { value: "$212K", label: "SAMPLE: in grants and loans won" },
-    { value: "143", label: "SAMPLE: applications submitted" },
-    { value: "68", label: "SAMPLE: packages reviewed by Givers" },
-    { value: "9 wks", label: "SAMPLE: average time to funding-ready" },
-  ],
-  sliderLabel: "Sample stories",
-  previous: "Previous story",
-  next: "Next story",
-  dotLabel: (n, total) => `Show story ${n} of ${total}`,
-  storyOf: (n, total) => `Story ${n} of ${total}`,
-  // Autoplay is off. If the builder adds auto-advance, it needs a pause button.
-  stories: [
-    {
-      sample: "SAMPLE",
-      kicker: "CDFI loan",
-      amount: "$15,000",
-      caption: "SAMPLE: funded in 11 weeks · Loan-ready stage",
-      quote: "I had forty tabs and no plan. Fanm gave me one next step a week, and a Giver tore my loan package apart before the bank ever saw it.",
-      name: "Keisha M.",
-      detail: "SAMPLE · Hair care brand · Miami Gardens",
-      initials: "KM",
-    },
-    {
-      sample: "SAMPLE",
-      kicker: "Microloan",
-      amount: "$5,000",
-      caption: "SAMPLE: funded in 8 weeks · Launch stage",
-      quote: "I kept my books in a shoebox. My pod walked me through a profit and loss statement, and the loan officer finally understood my numbers.",
-      name: "Marisol R.",
-      detail: "SAMPLE · Catering · Hialeah",
-      initials: "MR",
-    },
-    {
-      sample: "SAMPLE",
-      kicker: "Local grant",
-      amount: "$7,500",
-      caption: "SAMPLE: awarded after 3 applications · Funded stage",
-      quote: "My first two applications missed. The clinic showed me what was missing, and the third one landed.",
-      name: "Dominique T.",
-      detail: "SAMPLE · Graphic design studio · Fort Lauderdale",
-      initials: "DT",
-    },
-    {
-      sample: "SAMPLE",
-      kicker: "Circle member",
-      amount: "6 months",
-      caption: "SAMPLE: one Circle cohort · Scale stage",
-      quote: "I didn't need more tabs. I needed women a few steps ahead of me, and a room that kept me honest.",
-      name: "Ayana B.",
-      detail: "SAMPLE · Wellness studio · West Palm Beach",
-      initials: "AB",
-    },
-  ],
-};
-
-// 13. Our partners (Bone): fictional SAMPLE logos --------------------------------------------------
-// Heading changed from "Backed by institutions that bet on her", which claimed backing the logos can't show.
-export const s13Partners = {
-  eyebrow: "Our partners",
-  title: "Partner logos,",
-  titleAccent: "coming soon.",
-  sampleLabel: "SAMPLE logos · fictional institutions for the demo only",
-  note: "Real partner logos appear only with written permission.",
-  listLabel: "Sample partner logos, all fictional",
-  logos: [
-    { name: "Meridian & Vale", tag: "National bank" },
-    { name: "Hibiscus Community Bank", tag: "" },
-    { name: "Kessler Ward Capital", tag: "" },
-    { name: "Anchor & Ash", tag: "Community lending" },
-    { name: "Tidewell", tag: "" },
-    { name: "Coralline", tag: "Economic development fund" },
-  ],
-  logoAlt: (name) => `SAMPLE logo: ${name} (fictional)`,
-  cta: "See partner packages",
-};
-
-// 14. Pricing (Paper) ------------------------------------------------------------------------------
-// "Most chosen" badge removed: no data supports it.
-export const s14Pricing = {
+// 5. Pricing (Paper) -------------------------------------------------------------------------------
+// Free and Member in view. Circle sits behind "See all plans". No "Most chosen". Paid buttons open the message-only dialog.
+export const s05Pricing = {
   eyebrow: "Pricing",
   title: "Start free.",
   titleAccent: "grow into the room.",
+  // Honest about what exists today.
+  plansNote: "These plans describe the full app. Today, the Scorecard and the programs list are free.",
   switchLabel: "Billing period",
   monthly: "Monthly",
   annual: "Annual",
   trustLine: "Free to start · Cancel anytime · No pitching in our spaces",
   perDay: (cents) => `about ${cents}¢ a day`,
+  seeAllPlans: "See all plans",
   founding: {
     title: "Funding-Ready in 90 Days",
     titleAccent: "$149 a year.",
-    body: "Full Member access for 100 early members, about 41¢ a day, locked while you stay. If your package isn't complete in 90 days, we'll keep working with you at no extra cost. You just need to finish your checklist steps.",
-    // The promise covers our work, never funding outcomes (PRD Part V).
+    // Founder decisions: the cap is real, and the 90-day plan comes at no extra cost.
+    body: "Full Member access, about 41¢ a day, locked while you stay. If your package isn't complete in 90 days, we'll keep working with you at no extra cost. You just need to finish your checklist steps.",
+    cap: "The Founding rate is capped at 100 members.",
     limit: "This promise covers our work. It never covers whether a funder says yes.",
     cta: "Reserve my founding spot",
   },
@@ -448,13 +264,12 @@ export const s14Pricing = {
     price: "$0",
     tagline: "For just looking.",
     features: [
-      "In the full app: a Monday email with your top 3 matches",
-      "Resource directory",
-      "New listings 7 days after members",
-      "3 funding-assistant questions a month",
-      "Selected Learn guides and events",
+      "The Scorecard and the Fanm Path checklists",
+      "The verified programs list",
+      "In the full app: a Monday email with your top 3 picks",
+      "In the full app: 3 funding-assistant questions a month",
     ],
-    cta: "Join free",
+    cta: "Get my free score",
   },
   member: {
     name: "Member",
@@ -464,14 +279,13 @@ export const s14Pricing = {
     unitAnnual: "a year",
     annualNote: "Save $99 a year. About 68¢ a day.",
     monthlyNote: "Or $249 a year, about 68¢ a day.",
-    why: "Why $29, in the full app: local listings checked by people and a live clinic every month. You also get a pod that knows your numbers and Givers who answer your asks.",
+    why: "Why $29, in the full app: local listings checked by people, a live clinic every month, a pod that knows your numbers, and Givers who answer your asks.",
     features: [
-      "In the full app: all your Monday matches, first",
-      "Full feed with deadline alerts",
-      "Unlimited funding assistant",
-      "Monthly live clinic",
-      "Accountability pod (4 to 6 members)",
-      "The Ask board and full library",
+      "In the full app: all your Monday picks, early",
+      "In the full app: full feed with deadline alerts",
+      "In the full app: unlimited funding assistant",
+      "In the full app: monthly live clinic",
+      "In the full app: accountability pod (4 to 6 members)",
       "Grant writing: $750 standard, $1,500 complex",
     ],
     cta: "Reserve my Member seat",
@@ -491,67 +305,87 @@ export const s14Pricing = {
     ],
     cta: "Reserve my Circle spot",
   },
-  fund: {
-    eyebrow: "The Fanm Fund · Each one teach one",
-    title: "Gift a founder's seat.",
-    titleAccent: "$249 covers her whole year.",
-    body: "Givers, companies, chambers and libraries buy Member seats. Each month we give them to founders on our waiting list.",
-    note: "A gifted membership purchase · Not tax-deductible",
-    cta: "Gift a seat",
-  },
 };
 
-// 15. Calculator (Bone) ----------------------------------------------------------------------------
-// Numbers come from code. These are labels and sentences only.
-export const s15Calculator = {
-  eyebrow: "Is it worth it?",
-  title: "How much is doing it all alone",
-  titleAccent: "costing you?",
-  inputs: {
-    applications: "Applications this year",
-    hireWriter: "I'd hire a grant writer for them",
-    mastermindMonths: "Months of mastermind or coaching",
-    searchHours: "Hours a week hunting for funding",
-    hourValue: "What your hour is worth",
-  },
-  // WCAG 2.5.7: every slider also has plus and minus buttons and a number box.
-  increase: (label) => `Add one to ${label}`,
-  decrease: (label) => `Take one from ${label}`,
-  numberBoxLabel: (label) => `${label}, type a number`,
-  ledger: {
-    onYourOwn: "On your own",
-    insideFanm: "Inside Fanm",
-    grantWriters: (amount) => `Grant writers ${amount}`,
-    masterminds: (amount) => `Masterminds ${amount}`,
-    membership: (detail) => `Membership: ${detail}`,
-    grantWriting: (detail) => `Grant writing: ${detail}`,
-    quoteNote: "Flat fee, quoted per project at Member rates. Not in the total.",
-  },
-  searchTime: (amount) => `And your search hours this year are worth ${amount}`,
-  searchTimeNote: "We don't claim how much time Fanm saves you. This line is only what your hours are worth.",
-  difference: (amount) => `The difference: ${amount} this year`,
-  assumptionsTitle: "How we calculated this",
-  // The builder passes in the formatted numbers. The first two are assumptions the user can edit, not sourced facts.
-  assumptions: (writerCost, mastermindMonth, addonFee) =>
-    `These are assumptions you can change: a grant writer at ${writerCost} per proposal and a mastermind at ${mastermindMonth} a month. Fanm grant writing is ${addonFee} per standard application at Member rates.`,
-  assumptionInputs: {
-    writerCost: "Grant writer cost per proposal",
-    mastermindMonth: "Mastermind cost per month",
-  },
-  errors: {
-    clamp: (min, max) => `Enter a number from ${min} to ${max}.`,
-    numbersOnly: "Numbers only. Enter digits, like 5 or 25.",
-  },
-  disclaimer: "These are estimates to help you think, not quotes.",
-  // PRD: "Save my numbers and join free". v1 stores no calculator numbers, so the button goes to the free score. Flagged.
-  cta: "Get my free score",
+// 6. FAQ (Paper): native <details>, eleven questions ------------------------------------------------
+// The nine from the PRD, in PRD order, plus "check-programs" and "scorecard-answers".
+export const s06Faq = {
+  id: "faq",
+  eyebrow: "Questions",
+  title: "Ask us",
+  titleAccent: "anything.",
+  // "+" icon is decoration. The summary text is the label.
+  items: [
+    {
+      id: "just-ai",
+      q: "Is Fanm just AI?",
+      a: "No. This version has no AI assistant. AI tools help us research programs, and we check each one against its official site before it goes on the list.",
+    },
+    {
+      id: "no-promise",
+      q: "Does Fanm guarantee funding?",
+      a: "No. Fanm doesn't guarantee funding. It points you to real programs and helps you get ready. Lenders and funders make every decision.",
+    },
+    {
+      id: "ai-answers",
+      q: "Can I rely on the AI's answers?",
+      a: "In the full app, an AI assistant can make mistakes. It won't replace a lawyer, an accountant or a financial advisor. Check anything important with a person before you act on it.",
+    },
+    {
+      id: "only-black-women",
+      q: "Is Fanm only for Black women?",
+      // Founder-approved wording (docs/decisions.md). A legal review comes before a public launch.
+      a: "Fanm is built for Black women founders and welcomes every founder who shares our values. No program here is restricted by race.",
+    },
+    {
+      id: "listings",
+      q: "How do you keep listings current?",
+      a: "Each program shows the date we last checked it. If a check is more than 60 days old, the card says so. Closed programs come off the list. Never pay to apply for a grant. Real grants don't charge application fees.",
+      linkLabel: "How to spot a grant scam (FTC)",
+      linkHref: "https://consumer.ftc.gov/articles/government-grant-scams",
+    },
+    {
+      id: "check-programs",
+      q: "How do you check programs?",
+      a: "We find each program on its official site. We list only programs that don't charge a fee to apply. Each card shows the date we checked it and links to the official site. Fanm doesn't run these programs, and a listing isn't a promise of a result.",
+      linkLabel: "Browse verified programs",
+      linkHref: "/resources",
+    },
+    {
+      id: "scorecard-answers",
+      q: "What happens to my Scorecard answers?",
+      a: "Your answers are used once to work out your score and a short list of programs. They aren't kept. Fanm may save your score, stage, plan, fixes and county for 12 months, without your name or email. Nothing we save identifies you, and we store nothing else.",
+    },
+    {
+      id: "change-plans",
+      q: "Can I change plans?",
+      // Founder decision: members can change plans.
+      a: "Yes. You can move between Free and Member when you like, and cancel anytime. Circles run as 6-month cohorts, so check the dates before you join one.",
+    },
+    {
+      id: "founding-rate",
+      q: "What does the Founding Member rate include?",
+      a: "Full Member access for $149 a year, locked for as long as you stay a member. The rate is capped at 100 members. It also includes a 90-day plan, three live clinics and one Giver review of your package. Circles are separate. Founding Members are invited to new Circles first.",
+    },
+    {
+      id: "grant-writing",
+      q: "How does grant writing pricing work?",
+      a: "Grant writing is a flat-fee add-on at Member rates. A standard application is $750. A complex project is $1,500. We never charge a percentage of your award. You need a readiness score of 50 or higher and a finished document checklist.",
+    },
+    {
+      id: "partner",
+      q: "How can my company partner or sponsor?",
+      a: "Banks, companies and economic development groups can sponsor seats, matches and pitch nights. See how on our partners page.",
+      linkLabel: "Partner with Fanm",
+      linkHref: "/partners",
+    },
+  ],
 };
 
-// 16. Why we built Fanm: the Letter (Blush) --------------------------------------------------------
-// The first paragraph starts with a drop cap: the builder takes the first letter of paragraphs[0].
-// Founder approved for the website on 2026-12-11. Zora rebuilt it from the V3 screenshot because the PRD
-// does not hold its text.
-export const s16Letter = {
+// 7. The Letter (Blush) ----------------------------------------------------------------------------
+// Founder-approved as it is (docs/decisions.md). The words are unchanged. Paragraph 1 is visible.
+// Paragraphs 2 and 3 sit in a disclosure. The drop cap is the first letter of paragraphs[0].
+export const s07Letter = {
   eyebrow: "Why we built Fanm",
   title: "The money",
   titleAccent: "moved.",
@@ -562,183 +396,39 @@ export const s16Letter = {
     "So we're building a place that gathers it and shows you what fits. One next step at a time. And a circle of women who've already walked the road, passing down what they know.",
   ],
   signature: "The Fanm Collective",
-  joinCta: "Join the Collective",
-  giverCta: "Become a founding Giver",
+  readMore: "Read the whole letter",
+  readLess: "Show less of the letter",
+  cta: "Get my free score",
 };
 
-// 17. FAQ (Paper): native <details>, 9 questions ---------------------------------------------------
-export const s17Faq = {
-  eyebrow: "Questions",
-  title: "Ask us",
-  titleAccent: "anything.",
-  // "+" icon is decoration. The summary text is the label.
-  items: [
-    // Order follows PRD Part VII section 2, row 17.
-    {
-      id: "just-ai",
-      q: "Is Fanm just AI?",
-      a: "No. In the full app, AI helps us search and sort. Real people verify every listing, and Givers and advisors review packages.",
-    },
-    {
-      id: "no-promise",
-      // PRD wording restored (product-lead ruling B2). The lint allows a question and a denial like this one.
-      q: "Does Fanm guarantee funding?",
-      a: "No. Fanm doesn't guarantee funding. It points you to real programs and helps you get ready. Lenders and funders make every decision.",
-    },
-    {
-      id: "ai-answers",
-      q: "Can I rely on the AI's answers?",
-      a: "It can make mistakes. It doesn't replace a lawyer, an accountant or a financial advisor. Check anything important with a person before you act on it.",
-    },
-    {
-      id: "only-black-women",
-      q: "Is Fanm only for Black women?",
-      // Kept as-is for the class demo (founder, 2026-12-11). Get counsel review before a public launch.
-      a: "Fanm is built for Black women founders and welcomes every founder who shares our values. No program here is restricted by race.",
-    },
-    {
-      id: "listings",
-      q: "How do you keep listings current?",
-      a: "In the full app, each listing shows the date we last verified it. A listing drops off when its deadline passes or after 60 days without a check. On this page, each statistic shows its source and the date we checked it. Never pay to apply for a grant. Real grants don't charge application fees.",
-      linkLabel: "How to spot a grant scam (FTC)",
-      linkHref: "https://consumer.ftc.gov/articles/government-grant-scams",
-    },
-    {
-      id: "change-plans",
-      q: "Can I change plans?",
-      // Confirmed by the founder on 2026-12-11: members can change plans.
-      a: "Yes. You can move between Free and Member when you like, and cancel anytime. Circles run as 6-month cohorts, so check the dates before you join one.",
-    },
-    {
-      id: "founding-rate",
-      q: "What does the Founding Member rate include?",
-      a: "Full Member access for $149 a year, locked for as long as you stay a member. It also includes a 90-day plan, three live clinics and one Giver review of your package. Circles are separate. Founding Members are invited to new Circles first.",
-    },
-    {
-      id: "grant-writing",
-      q: "How does grant writing pricing work?",
-      a: "Grant writing is a flat-fee add-on at Member rates. A standard application is $750. A complex project is $1,500. We never charge a percentage of your award. You need a readiness score of 50 or higher and a finished document checklist.",
-    },
-    {
-      id: "partner",
-      q: "How can my company partner or sponsor?",
-      a: "Banks, companies and economic development groups can sponsor seats, matches and pitch nights. See the partner packages below, then tell us what you have in mind.",
-      linkLabel: "See partner packages",
-      linkHref: "#partners-investors",
-    },
-  ],
-};
-
-// 18. Partners & investors (Ink) -------------------------------------------------------------------
-export const s18PartnersInvestors = {
-  id: "partners-investors",
-  eyebrow: "The opportunity · For partners and investors",
-  title: "A market this big deserves",
-  titleAccent: "its own home.",
-  // No "tens of thousands": no source. The numbers below come from content/stats.json.
-  body: "Black women are building businesses across South Florida. Small business funding also comes through local CDFIs, counties, banks and corporate programs. Fanm connects founders to those programs and keeps a community around them.",
-  // Ids match content/stats.json. The estimate id has status "drop": the builder hides that tile.
-  // The "3 counties" tile is a product fact, not a stat.
-  statIds: [
-    "miami-dade-black-owned-firms",
-    "miami-dade-black-women-owned-estimate",
-    "miami-black-employer-firms-gained",
-  ],
-  // Label overrides so the tile says what the source measured: metro area, employer firms.
-  statTileLabels: {
-    "miami-black-employer-firms-gained": "Black-owned employer firms gained in the Miami metro area, 2017 to 2023",
-    "miami-dade-black-owned-firms": "Black-owned firms in Miami-Dade County",
-  },
-  countiesTile: { value: "3", label: "Counties at launch: Miami-Dade, Broward, Palm Beach" },
-  blocks: {
-    model: {
-      label: "The model",
-      title: "Recurring revenue",
-      titleAccent: "from day one",
-      body: "Free to Member at $29 a month to Circle at $149 a month, plus flat-fee grant writing and sponsor-funded programs.",
-    },
-    flywheel: {
-      label: "The flywheel",
-      title: "Builders",
-      titleAccent: "become Givers",
-      body: "Every founder who grows strengthens the circle for the next one. The community gets more useful as it grows.",
-    },
-    math: {
-      label: "The math",
-      title: "1,000 members is about",
-      titleAccent: "$29K a month",
-      body: "1,000 Members at $29 a month. A projection, not a promise.",
-    },
-    engine: {
-      label: "The engine",
-      title: "AI-powered,",
-      titleAccent: "human-verified",
-      body: "AI agents curate, match and draft. People verify, review and mentor. That lets a small team support many founders.",
-    },
-    proof: {
-      label: "The proof",
-      title: "Results,",
-      titleAccent: "published",
-      body: "We'll publish founders matched, applications submitted, dollars won and asks answered every quarter. Funders back what they can measure.",
-    },
-  },
-  banner: {
-    title: "Sponsor a Cohort.",
-    body: "Put your capital in front of founders who are ready to use it. Every package includes quarterly results reports.",
-    packagesLabel: "Sponsor packages",
-    packages: [
-      { name: "Chapter", price: "$7,500", body: "10 seats · a co-hosted networking night · a year-end report" },
-      { name: "Cohort", price: "$15,000", body: "25 seats · a sponsor-named pitch night · quarterly reports" },
-      { name: "Cohort + Match", price: "$25,000", body: "Cohort, plus a $10K pool to match what founders raise from their village, 1:1 up to $1,000" },
-    ],
-    // Prices are starting points being tested with partners (PRD Part V #4).
-    priceNote: "Prices are starting points we're testing with partners.",
-    note: "Single-county cohorts are available. Fanm never holds grant funds. Sponsors pay founders directly. Eligibility is business-based and open to every eligible member.",
-    ctaPrimary: "Sponsor a cohort",
-    ctaSecondary: "Request the investor deck",
-  },
-};
-
-// 19. Closing CTA (Forest) -------------------------------------------------------------------------
-export const s19Closing = {
+// 8. Closing (Forest) ------------------------------------------------------------------------------
+// One primary button. No link to /partners here.
+export const s08Closing = {
   eyebrow: "Fanm Vanyan · Strong women, together",
   title: "You weren't meant to build",
   titleAccent: "alone.",
-  // V3 added "then they're gone". Removed: it is false urgency (PRD hard rule).
-  // Removed "get your first matches Monday": v1 sends no matches.
-  body: "Join free and start with your score. The Founding rate is for 100 early members.",
-  ctaPrimary: "Join free",
-  ctaSecondary: "Become a founding Giver",
-  trust: "Free to start · No credit card · Cancel anytime",
-  partnerLink: "Partner or invest with us",
+  body: "Take the free score. It's two minutes, and you don't need an account.",
+  cta: "Get my free score",
+  trust: "Free · No account · No credit card",
 };
 
-// 20. Footer (Ink) ---------------------------------------------------------------------------------
-export const s20Footer = {
-  newsletter: {
-    title: "Get funding deadlines",
-    titleAccent: "in your inbox.",
-    body: "When we launch: South Florida deadlines and one next step, by email.",
-    emailLabel: "Email",
-    emailPlaceholder: "you@yourbusiness.com",
-    cta: "Subscribe",
-    demoNote: "Demo: we don't save emails yet. Take the free score to get started.",
+// 9. Footer (Ink) ----------------------------------------------------------------------------------
+// Links only: no newsletter field, no email input, no Join. One row leads to /partners.
+export const s09Footer = {
+  linksLabel: "Footer links",
+  links: {
+    scorecard: "Scorecard",
+    resources: "Resources",
+    faq: "FAQ",
+    partners: "Partner with Fanm",
   },
-  columns: {
-    inside: { title: "Inside", links: ["How it works", "What you get", "Pricing"] },
-    collective: { title: "Collective", links: ["About", "Become a Giver", "Partners and investors"] },
-    follow: { title: "Follow", links: ["Instagram", "LinkedIn", "TikTok"] },
-    // No Legal column: v1 has no Privacy, Terms or Guidelines pages. The inline line below says what is saved.
-  },
-  privacyNote: "The Scorecard saves only your score, stage and county. Your name and email stay on your device.",
-  // Link text that makes sense alone, for screen readers.
-  socialLabel: (network) => `Fanm on ${network}`,
-  copyright: "© 2026 The Fanm Collective · Nobody handed you the map. We're handing it down.",
+  // Same place and same words on every route: see common.help.
+  privacyNote: "Fanm may save your score, stage, plan, fixes and county for 12 months. We don't ask for your name or email, and nothing we save identifies you.",
   curationNote: "Fanm curates public resources and is not affiliated with or endorsed by the organizations it lists.",
+  copyright: "© 2026 The Fanm Collective · Nobody handed you the map. We're handing it down.",
 };
 
 export default {
-  statLabels, s01Header, s02Hero, s03AtAGlance, s04Ticker, s05SoundFamiliar, s06HowItWorks, s07ScorecardBand,
-  s08WhichOne, s09WhatYouGet, s10Path, s11GiverSpotlight, s12SampleStories, s13Partners, s14Pricing,
-  s15Calculator, s16Letter, s17Faq, s18PartnersInvestors, s19Closing, s20Footer,
+  statLabels, header, s01Hero, s02HowItWorks, s03VerifiedPrograms, s04WhatYouGet, s05Pricing, s06Faq,
+  s07Letter, s08Closing, s09Footer,
 };

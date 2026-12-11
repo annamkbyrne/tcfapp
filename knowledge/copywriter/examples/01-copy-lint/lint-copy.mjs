@@ -17,7 +17,7 @@ const WARN = [
 const MAX_WORDS = 25;
 
 // Outcome promises fail, with two exceptions (product-lead ruling, v1-acceptance section 14):
-//  (a) the exact PRD Part VII hero headline, and
+//  (a) the exact hero headline the founder approved (docs/decisions.md, 2026-12-11), and
 //  (b) a sentence that denies a guarantee: a negation comes BEFORE the phrase ("doesn't guarantee", "nobody can promise"),
 //      or it is a question that asks about it ("Does Fanm guarantee funding?").
 // A negation AFTER the phrase does not count ("You will get funded, no problem" still fails).
