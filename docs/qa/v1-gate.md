@@ -3,17 +3,29 @@
 Owner: `qa-engineer` (Tess). Run date: 2026-12-11. Branch `claude/bold-curie-flc7js`, working tree after the wave-4 fixes (re-run of the wave-3 gate).
 Scope: the local gate. A Deploy Preview and `main` were not available (see "What was not run").
 
-## GATE verdict: BLOCKED (one Medium defect, F10)
+## GATE verdict: PASS for the local gate. Not yet cleared for production.
 
-One Medium defect remains, found by the new wave-4 tests: **F10, the two confirm dialogs (Leave and Retake) share the ids `confirm-title` and `confirm-body`, so the Retake dialog is announced as "Leave the scorecard?"** (WCAG 4.1.2 and 1.3.1). Nothing has been weakened, skipped or loosened to hide it. The last full run: 322 checks, 317 pass, 4 fail (F10, two tests on two projects), 1 not applicable.
+The local gate is green: no failing check, no open defect. F10 is fixed and its two tests pass unchanged. Two full runs of the suite gave 321 passed, 0 failed, 1 not applicable (322 checks), with no flakes. Nothing was skipped, disabled or weakened to get there.
 
-| Blocking (Medium) | Owner |
-|---|---|
-| F10. Both `Confirm` dialogs in `Scorecard.jsx` use `aria-labelledby="confirm-title"` and `aria-describedby="confirm-body"`. The DOM holds two `#confirm-title`, so the Retake dialog takes its name and description from the Leave dialog | frontend-builder |
+This is not a production sign-off. The items below can only be proved on a Deploy Preview or a device, and I will not call them passed until they are run.
 
-What unblocks it: give each Confirm dialog unique ids (for example `useId()`), then re-run `npx playwright test tests/e2e/ui-wave4.spec.js --trace off` and the full suite. Both F10 tests must pass unchanged.
+### Must happen before production
 
-Everything else passes. F1 to F6 and F9 are fixed and verified; F7 and F8 were waived by product-lead and their tests were rewritten to the revised criteria (not deleted). The yes can be trusted too: the critical journey on both sizes, scoring (every worked example), keyboard-only use, every failed-save path, the demo dialog from all 12 openers, CSP (0 violations, with a control that proves the detector works), no PII in URLs or browser storage, the exact POST body, offline after one visit (including `/?source=pwa`), the service-worker update flow, glass fallbacks, the PRD hard rules on the rendered page, 200% text and 320 px reflow, and axe at 0 violations on every key state, including the new leave and retake dialogs, the status region and the HelpLine.
+| # | What | Who | How |
+|---|---|---|---|
+| 1 | Deploy Preview run: `BASE_URL=<preview> npx playwright test --trace off`. Proves Netlify's real header injection (CSP, HSTS), the `Origin` check against `req.url`, and the SPA fallback not shadowing `/api/*` | netlify-engineer, then qa-engineer | After the first preview |
+| 2 | Rate limit: the 31st POST to `/api/scorecard` in 60 s returns 429 (security condition C1 and O8) | qa-engineer on the preview | Preview only |
+| 3 | Run the same suite on `main` after each deploy (Console commits skip PRs) | qa-engineer | After every deploy |
+| 4 | Real WebKit: the `iphone-webkit` project (`CI=1`) has never run | qa-engineer in CI | First CI run |
+| 5 | Lighthouse mobile 90+ in every category, LCP under 2.5 s, FCP under 1.5 s, landing under 3 s on venue Wi-Fi (AC-LAND-0.5). Local initial JS is 121 KB gzipped against a 170 KB budget | qa-engineer on the preview | Throttled mobile run |
+| 6 | Real iPhone and Android: install, Add to Home Screen, safe areas, airplane-mode offline, update prompt, 200% text, reduced motion and reduced transparency. Record in `docs/qa/devices-<date>.md` | qa-engineer with a person holding the phones | Manual |
+| 7 | VoiceOver (iOS Safari, macOS) and NVDA through the Scorecard, the dialogs, the status region and the drop-cap reading order. AC-A11Y-6 stays open until then | qa-engineer | Manual |
+| 8 | Glass worst-case contrast table over Terracotta, Ink, Blush, Paper and Forest (AC-GLASS-5), and AC-GLASS-2 with `backdrop-filter` unsupported | qa-engineer with ui-designer | Manual, `glass-contrast` method |
+| 9 | Look at the Path tab strip at 320 px by eye | qa-engineer | Manual |
+
+If any of these fails I will block the release and say why.
+
+What passes locally: the critical journey on both sizes, scoring (every worked example), keyboard-only use, every failed-save path, the demo dialog from all 12 openers, CSP (0 violations, with a control that proves the detector works), no PII in URLs or browser storage, the exact POST body, offline after one visit (including `/?source=pwa`), the service-worker update flow, glass fallbacks, the PRD hard rules on the rendered page, 200% text and 320 px reflow, and axe at 0 violations on every key state, including the leave and retake dialogs, the status region and the HelpLine.
 
 ## How to run
 
@@ -32,10 +44,11 @@ Projects: `mobile` (iPhone 13 profile, 390 px, Chromium engine) and `desktop` (1
 | Run | Result |
 |---|---|
 | `npm test` | 3 files, **51 passed** |
-| `npm run build` | OK. `build-sw`: 17 files precached. `scan-bundle-secrets`: 30 files, no secrets |
-| `npx playwright test --trace off`, run 1 and run 2 (same code) | 322 checks (161 per project): 315 passed, 6 failed, 1 not applicable. Failures: AC-LAND-7 x2 (a bug in my test: `innerText` is upper-cased by CSS, so the regex needed `/i`) and F10 x4. Identical results in both runs, so no flakes |
-| `npx playwright test --trace off`, run 3 (after the test fix) | **322 checks: 317 passed, 4 failed, 1 not applicable.** The 4 failures are F10 (two tests, two projects) |
-| Flaky | none between runs. The reported "AC-SC-5 tie order for all-zero" flake on mobile was a test timing bug, see below |
+| `npm run build` | OK. `build-sw`: 17 files precached. `scan-bundle-secrets`: 30 files, no secrets. Initial JS 121 KB gzipped (budget 170 KB) |
+| `npx playwright test --trace off`, final run 1 | **322 checks: 321 passed, 0 failed, 1 not applicable** (5.1 min) |
+| `npx playwright test --trace off`, final run 2 | **322 checks: 321 passed, 0 failed, 1 not applicable** (5.1 min) |
+| Earlier wave-4 run, before the F10 fix | 317 passed, 4 failed (F10), 1 not applicable |
+| Flaky | none: two identical full runs after the fix |
 
 **The AC-SC-5 flake was in the test, not the app.** The test read `allTextContents()` of `ol.fixes li`, which does not wait. Under load it ran before the three fixes rendered and returned `[]`. The fix is an explicit `await expect(page.locator('ol.fixes li')).toHaveCount(3)` first (no sleep). Verified with 30 repeats on mobile at 4 workers, and it passed in all three full runs. There is no app race.
 
@@ -68,9 +81,9 @@ The one "not applicable" check is the axe scan of the open mobile menu on the de
 | F7 | Scorecard band lacked "Demo: no email is actually sent." | Low | **Waived by product-lead (Rose)** in `docs/plan/v1-acceptance.md`: AC-LAND-7 now needs the note only where email or sending is mentioned. Test rewritten: the band either never mentions email, or carries the note. Passes |
 | F8 | Manifest `start_url` is `/?source=pwa`, not `/` | Low | **Waived by product-lead (Rose)**: AC-PWA-1 allows `/` or `/?source=pwa`, with only a fixed `source` parameter. Test rewritten (value must be exactly `pwa`, no other parameter). New check: the `start_url` and `/?source=pwa` load offline after one visit (AC-PWA-4). Both pass |
 | F9 | Flag off dropped the SAMPLE and Illustrative labels on the Monday card and sponsor table | Low | **Fixed.** Both `demo-mode.spec.js` tests pass |
-| F10 | Duplicate ids `confirm-title` and `confirm-body` in the two Confirm dialogs | **Medium** | **OPEN.** Owner: frontend-builder |
+| F10 | Duplicate ids `confirm-title` and `confirm-body` in the two Confirm dialogs | Medium | **Fixed.** `Confirm` uses `useId()`. Both F10 tests pass unchanged on both projects |
 
-### F10 detail (open)
+### F10 detail (fixed, kept for the record)
 
 AC-A11Y-7 and WCAG 4.1.2 (a dialog needs the right accessible name), 1.3.1. Owner: **frontend-builder** (`src/features/scorecard/Scorecard.jsx`, component `Confirm`).
 - Tests: `tests/e2e/ui-wave4.spec.js` "no duplicate ids on /scorecard" and "Retake dialog is named 'Retake the scorecard?' and described by its own text". Both fail on both projects.
@@ -85,7 +98,7 @@ AC-A11Y-7 and WCAG 4.1.2 (a dialog needs the right accessible name), 1.3.1. Owne
 | UI | Tests |
 |---|---|
 | Leave confirm (Close mid-quiz) | `ui-wave4.spec.js`: Close with nothing answered leaves at once; with answers it opens the confirm; focus starts on Stay; Escape stays; Leave goes home. Axe scan with it open |
-| Retake confirm (while a save is pending) | `ui-wave4.spec.js`: Wait and Retake anyway both work; axe scan with it open. Name and description: F10 |
+| Retake confirm (while a save is pending) | `ui-wave4.spec.js`: Wait and Retake anyway both work; axe scan with it open. Name and description: F10, fixed |
 | Status region (`role=status`, polite) | `ui-wave4.spec.js`: says "Saving your results", then "Your results are ready." |
 | Email without "@" | `ui-wave4.spec.js`: shows the "missing an @" message (this closes O4). Axe scan of the error state |
 | HelpLine on both routes | `ui-wave4.spec.js`: same text and trigger on `/` and `/scorecard`, near the end of the page (WCAG 3.2.6 consistent help), labelled complementary landmark, opens the message-only dialog, button at least 24 x 24. Axe on the landing help line and the dialog |
@@ -99,7 +112,7 @@ AC-A11Y-7 and WCAG 4.1.2 (a dialog needs the right accessible name), 1.3.1. Owne
 - **O5, frontend-builder (still open, optional):** `register.js` throws `Cannot read properties of undefined (reading 'waiting')` when `navigator.serviceWorker.register` resolves to nothing. That only happens under Playwright's `serviceWorkers: 'block'`, never in a real browser, so it is not a defect; a one-line guard would keep the console clean.
 - **O6:** AC-LAND-11 asks for a "Made by Pixels / Pexels" photo credit. v1 uses an initials portrait and no photo, so there is no credit to show. The test asserts the section has no image (also satisfies AC-SEC-6).
 - **O7:** only one theme ships (`fanm-light`); the dark theme is deferred and not AA-checked (`src/styles/tokens.css`). The axe pass with a dark-OS preference confirms the page stays light and passes.
-- **O9, copywriter:** the HelpLine says "The date is a SAMPLE for now", which reads oddly when the demo flag is off. Minor; the dialog behaves correctly.
+- **O9 (closed):** the HelpLine copy is now "Questions? Bring them to a funding clinic." The SAMPLE wording that read oddly with the flag off is gone.
 - **O8, api-integration-engineer / netlify-engineer:** `config.rateLimit` is now in `netlify/functions/scorecard.mjs` (security condition C1). It cannot be tested locally: the 31st request in a minute returning 429 is a Deploy Preview check.
 
 ## AC coverage
@@ -182,7 +195,7 @@ Result key: P = passes on mobile and desktop, F = fails (see the finding), M = m
 | AC-A11Y-4 | reflow: "every visible interactive control is at least 24x24" | P |
 | AC-A11Y-5 | axe contrast in every state, in light, reduced motion and `contrast: more` | P (manual glass table: M) |
 | AC-A11Y-6 screen reader | none: VoiceOver and NVDA are manual | M |
-| AC-A11Y-7 | failures and ui-wave4: status region polite, says Saving then ready; calculator and pricing live regions | P; **F10** (Retake dialog name) |
+| AC-A11Y-7 | failures and ui-wave4: status region polite, says Saving then ready; calculator and pricing live regions | P (F10 fixed) |
 | AC-A11Y-8, 11 | reflow: 320 px, 200% zoom, text spacing 1.4.12 | P (F3 fixed) |
 | AC-A11Y-9 | ui-wave4: HelpLine same place and text on `/` and `/scorecard` | P |
 | AC-A11Y-10 | axe with reduced motion, `contrast: more`, dark OS; forced-colors structural check | P |
