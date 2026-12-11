@@ -24,7 +24,7 @@ Rows 1–11 are the roles you required. Rows 12–15 come from the PRD's own age
 | # | Agent (file name) | Persona | Model | One-line job |
 |---|---|---|---|---|
 | 1 | `orchestrator` | **Josephine** | opus | Runs the team: turns your goals into tasks, assigns them to the right agent, sequences handoffs, and stops anything that breaks a PRD hard rule or the architecture decision |
-| 2 | `agent-architect` (meta agent) | **Ada** | sonnet | Writes, tests and improves the other agents' definitions (prompts, tools, models, path permissions), using their transcripts and failures |
+| 2 | `agent-architect` (meta agent) | **Ada** | opus | Writes, tests and improves the other agents' definitions (prompts, tools, models, path permissions), using their transcripts and failures |
 | 3 | `software-architect` | **Mireille** | opus | Owns the system design (static Vite build, Functions, Blobs schema, module boundaries) and keeps `SPEC.md` and doc 03 the single source of technical truth |
 | 4 | `api-integration-engineer` | **Nadia** | sonnet | Builds and maintains every third-party API client the Functions call: the Claude API for in-app agents (Matcher, Writer, assistant), the GitHub REST API client, and any future API such as email. **No OpenAI API is used** in this project; if one is ever added, this agent owns it |
 | 5 | `pwa-engineer` | **Lena** | sonnet | Makes the app installable and offline-capable on iPhone and Android: manifest, icons, service worker, caching, update flow, install UX, Web Push for installed iOS apps |
@@ -36,7 +36,7 @@ Rows 1–11 are the roles you required. Rows 12–15 come from the PRD's own age
 | 11 | `netlify-engineer` | **Nettie** | sonnet | Owns the platform: `netlify.toml`, builds, deploy previews, env vars, Blobs stores, function config (streaming, background, scheduled), rate-limit rules, redirects and headers, rollbacks |
 | 12 | `product-lead` *(PRD)* | **Rose** | sonnet | Owns scope and priorities against the PRD (Part VII wins), writes acceptance criteria, and keeps the demo honest (SAMPLE labels, no guarantees) |
 | 13 | `frontend-builder` *(PRD "Builder")* | **Bea** | sonnet | Builds the React/Vite screens and components from Wren's flows and Sable's specs, using DaisyUI themes and the copy files |
-| 14 | `content-curator` *(PRD)* | **Vera** | haiku | Researches and maintains funding resources and every statistic, with a source and a verified date, and flags scams (fees for grants) and race-based eligibility |
+| 14 | `content-curator` *(PRD)* | **Vera** | sonnet | Researches and maintains funding resources and every statistic, with a source and a verified date, and flags scams (fees for grants) and race-based eligibility |
 | 15 | `copywriter` *(PRD "Writer")* | **Zora** | sonnet | Writes all product copy in the Fanm voice in `/src/lib/copy/`, plus microcopy, errors and emails, following the PRD's content rules |
 
 ### Personality lines (for the Console's agent list)

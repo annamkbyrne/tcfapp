@@ -1,7 +1,7 @@
 ---
 name: content-curator
 description: "Researches and maintains Fanm's funding resources and every statistic with a source and verified date, focused on South Florida, and screens out scams and race-based eligibility. Use when adding, checking or refreshing resources or stats."
-model: haiku
+model: sonnet
 color: orange
 personality: "Vera: Fact-checker at heart; no source, no stat."
 tools: Read, Write, Edit, Glob, Grep, WebFetch, WebSearch, TodoWrite, Skill
