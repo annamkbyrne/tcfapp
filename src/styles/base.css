@@ -42,8 +42,10 @@ h3 { font-size: var(--text-h3); }
   font-family: var(--font-mono); font-size: var(--text-label-size); line-height: 1.4;
   letter-spacing: var(--tracking-label); text-transform: uppercase; font-weight: 500;
 }
-.label { color: var(--text-label); }
-.source { font-size: var(--text-min); letter-spacing: 0.06em; font-weight: 400; color: var(--text-secondary); }
+.label { color: var(--text-label); text-wrap: balance; }
+/* v1.1: sources read as sentences, not shouting. Long all-caps mono lines (two or three lines each, on every stat
+   and story) were the slowest text on the page to read; the label above them keeps the caps. */
+.source { font-size: var(--text-min); letter-spacing: 0.02em; text-transform: none; font-weight: 400; color: var(--text-secondary); line-height: 1.5; }
 .fine { font-size: var(--text-min); }
 .secondary { color: var(--text-secondary); }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
@@ -51,6 +53,10 @@ h3 { font-size: var(--text-h3); }
 .skip-link:focus { top: var(--space-4); }
 .container { width: 100%; max-width: var(--page-max); margin-inline: auto; padding-inline: max(var(--gutter), var(--safe-left)) ; }
 .section { padding-block: var(--space-section); }
+/* v1.1 rhythm: two sections on the same ground used to stack both paddings (about 200px of blank paper with
+   no divider). The second one now starts with a shorter top padding so they read as one run. */
+.section.surface-paper + .section.surface-paper,
+.section.surface-bone + .section.surface-bone { padding-top: calc(var(--space-section) * 0.4); }
 
 /* Surfaces: one class per Part VII §2 section background. Each sets text, label and focus colours. */
 .surface-paper  { background: var(--paper);  color: var(--ink); }

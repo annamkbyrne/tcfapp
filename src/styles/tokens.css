@@ -34,6 +34,8 @@
   --rule: rgb(22 20 18 / 0.18);     /* decorative 1px rule */
   --rule-strong: var(--ink);        /* control borders (3:1 needed; Ink is 15.9) */
   --focus: var(--terracotta);       /* surfaces switch this; see components.css */
+  --card-edge: rgb(22 20 18 / 0.28); /* v1.1: quiet 1px edge for static cards (decorative, not a control boundary) */
+  --card-fill: var(--bone);          /* static card on Paper; .surface-bone cards switch to Paper */
 
   /* Type */
   --font-ui: 'Jost', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -45,8 +47,9 @@
   --text-body: 1.0625rem;    /* 17px body floor */
   --text-body-lg: 1.1875rem; /* 19px lead paragraphs */
   --text-label-size: 0.8125rem; /* 13px DM Mono labels */
-  --text-min: 0.75rem;       /* 12px absolute floor: sources, fine print */
+  --text-min: 0.8125rem;     /* 13px floor: sources, fine print (v1.1: was 12px; mono caps at 12px were hard to read) */
   --text-h3: 1.25rem;
+  --text-title: 1.375rem;    /* card and resource titles (v1.1) */
   --text-h2: clamp(1.75rem, 1.2rem + 2.4vw, 3rem);
   --text-h1: clamp(2.25rem, 1.4rem + 3.6vw, 4rem);
   --text-wordmark: clamp(3.5rem, 2rem + 6vw, 6.25rem); /* 56px mobile, 100px max */
@@ -69,15 +72,21 @@
   --measure: 38rem;          /* reading width */
   --page-max: 72rem;
 
-  /* Shape: square corners, 1px rules, no shadows (Part VII). */
+  /* Shape (v1.1): square = content, round = floating glass.
+     Content (cards, buttons, fields, chips) keeps V3's square corners and 1px rules.
+     Only the floating glass layer (mobile bar, sheets, toasts) is rounded and lifted,
+     so the shape itself tells people "this floats above the page". */
   --radius: 0;
+  --radius-float: 1.25rem;                                   /* floating bar, sheet, toast */
+  --radius-inner: calc(var(--radius-float) - var(--space-2)); /* concentric: parent radius minus padding */
   --border: 1px;
   --target: 2.75rem;         /* 44px touch target */
   --target-min: 1.5rem;      /* 24px WCAG 2.5.8 floor (slider dots) */
 
   /* Layout chrome. Header and bar heights drive scroll-padding (WCAG 2.4.11). */
-  --header-h: 4.25rem;
-  --bar-h: 4.5rem;
+  --header-h: 3.75rem;       /* v1.1: was 4.25rem. 44px target plus 8px each side */
+  --bar-h: 4.5rem;           /* space the floating bar occupies (3.75rem bar + 0.5rem gap + slack) */
+  --toolbar-h: 3.5rem;       /* sticky filter toolbar, only on pages that use .glass-toolbar */
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
@@ -92,6 +101,9 @@
   --glass-sheet: rgb(244 238 228 / var(--glass-sheet-a));
   --glass-forest: rgb(30 58 43 / var(--glass-forest-a));
   --glass-edge-light: rgb(22 20 18 / 0.18);
+  --glass-highlight: inset 0 1px 0 rgb(255 255 255 / 0.32); /* specular top edge on floating glass */
+  --shadow-float: 0 0.5rem 1.5rem rgb(22 20 18 / 0.18), 0 1px 2px rgb(22 20 18 / 0.14); /* warm Ink, not grey */
+  --shadow-sheet: 0 1.25rem 3rem rgb(22 20 18 / 0.28), 0 1px 3px rgb(22 20 18 / 0.16);
   --glass-edge-dark: rgb(244 238 228 / 0.28);
   --scrim: rgb(22 20 18 / 0.55);
 
@@ -104,6 +116,7 @@
 
   /* Layers */
   --z-bar: 40;
+  --z-toolbar: 45;
   --z-header: 50;
   --z-scrim: 80;
   --z-dialog: 90;
@@ -114,5 +127,6 @@
   :root {
     --text-secondary: var(--ink-soft);
     --rule: var(--ink);
+    --card-edge: var(--ink);
   }
 }

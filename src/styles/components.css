@@ -32,7 +32,8 @@
 .surface-cocoa .btn-outline:hover, .surface-ink .btn-outline:hover, .surface-forest .btn-outline:hover,
 .surface-oxblood .btn-outline:hover, .surface-terracotta .btn-outline:hover { background: rgb(244 238 228 / 0.12); }
 /* On the Forest glass bar, the Terracotta button gets a Paper 1px edge: Terracotta vs Forest alone is 2.54. */
-.glass-bar .btn-primary { border-color: var(--paper); }
+.bar-text { margin: 0; flex: 1; min-width: 0; padding-left: var(--space-2); color: var(--paper); font-size: 0.9375rem; line-height: 1.3; } /* optional message left of the button; Paper on Forest glass 7.38 worst case */
+.glass-bar .btn-primary { border-color: rgb(244 238 228 / 0.55); } /* v1.1: softer edge (was solid Paper, which read as a double ring on the rounded bar). Label contrast is the 4.88 above; the edge is Paper at 55% over Forest, about 5:1 */
 .btn:disabled, .btn[aria-disabled="true"] {
   background: var(--bone); color: var(--taupe); border-color: var(--taupe); cursor: not-allowed; transform: none; /* Taupe on Bone 5.38 */
 }
@@ -65,3 +66,115 @@
 /* Toast: glass over content, bottom, above the mobile bar. Announce with role="status". */
 .toast { position: fixed; left: 50%; translate: -50% 0; bottom: calc(var(--bar-h) + var(--safe-bottom) + var(--space-4)); z-index: var(--z-toast); max-width: min(30rem, calc(100% - 2rem)); padding: var(--space-3) var(--space-4); }
 @media (min-width: 48rem) { .toast { bottom: calc(var(--safe-bottom) + var(--space-5)); } }
+
+/* ==========================================================================
+   v1.1 components. Content layer: solid, square, tokens only. No glass here.
+   Markup and states are in docs/design/visual/v1.1.md.
+   ========================================================================== */
+
+.btn-sm { padding: var(--space-2) var(--space-4); font-size: 0.8125rem; } /* still 44px tall: min-height comes from .btn */
+
+/* Static card: quiet edge, tinted fill. Interactive things (fields, answers, chips) keep full-strength Ink borders. */
+.card-surface {
+  display: flex; flex-direction: column; gap: var(--space-3); min-width: 0;
+  padding: var(--space-5); background: var(--card-fill); color: var(--ink);
+  border: var(--border) solid var(--card-edge); border-radius: var(--radius);
+}
+.surface-bone .card-surface, .surface-blush .card-surface { --card-fill: var(--paper); }
+.card-surface > * { margin: 0; max-width: none; }
+.card-surface.is-featured { border: 2px solid var(--ink); }
+
+/* Tags: type of resource or status. Always a word, never colour alone. Every pair is >= 8:1 (see v1.1.md). */
+.tag {
+  display: inline-flex; align-items: center; width: fit-content; max-width: 100%;
+  padding: 0.125rem var(--space-2); border: var(--border) solid var(--ink); border-radius: var(--radius);
+  background: var(--paper); color: var(--ink);
+  font-family: var(--font-mono); font-size: var(--text-min); font-weight: 500; line-height: 1.4;
+  letter-spacing: 0.08em; text-transform: uppercase;
+}
+.tag-grant   { background: var(--forest);  color: var(--paper); border-color: var(--forest); }
+.tag-loan    { background: var(--cocoa);   color: var(--paper); border-color: var(--cocoa); }
+.tag-program { background: var(--blush);   color: var(--ink);   border-color: var(--ink); }
+.tag-mentor  { background: var(--bone);    color: var(--ink);   border-color: var(--ink); }
+.tag-soon    { background: var(--oxblood); color: var(--paper); border-color: var(--oxblood); }
+
+/* Filter chips: toggle buttons (aria-pressed). Pressed adds a check, so state is never colour alone. */
+.chip-row { display: flex; flex-wrap: wrap; gap: var(--space-2); list-style: none; margin: 0; padding: 0; }
+.chip {
+  display: inline-flex; align-items: center; gap: var(--space-2); flex: none;
+  min-height: var(--target); padding: var(--space-2) var(--space-4);
+  background: var(--paper); color: var(--ink); border: var(--border) solid var(--ink); border-radius: var(--radius);
+  font-family: var(--font-ui); font-weight: 500; font-size: 0.9375rem; line-height: 1.2; white-space: nowrap; cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+.chip:hover { background: var(--bone); }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.chip[aria-pressed="true"]::before { content: '\2713'; font-weight: 600; }
+.chip[aria-pressed="true"]:hover { background: var(--ink-soft); }
+.chip[aria-disabled="true"] { background: var(--bone); color: var(--taupe); border-color: var(--taupe); cursor: not-allowed; } /* Taupe on Bone 5.38 */
+.chip-count { font-family: var(--font-mono); font-size: var(--text-min); font-weight: 400; color: var(--taupe); }  /* Taupe on Paper 6.16 */
+.chip[aria-pressed="true"] .chip-count { color: var(--mist); }                                                    /* Mist on Ink 8.81 */
+.chip-clear { min-height: var(--target); padding: 0 var(--space-2); background: none; border: 0; color: inherit; font: inherit; font-weight: 500; text-decoration: underline; cursor: pointer; }
+.result-count { margin: 0; font-family: var(--font-mono); font-size: var(--text-label-size); letter-spacing: 0.04em; color: var(--text-secondary); }
+.filter-bar { display: grid; gap: var(--space-3); margin-bottom: var(--space-5); }
+.filter-summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+
+/* Resource card: one funding opportunity. Title, facts, why it fits, proof (verified date and source), one action. */
+.resource-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); list-style: none; margin: 0; padding: 0; }
+@media (min-width: 48rem) { .resource-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 72rem) { .resource-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.resource-card {
+  display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; height: 100%;
+  padding: var(--space-5); background: var(--card-fill); color: var(--ink);
+  border: var(--border) solid var(--card-edge); border-radius: var(--radius);
+}
+.surface-bone .resource-card, .surface-blush .resource-card { --card-fill: var(--paper); }
+.resource-card > * { margin: 0; max-width: none; }
+.resource-tags { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.resource-funder { color: var(--text-label); }                                  /* .label colour: Oxblood on Paper 8.08 */
+.resource-title { font-size: var(--text-title); line-height: 1.15; }
+.resource-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: var(--space-3) var(--space-4); margin: 0; padding-block: var(--space-3); border-block: var(--border) solid var(--card-edge); }
+.resource-facts > div { min-width: 0; }
+.resource-facts dt { font-family: var(--font-mono); font-size: var(--text-min); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-secondary); }
+.resource-facts dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
+.resource-amount { font-family: var(--font-logo); font-weight: 400; font-size: 1.5rem; line-height: 1.1; }
+.resource-fit { color: var(--ink-soft); }                                        /* Ink-soft on Paper 10.75, Bone 9.39 */
+.resource-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: auto; padding-top: var(--space-2); }
+.resource-foot .source { flex: 1 1 10rem; min-width: 0; }
+.resource-deadline[data-state="soon"] { color: var(--oxblood); font-weight: 600; } /* Oxblood on Paper 8.08, on Bone 7.06; the .tag-soon word is the non-colour cue */
+
+/* Empty state (no matches, nothing saved). Text plus one action. */
+.empty-state { display: grid; justify-items: start; gap: var(--space-3); padding: var(--space-6) var(--space-5); border: var(--border) dashed var(--ink); background: transparent; }
+.empty-state > * { margin: 0; }
+
+/* Next steps: ordered, one decision each. The number is generated and hidden from assistive tech (the list
+   already announces "1 of 3"); give the <ol> role="list" because list-style: none drops list semantics in Safari. */
+.next-steps { counter-reset: step; list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); }
+.next-step {
+  counter-increment: step; display: grid; grid-template-columns: 2rem minmax(0, 1fr); column-gap: var(--space-4); row-gap: var(--space-2);
+  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-3);
+  background: var(--card-fill); border: var(--border) solid var(--card-edge); border-left: 4px solid var(--forest); border-radius: var(--radius);
+}
+.surface-bone .next-step, .surface-blush .next-step { --card-fill: var(--paper); }
+.next-step::before {
+  content: counter(step); content: counter(step) / '';
+  font-family: var(--font-logo); font-size: 2.5rem; line-height: 1; color: var(--forest); text-align: center; grid-row: 1 / span 6; align-self: start;  /* Forest on Paper 11.9, on Bone 10.4 */
+}
+.next-step > * { grid-column: 2; margin: 0; max-width: none; }
+.next-step-title { font-size: var(--text-h3); }
+.next-step-meta { font-family: var(--font-mono); font-size: var(--text-label-size); letter-spacing: 0.04em; color: var(--text-secondary); }
+.next-step .btn { justify-self: start; }
+.next-step[data-state="done"] { border-left-color: var(--taupe); }
+.next-step[data-state="done"]::before { content: '\2713'; content: '\2713' / ''; color: var(--taupe); font-family: var(--font-ui); font-size: 1.5rem; line-height: 1.2; }
+
+/* Score card (Scorecard results): the one big number. Cocoa ground, Paper numeral, Blush fill. */
+.score-card { display: grid; gap: var(--space-3); padding: var(--space-6) var(--space-5); border-radius: var(--radius); }
+.score-card > * { margin: 0; max-width: none; }
+.score-card-value { font-family: var(--font-logo); font-weight: 400; font-size: clamp(4.5rem, 3rem + 8vw, 7rem); line-height: 0.95; color: var(--paper); }
+.score-card-of { font-family: var(--font-ui); font-size: var(--text-body-lg); color: var(--mist); letter-spacing: 0; margin-left: var(--space-2); }  /* Mist on Cocoa 6.01 */
+.score-card .meter { appearance: none; -webkit-appearance: none; display: block; width: 100%; height: 0.5rem; border: var(--border) solid var(--paper); background: transparent; }
+.score-card .meter::-webkit-progress-bar { background: transparent; }
+.score-card .meter::-webkit-progress-value { background: var(--blush); }
+.score-card .meter::-moz-progress-bar { background: var(--blush); }
+.score-card-stage { font-size: var(--text-h3); font-weight: 500; text-transform: uppercase; letter-spacing: 0.02em; }
+.score-card-headline { font-size: var(--text-body-lg); color: var(--blush); }                                                              /* Blush on Cocoa 7.87 */
