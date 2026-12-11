@@ -15,6 +15,7 @@ metadata:
 - Functions: `netlify/functions/*.mts`, shared code in `netlify/lib/`. Claude API, GitHub API, form handling, Scorecard email, in-app agents, the Agent Console.
 - Data: Netlify Blobs, written only by Functions (waitlist, scorecards, reservations, sessions, jobs, proposals, audit).
 - Third-party APIs (email, etc.) are allowed; running our own server or database is not.
+- Pending evaluation, not a decision: the founder may restrict access later, possibly with Supabase. Before anything is added, `software-architect` and `security-engineer` evaluate it against Netlify-native options (`docs/decisions.md`).
 - Open question owned by `software-architect`: accounts and magic-link sign-in (drop for v1, or send links through an email API). Record decisions in `SPEC.md`.
 
 Prefer the fewest moving parts. Each feature lives in exactly one function family. Details: `docs/03-architecture-netlify.md` (update its Supabase sections to this decision).

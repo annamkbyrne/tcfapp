@@ -12,6 +12,11 @@ This **replaces** the PRD's Supabase backend (Auth, Postgres, Edge Functions) an
 - In-app AI (Matcher, Writer, funding assistant, Scorecard email copy) runs in **Netlify Functions**, the same way as the Agent Console.
 - The PRD's magic-link sign-in has no backend yet. The **software-architect** owns this open question: whether to drop accounts for v1 (keep the Scorecard and waitlist only), or sign in through Functions with an email-sending API. An email API is a third-party service, not a server you run, so it is still within the decision. Record the choice in `SPEC.md` before any build work on accounts.
 - The architect updates doc 03 to match this decision as their first task.
+- Pending evaluation, not a decision: the founder may restrict access later, possibly with Supabase. `software-architect` and `security-engineer` evaluate it against Netlify-native options before anything is added ([decisions](decisions.md)).
+
+## How the experts decide
+
+The PRD and the V3 landing page are guides to brand, audience, voice, look and feel, and intent, not a spec. Founder decisions in [`decisions.md`](decisions.md) outrank the PRD. Each expert researches their area and decides; departures from the PRD carry a reason and a source in the Handoff, and `product-lead` arbitrates scope. The hard rules stay non-negotiable because they protect founders.
 
 ## Model aliases used below
 
@@ -23,7 +28,7 @@ Rows 1–11 are the roles you required. Rows 12–15 come from the PRD's own age
 
 | # | Agent (file name) | Persona | Model | One-line job |
 |---|---|---|---|---|
-| 1 | `orchestrator` | **Josephine** | opus | Runs the team: turns your goals into tasks, assigns them to the right agent, sequences handoffs, and stops anything that breaks a PRD hard rule or the architecture decision |
+| 1 | `orchestrator` | **Josephine** | opus | Runs the team: turns your goals into tasks, assigns them to the right agent, sequences handoffs, and stops anything that breaks a hard rule or the architecture decision |
 | 2 | `agent-architect` (meta agent) | **Ada** | opus | Writes, tests and improves the other agents' definitions (prompts, tools, models, path permissions), using their transcripts and failures |
 | 3 | `software-architect` | **Mireille** | opus | Owns the system design (static Vite build, Functions, Blobs schema, module boundaries) and keeps `SPEC.md` and doc 03 the single source of technical truth |
 | 4 | `api-integration-engineer` | **Nadia** | sonnet | Builds and maintains every third-party API client the Functions call: the Claude API for in-app agents (Matcher, Writer, assistant), the GitHub REST API client, and any future API such as email. **No OpenAI API is used** in this project; if one is ever added, this agent owns it |
@@ -34,10 +39,10 @@ Rows 1–11 are the roles you required. Rows 12–15 come from the PRD's own age
 | 9 | `ux-designer-apple-hig` | **Wren** | sonnet | Designs the flows and interaction model following Apple's Human Interface Guidelines: navigation, Scorecard flow, onboarding, forms, errors, empty states, gestures with non-drag alternatives |
 | 10 | `qa-engineer` | **Tess** | sonnet | Owns testing: unit, function, end-to-end, axe accessibility scans, device and screen-reader passes, Lighthouse, and the release gate. Can block a deploy |
 | 11 | `netlify-engineer` | **Nettie** | sonnet | Owns the platform: `netlify.toml`, builds, deploy previews, env vars, Blobs stores, function config (streaming, background, scheduled), rate-limit rules, redirects and headers, rollbacks |
-| 12 | `product-lead` *(PRD)* | **Rose** | sonnet | Owns scope and priorities against the PRD (Part VII wins), writes acceptance criteria, and keeps the demo honest (SAMPLE labels, no guarantees) |
+| 12 | `product-lead` *(PRD)* | **Rose** | sonnet | Owns scope and priorities, arbitrates when an expert's research departs from the PRD, writes acceptance criteria, and keeps the demo honest (SAMPLE labels, no guarantees) |
 | 13 | `frontend-builder` *(PRD "Builder")* | **Bea** | sonnet | Builds the React/Vite screens and components from Wren's flows and Sable's specs, using DaisyUI themes and the copy files |
 | 14 | `content-curator` *(PRD)* | **Vera** | sonnet | Researches and maintains funding resources and every statistic, with a source and a verified date, and flags scams (fees for grants) and race-based eligibility |
-| 15 | `copywriter` *(PRD "Writer")* | **Zora** | sonnet | Writes all product copy in the Fanm voice in `/src/lib/copy/`, plus microcopy, errors and emails, following the PRD's content rules |
+| 15 | `copywriter` *(PRD "Writer")* | **Zora** | sonnet | Writes all product copy in the Fanm voice in `/src/lib/copy/`, plus microcopy, errors and emails, following the hard rules |
 
 ### Personality lines (for the Console's agent list)
 
@@ -70,7 +75,7 @@ Each skill is something an agent's definition must cover (instructions, referenc
 | Skill | What it covers | Lead | Also |
 |---|---|---|---|
 | Task planning and delegation | Breaking goals into tasks, assigning owners, tracking handoffs | orchestrator | product-lead, agent-architect |
-| PRD interpretation and hard rules | Part VII is the source of truth; SAMPLE labels, no guaranteed funding, no "first/only", eligibility never by race, no payments in the demo | product-lead | orchestrator, copywriter, content-curator, qa-engineer, ui-designer-apple-liquid-glass, ux-designer-apple-hig |
+| PRD interpretation and hard rules | PRD and V3 page are guides, `docs/decisions.md` outranks them, departures carry a reason and source; non-negotiable hard rules: SAMPLE labels, no guaranteed funding, no "first/only", eligibility never by race, no payments in the demo | product-lead | orchestrator, copywriter, content-curator, qa-engineer, ui-designer-apple-liquid-glass, ux-designer-apple-hig |
 | Acceptance criteria and definition of done | Testable criteria for each task | product-lead | qa-engineer, orchestrator |
 | Agent definition authoring | `.claude/agents/*.md` frontmatter (name, description, model, personality), system prompts, tool lists, path permissions | agent-architect | orchestrator |
 | Agent evaluation and improvement | Test prompts per agent, reviewing transcripts, fixing failure modes, picking cheaper models where they're good enough | agent-architect | qa-engineer, orchestrator |
@@ -116,7 +121,7 @@ Each skill is something an agent's definition must cover (instructions, referenc
 | Least-privilege tokens and path allow-lists | Fine-grained PAT for one repo with Contents only; allow/deny paths enforced at proposal and approval | security-engineer | agent-console-engineer, agent-architect |
 | LLM security (OWASP LLM Top 10 2025) | Prompt injection, excessive agency, output handling, unbounded consumption | security-engineer | agent-console-engineer, api-integration-engineer, agent-architect |
 | Web security headers and CSP | CSP, HSTS, frame-ancestors, `noindex` on the Console | security-engineer | netlify-engineer, pwa-engineer |
-| Privacy and data minimisation | Store only what the PRD needs, consent copy, deletion on request | security-engineer | software-architect, product-lead, copywriter |
+| Privacy and data minimisation | Store only what the product needs, consent copy, deletion on request | security-engineer | software-architect, product-lead, copywriter |
 
 ### Mobile and PWA
 

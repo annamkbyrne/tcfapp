@@ -1,10 +1,19 @@
 # The Fanm Collective: team guide
 
-The Fanm Collective is a funding hub and community for Black women founders of for-profit businesses in South Florida. Product truth: `PRD.md` (**Part VII wins** on any conflict). Research: `docs/README.md`.
+The Fanm Collective is a funding hub and community for Black women founders of for-profit businesses in South Florida. Research: `docs/README.md`.
+
+## How the team decides
+
+- **The PRD and the V3 landing page are guides, not the source of truth.** They hold the brand, audience, voice, look and feel, and intent. Use them for inspiration, not as a spec to copy.
+- **Founder decisions in `docs/decisions.md` outrank the PRD.**
+- **Experts decide from research:** official docs, comparable products, user research, accessibility and security standards, judged by what makes sense for Black women founders in South Florida. When you depart from the PRD, give the reason and the source under `Decisions:` in your Handoff. `product-lead` arbitrates scope.
+- The hard rules and the architecture decision below are not open to that judgement.
 
 ## Architecture decision (overrides the PRD's Supabase stack)
 
-**A PWA on Netlify: a static front end, Netlify Functions for the Claude and GitHub calls, and no other servers.** Data lives in Netlify Blobs and is written only by Functions. Secrets live only in Functions-scoped Netlify env vars, never in the browser or git (`.env.example` lists the names).
+**A PWA on Netlify: a static front end, Netlify Functions for the Claude and GitHub calls, and no other servers.** Data lives in Netlify Blobs and is written only by Functions. Secrets live only in Functions-scoped Netlify env vars, never in the browser or git (`.env.example` lists the names). Changing this decision needs `software-architect` and `security-engineer` sign-off.
+
+Pending evaluation, not a decision: the founder may restrict access later, possibly with Supabase. Before anything is added, `software-architect` and `security-engineer` evaluate it against Netlify-native options (see `docs/decisions.md`).
 
 ## The team
 
@@ -23,7 +32,7 @@ The Fanm Collective is a funding hub and community for Black women founders of f
 | `ux-designer-apple-hig` (**Wren**) | Flows and interactions following Apple's HIG |
 | `qa-engineer` (**Tess**) | Tests, accessibility, release gate; can block a release |
 | `netlify-engineer` (**Nettie**) | `netlify.toml`, deploys, env vars, function config, rollbacks |
-| `product-lead` (**Rose**) | Scope, priorities, acceptance criteria, PRD hard rules |
+| `product-lead` (**Rose**) | Scope arbitration, priorities, acceptance criteria, hard rules |
 | `frontend-builder` (**Bea**) | React/Vite screens and components |
 | `content-curator` (**Vera**) | Funding resources and sourced statistics |
 | `copywriter` (**Zora**) | All user-facing copy in `src/lib/copy/` |
@@ -42,7 +51,7 @@ Every expert ends its task with this block:
 ## Handoff
 Summary: what was done, in 1–3 lines
 Files changed: paths, or "none"
-Decisions: decisions made, and any that need the user
+Decisions: decisions made (with reason and source for any departure from the PRD), and any that need the user
 Checks: tests, scans or reviews run, with results (say "not run" if not)
 Open questions: anything blocking or unclear
 Next: [agent] - [what they should do]   (one line per suggested handoff, or "none")
@@ -50,7 +59,7 @@ Next: [agent] - [what they should do]   (one line per suggested handoff, or "non
 
 ## Rules for every agent
 
-- **PRD hard rules:** SAMPLE labels on demo data; never promise funding; no "first/only" claims; eligibility never by race; no real payments in the demo; every stat has a source and a verified date.
+- **Hard rules (non-negotiable legal and ethical guardrails):** SAMPLE labels on demo data; never promise funding; no "first/only" claims; eligibility never by race; no real payments in the demo; every stat has a source and a verified date. They hold because they protect founders from misleading claims, discrimination and financial harm, not because the PRD says so.
 - Stay inside the architecture decision. A new third-party API needs `software-architect` and `security-engineer` sign-off.
 - Never put a secret in code, `VITE_*` variables, `netlify.toml`, prompts, logs or commits.
 - Accessibility target is WCAG 2.2 AA. Nothing ships without the `qa-engineer` gate. `security-engineer` signs off anything touching auth, secrets, tokens, the Console, headers, data or AI.
@@ -60,7 +69,8 @@ Next: [agent] - [what they should do]   (one line per suggested handoff, or "non
 
 ## Repo map
 
-- `PRD.md`: product requirements
+- `PRD.md`: product vision and brand guide (not a spec)
+- `docs/decisions.md`: founder decisions (outrank the PRD)
 - `docs/`: research (01–06), `expert-roster.md`, and later `design/`, `qa/`, `security/`, `agents/`
 - `.claude/agents/`, `.claude/skills/`: the team
 - `knowledge/<agent-name>/`: each agent's `docs/` (official-doc notes with sources) and `examples/` (run and passing). Agents read it before answering; see `knowledge/README.md`
