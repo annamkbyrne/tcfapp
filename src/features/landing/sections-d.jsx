@@ -111,7 +111,7 @@ export function Closing() {
   const { openDemo } = useDemo();
   return (
     <Section id="closing" surface="forest" label="19" className="closing">
-      <p className="watermark wordmark" aria-hidden="true">{common.brand.wordmark}</p>
+      <p className="watermark wordmark" aria-hidden="true" data-text={common.brand.wordmark} />
       <p className="label">{C.eyebrow}</p>
       <h2 id="closing-h">{C.title} <span className="accent">{C.titleAccent}</span></h2>
       <p>{C.body}</p>

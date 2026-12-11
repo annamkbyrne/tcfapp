@@ -177,7 +177,7 @@ function Results({ h1, name, county, result, save, onRetry, onRetake }) {
   const R = copy.results;
   const { openDemo } = useDemo();
   const stage = copy.stages[result.stage] ?? copy.stages[stageFor(result.score).id];
-  const countyLabel = county ? copy.emailStep.counties[county] : '';
+  const countyLabel = county && county !== 'other' ? copy.emailStep.counties[county] : '';
   const greeting = name ? (countyLabel ? R.greetingCounty(name, countyLabel) : R.greeting(name)) : R.greetingNoName;
   const statusText = {
     idle: '', saving: common.loading.saving, saved: common.notices.savedOk,

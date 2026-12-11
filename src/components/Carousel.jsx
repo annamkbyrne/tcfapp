@@ -54,9 +54,9 @@ export function Carousel({ label, hint, items, renderItem, prevLabel, nextLabel,
 
   return (
     <div className={`carousel ${className}`.trim()} role="group" aria-roledescription="carousel" aria-label={label}>
-      <ul ref={track} className="carousel-track" tabIndex={0} aria-label={hint ? `${label}. ${hint}` : label} onKeyDown={onKeyDown}>
+      <div ref={track} role="group" className="carousel-track" tabIndex={0} aria-label={hint ? `${label}. ${hint}` : label} onKeyDown={onKeyDown}>
         {items.map((item, i) => (
-          <li
+          <div
             key={i}
             className="carousel-slide"
             role="group"
@@ -64,9 +64,9 @@ export function Carousel({ label, hint, items, renderItem, prevLabel, nextLabel,
             aria-label={slideLabel ? slideLabel(i, total) : position(i, total)}
           >
             {renderItem(item, i)}
-          </li>
+          </div>
         ))}
-      </ul>
+      </div>
       <div className="carousel-controls">
         <button type="button" className="btn btn-outline" aria-disabled={index === 0} onClick={press(index - 1)}>{prevLabel}</button>
         {dotLabel ? (

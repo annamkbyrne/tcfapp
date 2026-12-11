@@ -23,9 +23,9 @@ function NavLinks({ onNavigate }) {
 
 export function Wordmark() {
   return (
-    <Link to="/" className="brand" aria-label={common.brand.homeLinkLabel}>
-      <span className="wordmark brand-mark" aria-hidden="true">{common.brand.wordmark}</span>
-      <span className="accent brand-sub" aria-hidden="true">{common.brand.wordmarkSub.replace('The ', '')}</span>
+    <Link to="/" className="brand">
+      <span className="wordmark brand-mark">{common.brand.wordmark}</span>
+      <span className="accent brand-sub">{common.brand.wordmarkSub.replace('The ', '')}</span>
     </Link>
   );
 }

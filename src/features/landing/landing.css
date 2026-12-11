@@ -214,3 +214,14 @@ main:focus { outline: none; }
 .footer-cols h3 { margin-bottom: var(--space-2); font-size: var(--text-label-size); }
 .footer-cols a { display: inline-flex; align-items: center; min-height: var(--target); }
 @media (min-width: 48rem) { .footer-cols { grid-template-columns: repeat(4, 1fr); } }
+
+/* Centred hero: paragraphs carry a max-width, so centre the boxes too. */
+.hero p, .closing p { margin-inline: auto; }
+.hero .hero-strip { margin-inline: 0; }
+.tab .numeral { font-size: 1.5rem; vertical-align: middle; }
+
+/* Decorative watermark text lives in CSS so it is never read, and never scanned as text. */
+.watermark::before { content: attr(data-text); }
+/* Nested light surfaces inside dark sections must reset the secondary and label colours. */
+.surface-paper, .surface-bone { --text-secondary: var(--taupe); --text-label: var(--oxblood); --focus: var(--terracotta); }
+.carousel-track { display: flex; }
