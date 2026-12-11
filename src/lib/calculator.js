@@ -1,6 +1,7 @@
 // "Real cost of going it alone" calculator, PRD Part IV section 6. Pure functions, no React.
-// The market rates below are the PRD's assumptions. They have no citable source yet (content/stats.json
-// marks grant-size-range as "drop"), so the UI shows the "On your own" column only when that stat is live.
+// The writer and mastermind prices are the PRD's starting assumptions. They have no citable source
+// (content/stats.json marks grant-size-range as "drop"), so the UI presents them as editable assumptions,
+// never as market facts.
 export const GRANT_WRITER_PER_PROPOSAL = 3000;
 export const MASTERMIND_PER_MONTH = 275;
 export const MEMBER_ANNUAL = 249;
@@ -12,13 +13,15 @@ export const LIMITS = {
   mastermindMonths: { min: 0, max: 12, step: 1, def: 6 },
   searchHoursPerWeek: { min: 0, max: 15, step: 1, def: 4 },
   hourlyValue: { min: 0, max: 500, step: 5, def: 25 },
+  writerCost: { min: 0, max: 20000, step: 100, def: GRANT_WRITER_PER_PROPOSAL },
+  mastermindMonth: { min: 0, max: 2000, step: 25, def: MASTERMIND_PER_MONTH },
 };
 
 export const clamp = (n, { min, max }) => Math.min(max, Math.max(min, n));
 
-export function costOfGoingAlone({ applications, hireWriter, mastermindMonths, searchHoursPerWeek, hourlyValue }) {
-  const writerCost = hireWriter ? applications * GRANT_WRITER_PER_PROPOSAL : 0;
-  const mastermindCost = mastermindMonths * MASTERMIND_PER_MONTH;
+export function costOfGoingAlone({ applications, hireWriter, mastermindMonths, searchHoursPerWeek, hourlyValue, writerCost: perProposal = GRANT_WRITER_PER_PROPOSAL, mastermindMonth = MASTERMIND_PER_MONTH }) {
+  const writerCost = hireWriter ? applications * perProposal : 0;
+  const mastermindCost = mastermindMonths * mastermindMonth;
   const searchTimeValue = searchHoursPerWeek * 52 * hourlyValue;
   return { writerCost, mastermindCost, searchTimeValue, total: writerCost + mastermindCost };
 }

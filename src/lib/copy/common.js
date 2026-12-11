@@ -79,6 +79,7 @@ export const reserve = {
 // Notices that are not errors.
 export const notices = {
   noEmailSent: "Demo: no email is actually sent.",
+  // Newsletter only. The hero email goes to /scorecard and shows no demo note.
   emailNotSaved: "Demo: we don't save emails yet. Take the free score to get started.",
   savedOk: "Your score and county are saved. Your name and email stay on this device.",
   offlineBanner: "You're offline. You can still read this page and take the Scorecard.",
@@ -111,7 +112,6 @@ export const errors = {
 };
 
 export const links = {
-  privacy: "Privacy policy",
   terms: "Terms",
   guidelines: "Community guidelines",
   scamTipFtc: "How to spot a grant scam (FTC)",

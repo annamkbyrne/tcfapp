@@ -153,6 +153,7 @@ export function Footer() {
               <h3 className="label">{col.title}</h3>
               <ul className="plain-list">
                 {col.links.map((text, i) => {
+                  if (key === 'legal' && i === 0) return null; // no /privacy page in v1
                   if (key === 'inside') return <li key={text}><a href={`#${inside[i][0]}`} onClick={(e) => { e.preventDefault(); jumpTo(inside[i][0]); }}>{text}</a></li>;
                   if (key === 'collective' && collective[i] === 'partners-investors') return <li key={text}><a href="#partners-investors" onClick={(e) => { e.preventDefault(); jumpTo('partners-investors'); }}>{text}</a></li>;
                   const label = key === 'follow' ? F.socialLabel(text) : text;

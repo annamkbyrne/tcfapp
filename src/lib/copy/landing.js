@@ -42,15 +42,18 @@ export const s02Hero = {
   },
   wordmark: "FANM",
   wordmarkSub: "The Collective",
-  // PRD Part VII: "Everything you need to get funded. In one place. Period."
-  // Changed to "find funding": "get funded" reads as an outcome promise (PRD hard rule, FTC). Flagged for product-lead.
-  headline: "Everything you need to find funding.",
+  // PRD Part VII headline, restored (product-lead ruling B1) until the user rules.
+  // Fallback if the user rejects "get funded" as an outcome promise: "Everything you need to find funding."
+  // The lint allows this exact sentence only.
+  headline: "Everything you need to get funded.",
   headlineAccent: "in one place. period.",
   body: "Grants, loans and mentors in South Florida, matched to your business every Monday. A clear path to funding-ready. A circle of established founders who pass down what they know.",
   emailLabel: "Your email",
   emailPlaceholder: "you@yourbusiness.com",
+  // The button goes to /scorecard. The email is held in memory only and fills in the Scorecard email step.
+  emailHint: "Your email stays on this device. It fills in on the next screen.",
   cta: "Get my free matches",
-  microcopy: "Free to start · Every listing verified · Founding rate for 100 early members",
+  microcopy: "Free to start · No credit card · Founding rate for 100 early members",
   scorecardLink: "Take the free Funding-Ready Scorecard",
 };
 
@@ -62,7 +65,7 @@ export const s03AtAGlance = {
     count: "27", // SAMPLE count. Replace with the live count in the app.
     label: "South Florida opportunities",
     labelAccent: "this week",
-    meta: "Grants, loans and programs · Verified · SAMPLE count",
+    meta: "Grants, loans and programs · SAMPLE count",
     sampleNote: "SAMPLE count. The real number goes live in the app.",
   },
   clinic: {
@@ -115,7 +118,7 @@ export const s05SoundFamiliar = {
       "Local pitch night · Palm Beach",
     ],
     nextStep: "Your next step: gather your last two business tax returns.",
-    meta: "Each real listing shows its deadline and the date we last verified it.",
+    meta: "In the full app, each listing will show its deadline and when we last checked it.",
   },
   // Stats come from content/stats.json. Render the claim, the source link and the verified date by each one.
   // Ids match content/stats.json. grant-size-range has status "drop": the builder hides that tile.
@@ -129,7 +132,7 @@ export const s06HowItWorks = {
   title: "Three steps.",
   titleAccent: "zero guesswork.",
   body: "Most grant databases serve nonprofits. Fanm filters for for-profit businesses like yours, so you see programs you can apply for.",
-  aiLine: "AI does the searching and sorting. Real people verify every listing and review your package.",
+  aiLine: "In the full app, AI does the searching and sorting. Real people verify every listing and review your package.",
   cta: "Get my free matches",
   steps: [
     {
@@ -217,7 +220,7 @@ export const s09WhatYouGet = {
       numeral: "II",
       eyebrow: "The Feed",
       title: "Matched, not listed.",
-      body: "Filtered to your business type, county, stage and revenue. Every listing is Fanm Verified, and you never pay to apply.",
+      body: "Filtered to your business type, county, stage and revenue. In the full app, each listing carries a Fanm Verified mark, and you never pay to apply.",
     },
     {
       numeral: "III",
@@ -542,15 +545,17 @@ export const s15Calculator = {
 
 // 16. Why we built Fanm: the Letter (Blush) --------------------------------------------------------
 // The first paragraph starts with a drop cap: the builder takes the first letter of paragraphs[0].
+// THE FOUNDER MUST READ AND APPROVE THIS LETTER BEFORE IT SHIPS. It speaks in her voice, and Zora rebuilt it
+// from the V3 screenshot because the PRD does not hold its text.
 export const s16Letter = {
   eyebrow: "Why we built Fanm",
   title: "The money",
   titleAccent: "moved.",
   titleEnd: "We went and found it.",
   paragraphs: [
-    "She's building with less. The national lists she saved went stale, and the help that works costs more than a good month of revenue.",
-    "But the money didn't disappear. It moved into local loan funds, county programs, free advisors and corporate partners right here in Miami-Dade, Broward and Palm Beach. Real, current and scattered across a hundred places.",
-    "So we built a place that keeps it current and tells you what fits. Every Monday, matches made for you. Every week, one next step. And a circle of women who've already walked the road, passing down what they know.",
+    "She's building with less. The lists she saved went stale, and the help that works is hard to afford.",
+    "But the money didn't disappear. Much of it now comes through local loan funds, county programs, free advisors and corporate partners right here in Miami-Dade, Broward and Palm Beach. It's there, but it's scattered.",
+    "So we're building a place that gathers it and shows you what fits. One next step at a time. And a circle of women who've already walked the road, passing down what they know.",
   ],
   signature: "The Fanm Collective",
   joinCta: "Join the Collective",
@@ -564,22 +569,17 @@ export const s17Faq = {
   titleAccent: "anything.",
   // "+" icon is decoration. The summary text is the label.
   items: [
-    {
-      id: "only-black-women",
-      q: "Is Fanm only for Black women?",
-      // Counsel-approved wording is still pending (PRD Part V #8). Flagged for product-lead.
-      a: "Fanm is built for Black women founders and welcomes every founder who shares our values. No program here is restricted by race.",
-    },
+    // Order follows PRD Part VII section 2, row 17.
     {
       id: "just-ai",
       q: "Is Fanm just AI?",
-      a: "No. AI helps us search and sort. Real people verify every listing, and Givers and advisors review packages.",
+      a: "No. In the full app, AI helps us search and sort. Real people verify every listing, and Givers and advisors review packages.",
     },
     {
       id: "no-promise",
-      // PRD wording is "Does Fanm guarantee funding?". "promise" keeps the lint clean and means the same. Flagged.
-      q: "Does Fanm promise funding?",
-      a: "No. Fanm points you to real programs and helps you get ready. Lenders and funders make every decision, and nobody can promise you money.",
+      // PRD wording restored (product-lead ruling B2). The lint allows a question and a denial like this one.
+      q: "Does Fanm guarantee funding?",
+      a: "No. Fanm doesn't guarantee funding. It points you to real programs and helps you get ready. Lenders and funders make every decision.",
     },
     {
       id: "ai-answers",
@@ -587,9 +587,15 @@ export const s17Faq = {
       a: "It can make mistakes. It doesn't replace a lawyer, an accountant or a financial advisor. Check anything important with a person before you act on it.",
     },
     {
+      id: "only-black-women",
+      q: "Is Fanm only for Black women?",
+      // Counsel-approved wording is still pending (PRD Part V #8). Flagged for product-lead.
+      a: "Fanm is built for Black women founders and welcomes every founder who shares our values. No program here is restricted by race.",
+    },
+    {
       id: "listings",
       q: "How do you keep listings current?",
-      a: "Each listing shows the date we last verified it. A listing drops off when its deadline passes or after 60 days without a check. Never pay to apply for a grant. Real grants don't charge application fees.",
+      a: "In the full app, each listing shows the date we last verified it. A listing drops off when its deadline passes or after 60 days without a check. On this page, each statistic shows its source and the date we checked it. Never pay to apply for a grant. Real grants don't charge application fees.",
       linkLabel: "How to spot a grant scam (FTC)",
       linkHref: "https://consumer.ftc.gov/articles/government-grant-scams",
     },
@@ -695,7 +701,8 @@ export const s19Closing = {
   title: "You weren't meant to build",
   titleAccent: "alone.",
   // V3 added "then they're gone". Removed: it is false urgency (PRD hard rule).
-  body: "Join free and get your first matches Monday. The Founding rate is for 100 early members.",
+  // Removed "get your first matches Monday": v1 sends no matches.
+  body: "Join free and start with your score. The Founding rate is for 100 early members.",
   ctaPrimary: "Join free",
   ctaSecondary: "Become a founding Giver",
   trust: "Free to start · No credit card · Cancel anytime",
@@ -717,8 +724,10 @@ export const s20Footer = {
     inside: { title: "Inside", links: ["How it works", "What you get", "Pricing"] },
     collective: { title: "Collective", links: ["About", "Become a Giver", "Partners and investors"] },
     follow: { title: "Follow", links: ["Instagram", "LinkedIn", "TikTok"] },
-    legal: { title: "Legal", links: ["Privacy", "Terms", "Guidelines"] },
+    // No Privacy link: v1 has no privacy page. The inline line below says what is saved.
+    legal: { title: "Legal", links: ["Terms", "Guidelines"] },
   },
+  privacyNote: "The Scorecard saves only your score, stage and county. Your name and email stay on your device.",
   // Link text that makes sense alone, for screen readers.
   socialLabel: (network) => `Fanm on ${network}`,
   copyright: "© 2026 The Fanm Collective · Nobody handed you the map. We're handing it down.",

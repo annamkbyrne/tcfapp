@@ -20,6 +20,27 @@ test('"only" in an ordinary sentence is not a claim', () => {
   assert.deepEqual(lintCopy({ body: 'It only takes 3 minutes.' }), []);
 });
 
+const promiseFails = (copy) => lintCopy(copy).filter((r) => r.rule === 'no-funding-promise');
+
+test('exception (a): the exact PRD hero headline passes, a variation does not', () => {
+  assert.deepEqual(promiseFails({ h: 'Everything you need to get funded.' }), []);
+  assert.equal(promiseFails({ h: 'Everything you need to get funded fast.' }).length, 1);
+  assert.equal(promiseFails({ h: 'Join now and get funded.' }).length, 1);
+});
+
+test('exception (b): a sentence that denies a guarantee passes', () => {
+  assert.deepEqual(promiseFails({ q: 'Does Fanm guarantee funding?' }), []);
+  assert.deepEqual(promiseFails({ a: 'No. Fanm does not guarantee funding.' }), []);
+  assert.deepEqual(promiseFails({ a: "Fanm doesn't guarantee approval." }), []);
+  assert.deepEqual(promiseFails({ a: 'Nobody can promise you will get funded.' }), []);
+});
+
+test('a real promise still fails, even with a "no" after it or in another sentence', () => {
+  assert.equal(promiseFails({ a: 'Fanm guarantees approval, no problem.' }).length, 1);
+  assert.equal(promiseFails({ a: 'No fees. We guarantee funding.' }).length, 1);
+  assert.equal(promiseFails({ a: 'You will get funded, no problem.' }).length, 1);
+});
+
 test('function strings are linted with a sample value', () => {
   assert.equal(lintCopy({ demo: { card: (n) => `${n} matches` } })[0].rule, 'demo-needs-SAMPLE');
 });

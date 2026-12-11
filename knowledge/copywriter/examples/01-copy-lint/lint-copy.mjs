@@ -16,6 +16,28 @@ const WARN = [
 ];
 const MAX_WORDS = 25;
 
+// Outcome promises fail, with two exceptions (product-lead ruling, v1-acceptance section 14):
+//  (a) the exact PRD Part VII hero headline, and
+//  (b) a sentence that denies a guarantee: a negation comes BEFORE the phrase ("doesn't guarantee", "nobody can promise"),
+//      or it is a question that asks about it ("Does Fanm guarantee funding?").
+// A negation AFTER the phrase does not count ("You will get funded, no problem" still fails).
+const PROMISE_RE = FAIL.find(([rule]) => rule === 'no-funding-promise')[1];
+const PRD_HEADLINE = /^everything you need to get funded\.?$/i;
+const NEGATION = /\b(no|not|never|nobody|none|cannot)\b|n['’]t\b/i;
+const QUESTION = /^(does|do|will|can|is|are)\b[^?]*\?$/i;
+
+function promiseHit(text) {
+  for (const sentence of text.split(/(?<=[.!?])\s+/)) {
+    const s = sentence.trim();
+    if (PRD_HEADLINE.test(s) || QUESTION.test(s)) continue;
+    const m = PROMISE_RE.exec(s);
+    if (!m) continue;
+    if (NEGATION.test(s.slice(0, m.index))) continue;
+    return true;
+  }
+  return false;
+}
+
 function* walk(node, path = []) {
   if (typeof node === 'string') yield [path.join('.'), node];
   else if (typeof node === 'function') yield [path.join('.'), node('SAMPLE_VALUE')];
@@ -26,7 +48,9 @@ export function lintCopy(copy) {
   const out = [];
   for (const [path, text] of walk(copy)) {
     const add = (level, rule) => out.push({ level, path, rule, text });
-    for (const [rule, re] of FAIL) if (re.test(text)) add('fail', rule);
+    for (const [rule, re] of FAIL) {
+      if (rule === 'no-funding-promise' ? promiseHit(text) : re.test(text)) add('fail', rule);
+    }
     for (const [rule, re] of WARN) if (re.test(text)) add('warn', rule);
     // HIG: never "we" in errors or system messages.
     if (/(^|\.)errors?\./.test(path) && /\bwe(['’](re|ve|ll))?\b/i.test(text)) add('fail', 'no-we-in-errors');

@@ -7,6 +7,9 @@ describe('calculator', () => {
   it('on your own, with the PRD defaults', () => {
     expect(costOfGoingAlone(base)).toEqual({ writerCost: 6000, mastermindCost: 1650, searchTimeValue: 5200, total: 7650 });
   });
+  it('the writer and mastermind prices are editable assumptions', () => {
+    expect(costOfGoingAlone({ ...base, writerCost: 1000, mastermindMonth: 100 })).toMatchObject({ writerCost: 2000, mastermindCost: 600, total: 2600 });
+  });
   it('inside Fanm: Circle months when she wants a mastermind, with grant writing at $750', () => {
     expect(costInsideFanm(base)).toEqual({ membership: 894, grantWriting: 1500, total: 2394 });
   });
