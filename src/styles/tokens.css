@@ -1,0 +1,118 @@
+/*
+ * Fanm design tokens (PRD Part VII §1). Components use tokens, never raw hex.
+ * v1 ships one theme, "fanm-light". A dark theme is deferred: it is not AA-checked.
+ * Every colour pair used is listed with its ratio in docs/design/visual/v1.md.
+ */
+:root {
+  color-scheme: light;
+
+  /* Palette (raw). Use the semantic tokens below in components. */
+  --paper: #F4EEE4;
+  --ink: #161412;
+  --terracotta: #B5552F;
+  --terracotta-hover: #9E4724; /* white text 6.21:1 */
+  --forest: #1E3A2B;
+  --bone: #E8DFD0;
+  --blush: #E9C6B1;
+  --oxblood: #7A2E2A;
+  --cocoa: #4A2C22;
+  --taupe: #5E574F;
+  --tonal-green: #2D5641;
+  --ochre: #C8913A;
+  --white: #FFFFFF;
+  --ink-soft: #3A332E;  /* body copy on Paper, Bone and Blush */
+  --mist: #BDB2A4;      /* secondary text on Ink, Cocoa and Forest (never on Oxblood: 4.47) */
+
+  /* Semantic colour */
+  --bg: var(--paper);
+  --text: var(--ink);
+  --text-secondary: var(--taupe);   /* Paper and Bone only. NOT on Blush (4.46) or on glass */
+  --text-label: var(--oxblood);     /* small labels on Paper, Bone, Blush */
+  --action: var(--terracotta);
+  --action-hover: var(--terracotta-hover);
+  --on-action: var(--white);        /* white, never cream, on Terracotta */
+  --rule: rgb(22 20 18 / 0.18);     /* decorative 1px rule */
+  --rule-strong: var(--ink);        /* control borders (3:1 needed; Ink is 15.9) */
+  --focus: var(--terracotta);       /* surfaces switch this; see components.css */
+
+  /* Type */
+  --font-ui: 'Jost', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'DM Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --font-logo: 'Bodoni Moda', 'Didot', Georgia, serif;   /* wordmark, drop cap, big numerals only */
+  --font-accent: 'Playfair Display', Georgia, serif;     /* italic accents and quotes only */
+
+  /* Type scale in rem (browser zoom and 200% text work). 1rem = 16px. */
+  --text-body: 1.0625rem;    /* 17px body floor */
+  --text-body-lg: 1.1875rem; /* 19px lead paragraphs */
+  --text-label-size: 0.8125rem; /* 13px DM Mono labels */
+  --text-min: 0.75rem;       /* 12px absolute floor: sources, fine print */
+  --text-h3: 1.25rem;
+  --text-h2: clamp(1.75rem, 1.2rem + 2.4vw, 3rem);
+  --text-h1: clamp(2.25rem, 1.4rem + 3.6vw, 4rem);
+  --text-wordmark: clamp(3.5rem, 2rem + 6vw, 6.25rem); /* 56px mobile, 100px max */
+  --lh-body: 1.6;
+  --lh-heading: 1.1;
+  --tracking-label: 0.12em;
+  --tracking-heading: 0.01em;
+
+  /* Spacing (4px base) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --space-section: clamp(3.5rem, 2rem + 6vw, 6.5rem);
+  --gutter: clamp(1.25rem, 0.5rem + 3vw, 2.5rem);
+  --measure: 38rem;          /* reading width */
+  --page-max: 72rem;
+
+  /* Shape: square corners, 1px rules, no shadows (Part VII). */
+  --radius: 0;
+  --border: 1px;
+  --target: 2.75rem;         /* 44px touch target */
+  --target-min: 1.5rem;      /* 24px WCAG 2.5.8 floor (slider dots) */
+
+  /* Layout chrome. Header and bar heights drive scroll-padding (WCAG 2.4.11). */
+  --header-h: 4.25rem;
+  --bar-h: 4.5rem;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+
+  /* Glass tokens (see glass.css). Alphas are measured, not guessed. */
+  --glass-blur: blur(16px) saturate(140%);
+  --glass-paper-a: 0.82;   /* header: Ink 10.48, Oxblood 5.32 worst case */
+  --glass-sheet-a: 0.92;   /* dialogs: Taupe 5.16 worst case */
+  --glass-forest-a: 0.88;  /* mobile bar: Paper text 7.38 worst case */
+  --glass-paper: rgb(244 238 228 / var(--glass-paper-a));
+  --glass-sheet: rgb(244 238 228 / var(--glass-sheet-a));
+  --glass-forest: rgb(30 58 43 / var(--glass-forest-a));
+  --glass-edge-light: rgb(22 20 18 / 0.18);
+  --glass-edge-dark: rgb(244 238 228 / 0.28);
+  --scrim: rgb(22 20 18 / 0.55);
+
+  /* Motion: transform and opacity only. */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --dur-fast: 150ms;
+  --dur: 220ms;
+  --dur-slow: 300ms;
+
+  /* Layers */
+  --z-bar: 40;
+  --z-header: 50;
+  --z-scrim: 80;
+  --z-dialog: 90;
+  --z-toast: 100;
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --text-secondary: var(--ink-soft);
+    --rule: var(--ink);
+  }
+}

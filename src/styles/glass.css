@@ -1,0 +1,81 @@
+/*
+ * Glass: only for controls that float over scrolling content.
+ * Allowed: .glass-header, .glass-bar (mobile "Join free"), .glass-sheet (dialogs, menus), toasts.
+ * Never on sections, cards, pricing, stats, the hero or reading text. No glass on glass.
+ * Max two glass surfaces visible at once (header + bar). Square corners, 1px rules, no shadow.
+ *
+ * Order: 1 solid fallback, 2 glass inside @supports, 3 solid for people who ask
+ * (prefers-reduced-transparency, prefers-contrast: more, html[data-surfaces="solid"]).
+ * Safari ignores prefers-reduced-transparency, hence the extra two switches.
+ * Worst-case contrast for each tint is in docs/design/visual/v1.md.
+ */
+.glass-header, .glass-bar, .glass-sheet {
+  border-radius: var(--radius);
+  color: var(--ink);
+}
+
+/* 1. Solid fallbacks */
+.glass-header { background: var(--paper); border-bottom: var(--border) solid var(--glass-edge-light); }
+.glass-sheet  { background: var(--paper); border: var(--border) solid var(--ink); }
+.glass-bar    { background: var(--forest); color: var(--paper); border-top: var(--border) solid var(--glass-edge-dark); }
+
+/* 2. Glass where supported */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-header { background: var(--glass-paper);  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+  .glass-sheet  { background: var(--glass-sheet);  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+  .glass-bar    { background: var(--glass-forest); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+}
+
+/* 3. Solid on request */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass-header { background: var(--paper);  -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .glass-sheet  { background: var(--paper);  -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .glass-bar    { background: var(--forest); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+:root[data-surfaces="solid"] .glass-header { background: var(--paper);  -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root[data-surfaces="solid"] .glass-sheet  { background: var(--paper);  -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root[data-surfaces="solid"] .glass-bar    { background: var(--forest); -webkit-backdrop-filter: none; backdrop-filter: none; }
+@media (prefers-contrast: more) {
+  .glass-header, .glass-sheet { border-color: var(--ink); }
+  .glass-bar { border-color: var(--paper); }
+}
+
+/* Placement. backdrop-filter makes a containing block: never nest position:fixed children inside. */
+.glass-header {
+  position: sticky; top: 0; z-index: var(--z-header);
+  min-height: calc(var(--header-h) + var(--safe-top));
+  padding-top: var(--safe-top);
+  padding-left: max(var(--gutter), var(--safe-left));
+  padding-right: max(var(--gutter), var(--safe-right));
+}
+.glass-bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-bar);
+  min-height: calc(var(--bar-h) + var(--safe-bottom));
+  padding: var(--space-3) max(var(--gutter), var(--safe-right)) calc(var(--space-3) + var(--safe-bottom)) max(var(--gutter), var(--safe-left));
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-4);
+  transition: transform var(--dur) var(--ease-out), opacity var(--dur) var(--ease-out);
+}
+.glass-bar[data-hidden="true"] { transform: translateY(100%); opacity: 0; visibility: hidden; }
+@media (min-width: 48rem) { .glass-bar { display: none; } } /* mobile only */
+
+/* Dialog: scrim sits behind the sheet. The sheet is the only glass in view with the header dimmed. */
+.scrim { position: fixed; inset: 0; z-index: var(--z-scrim); background: var(--scrim); }
+.glass-sheet {
+  position: fixed; z-index: var(--z-dialog);
+  left: 50%; top: 50%; translate: -50% -50%;
+  width: min(32rem, calc(100% - 2 * var(--space-4)));
+  max-height: calc(100dvh - 2 * var(--space-4));
+  overflow: auto; padding: var(--space-5);
+  animation: sheet-in var(--dur) var(--ease-out);
+}
+@keyframes sheet-in { from { opacity: 0; transform: translateY(0.75rem) scale(0.98); } to { opacity: 1; transform: none; } }
+
+/* 4. Reduced motion: fades only. */
+@media (prefers-reduced-motion: reduce) {
+  .glass-bar { transition: opacity var(--dur-fast) linear; transform: none !important; }
+  .glass-sheet { animation: sheet-fade var(--dur-fast) linear; }
+}
+@keyframes sheet-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* Toast: same material as a sheet, but docked low and auto-width (see .toast in components.css). */
+.glass-sheet.toast { top: auto; left: 50%; translate: -50% 0; width: auto; padding: var(--space-3) var(--space-4); overflow: visible; }

@@ -1,0 +1,25 @@
+/*
+ * Self-hosted fonts (PRD Part VII §1). Imported from @fontsource packages, so Vite
+ * bundles the woff2 files into /assets: no request to fonts.gstatic.com, works offline.
+ * Latin subset only; font-display: swap is set by Fontsource.
+ *
+ * Licences: all four families are SIL Open Font License 1.1 (OFL). Keep each
+ * package's LICENSE with the build (the builder copies node_modules/@fontsource/*\/LICENSE
+ * into public/fonts-LICENSE.txt or lists them on a /licences page).
+ *   Jost             (c) The Jost Project Authors, OFL 1.1
+ *   DM Mono          (c) The DM Mono Project Authors, OFL 1.1
+ *   Bodoni Moda      (c) The Bodoni Moda Project Authors, OFL 1.1
+ *   Playfair Display (c) The Playfair Project Authors, OFL 1.1
+ *
+ * Preload at most two files from index.html: Jost 400 and Jost 500 (latin woff2).
+ */
+@import '@fontsource/jost/latin-400.css';
+@import '@fontsource/jost/latin-500.css';
+@import '@fontsource/jost/latin-600.css';
+@import '@fontsource/dm-mono/latin-400.css';
+@import '@fontsource/dm-mono/latin-500.css';
+@import '@fontsource/bodoni-moda/latin-400.css';
+@import '@fontsource/bodoni-moda/latin-500.css';
+/* Both Playfair italic files V3 uses (400 and 500); V3 fetched these from Google at runtime. */
+@import '@fontsource/playfair-display/latin-400-italic.css';
+@import '@fontsource/playfair-display/latin-500-italic.css';

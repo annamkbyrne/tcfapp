@@ -1,0 +1,67 @@
+/* Shared interactive styles: focus, buttons, fields, dots, progress. Tokens only. */
+
+/* Focus ring: 2px, 3px offset, on every interactive element. Terracotta on light surfaces
+   (4.23 Paper, 3.69 Bone, 3.06 Blush); Paper on dark ones (>= 4.23). Set by .surface-*. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+:where(a, button, input, select, textarea, summary, [tabindex]):focus:not(:focus-visible) { outline: none; }
+/* Glass bar is Forest: Paper ring. Header and sheets are Paper: Terracotta ring. */
+.glass-bar { --focus: var(--paper); }
+@media (forced-colors: active) { :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline-color: Highlight; } }
+
+/* Buttons: 44px target, square, 1px border. One primary per screen. */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  min-height: var(--target); min-width: var(--target); padding: var(--space-2) var(--space-5);
+  border: var(--border) solid transparent; border-radius: var(--radius);
+  font-family: var(--font-ui); font-weight: 600; font-size: 0.9375rem; line-height: 1.2;
+  letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; text-align: center;
+  cursor: pointer; transition: background-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: var(--action); color: var(--on-action); }                 /* white on Terracotta 4.88 */
+.btn-primary:hover { background: var(--action-hover); }                              /* white 6.21 */
+.btn-dark { background: var(--ink); color: var(--paper); }                           /* 15.92 */
+.btn-dark:hover { background: var(--ink-soft); }
+.btn-light { background: var(--paper); color: var(--ink); }                          /* 15.92; for dark and Terracotta surfaces */
+.btn-light:hover { background: var(--bone); }
+.btn-outline { background: transparent; color: inherit; border-color: currentColor; }
+.btn-outline:hover { background: rgb(22 20 18 / 0.08); }
+.surface-cocoa .btn-outline:hover, .surface-ink .btn-outline:hover, .surface-forest .btn-outline:hover,
+.surface-oxblood .btn-outline:hover, .surface-terracotta .btn-outline:hover { background: rgb(244 238 228 / 0.12); }
+/* On the Forest glass bar, the Terracotta button gets a Paper 1px edge: Terracotta vs Forest alone is 2.54. */
+.glass-bar .btn-primary { border-color: var(--paper); }
+.btn:disabled, .btn[aria-disabled="true"] {
+  background: var(--bone); color: var(--taupe); border-color: var(--taupe); cursor: not-allowed; transform: none; /* Taupe on Bone 5.38 */
+}
+.btn-icon { padding: 0; width: var(--target); }
+
+/* Fields */
+.field { display: grid; gap: var(--space-2); }
+.field label { font-weight: 500; }
+.input {
+  min-height: var(--target); width: 100%; padding: var(--space-2) var(--space-3);
+  background: var(--white); color: var(--ink);
+  border: var(--border) solid var(--taupe);   /* Taupe 6.16 on Paper, 5.38 on Bone: field boundary >= 3:1 */
+  border-radius: var(--radius); font-size: var(--text-body);
+}
+.input::placeholder { color: var(--taupe); opacity: 1; }
+.input[aria-invalid="true"] { border-color: var(--oxblood); border-width: 2px; }
+.field-error { display: flex; gap: var(--space-2); color: var(--oxblood); font-weight: 500; margin: 0; } /* Oxblood on Paper 8.08, on Bone 7.06; prefix with an icon or the word "Error" */
+.surface-cocoa .field-error, .surface-ink .field-error, .surface-forest .field-error { color: var(--blush); }
+
+/* Slider dots: visible dot 12px inside a 24x24 hit area (WCAG 2.5.8). */
+.dot { position: relative; width: var(--target-min); height: var(--target-min); padding: 0; border: 0; background: transparent; cursor: pointer; }
+.dot::before { content: ''; position: absolute; inset: 6px; border: var(--border) solid currentColor; border-radius: 50%; }
+.dot[aria-current="true"]::before, .dot[aria-selected="true"]::before { background: currentColor; }
+
+/* Progress (Scorecard): Forest fill on Bone, 1px Ink frame. Fill vs track is 8.6+, frame carries the 3:1 boundary. */
+.progress { height: 0.5rem; background: var(--bone); border: var(--border) solid var(--ink); }
+.progress > span { display: block; height: 100%; width: 100%; background: var(--forest); transform-origin: left; transform: scaleX(var(--value, 0)); transition: transform var(--dur) var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { .progress > span { transition: none; } }
+
+/* Toast: glass over content, bottom, above the mobile bar. Announce with role="status". */
+.toast { position: fixed; left: 50%; translate: -50% 0; bottom: calc(var(--bar-h) + var(--safe-bottom) + var(--space-4)); z-index: var(--z-toast); max-width: min(30rem, calc(100% - 2rem)); padding: var(--space-3) var(--space-4); }
+@media (min-width: 48rem) { .toast { bottom: calc(var(--safe-bottom) + var(--space-5)); } }

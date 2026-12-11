@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "checked_date": "2026-12-11",
+  "checked_by": "content-curator (Vera)",
+  "rule": "Render only records with status \"live\". Records with status \"drop\" must not appear in the app. A live statistic needs a source_url and a verified_date. The one exception is demo-3-counties, which is Fanm's own scope, not a statistic.",
+  "stats": [
+    {
+      "id": "founders-one-in-six",
+      "alias_ids": [],
+      "section": 5,
+      "status": "drop",
+      "value": "1/6",
+      "claim": "Average revenue of Black women-owned businesses compared with all women-owned businesses",
+      "source_name": "Brookings",
+      "source_url": "https://www.brookings.edu/articles/capital-connections-and-contracts-for-black-women-entrepreneurs/",
+      "published_date": null,
+      "verified_date": null,
+      "quote": null,
+      "drop_reason": "Not verified. www.brookings.edu is blocked in this session, so I could not open the page or copy the exact line. A web-search summary says the article puts Black women's average business revenue at roughly a sixth of the average for all women-owned businesses, but a search summary is not the page. Also confirm the data year and whether the page says \"one-sixth\" or gives dollar figures.",
+      "notes": "Strong lead. Re-verify by opening the URL, copy the sentence and the data year, set status to live. Describes a group; never use it to decide eligibility."
+    },
+    {
+      "id": "grant-size-range",
+      "alias_ids": [],
+      "section": 5,
+      "status": "drop",
+      "value": "$1,500-$5,000",
+      "claim": "Typical cost of one grant proposal from a professional writer",
+      "source_name": "\"Fanm competitive brief and market rates\" (PRD) / \"market rates\" (V3 page)",
+      "source_url": null,
+      "published_date": null,
+      "verified_date": null,
+      "quote": null,
+      "drop_reason": "No citable source. \"Market rates\" and an internal brief are not primary sources. The PRD also gives a different range elsewhere ($1,500 to $10,000, persona section), so the figure is not consistent. Do not show it as a sourced stat.",
+      "notes": "To restore it, find a primary or published rate survey (for example a grant-professionals association survey), copy the line, and use its own range. Alternative for copy: Fanm's own member prices ($750 standard, $1,500 complex) are Fanm prices, not a market stat, and can be shown as pricing."
+    },
+    {
+      "id": "black-women-employer-share",
+      "alias_ids": ["black-women-vc-share"],
+      "section": 5,
+      "status": "drop",
+      "value": "3.1%",
+      "claim": "Share of Black women-owned businesses that have employees",
+      "source_name": "Brookings",
+      "source_url": "https://www.brookings.edu/articles/capital-connections-and-contracts-for-black-women-entrepreneurs/",
+      "published_date": null,
+      "verified_date": null,
+      "quote": null,
+      "drop_reason": "Not verified. www.brookings.edu is blocked in this session. A web-search summary says the article reports about 3.1% of Black women-owned businesses have employees (versus 8.6% of all women-owned businesses, citing 2023 Census Bureau data), but I could not copy the exact line or the data year from the page.",
+      "notes": "ID NOTE: copy was told to use the id black-women-vc-share for this slot. This figure is about employer share, not venture capital, so the real id is black-women-employer-share and the old id is kept as an alias. No venture-capital figure appears on the V3 page and none is verified. Do not label this stat as VC."
+    },
+    {
+      "id": "miami-dade-black-owned-firms",
+      "alias_ids": [],
+      "section": 18,
+      "status": "drop",
+      "value": "51,285",
+      "claim": "Black-owned firms in Miami-Dade County",
+      "source_name": "Miami-Dade County (Office of Economic Advocacy Trust, Black-owned business page)",
+      "source_url": "https://www.miamidade.gov/global/government/trusts/economicadvocacy/black-owned-business.page",
+      "published_date": null,
+      "verified_date": null,
+      "quote": null,
+      "drop_reason": "Not verified. www.miamidade.gov is blocked in this session. A web-search summary says the county page says Black-owned firms are 51,285 of 468,185 business firms (10.95 percent), and the same numbers appear in 2022 and 2024 county documents. I could not open the page, copy the line or find the data year.",
+      "notes": "Strong lead. The count likely comes from older Census data, so state the data year in the claim once found. Do not compare it with the county's other figure (1,902 of 74,627 registered small businesses, 2019): different base."
+    },
+    {
+      "id": "miami-dade-black-women-owned-estimate",
+      "alias_ids": [],
+      "section": 18,
+      "status": "drop",
+      "value": "25,000+",
+      "claim": "Estimated Black women-owned businesses in Miami-Dade",
+      "source_name": "Fanm estimate",
+      "source_url": null,
+      "published_date": null,
+      "verified_date": null,
+      "quote": null,
+      "drop_reason": "An internal estimate with no method or source. Every stat needs a source link and a verified date, and there is nothing to link. The PRD says to label it an estimate, but a labelled estimate with no basis is still unsourced.",
+      "notes": "To restore it, derive it from a primary source (for example Census Annual Business Survey or the county's firm count) and publish the method. Until then, leave it out. The 51,285 figure above is the sourced alternative once verified."
+    },
+    {
+      "id": "miami-black-employer-firms-gained",
+      "alias_ids": [],
+      "section": 18,
+      "status": "drop",
+      "value": "~4,700",
+      "claim": "Black-owned employer businesses Miami gained, 2017-2023",
+      "source_name": "Brookings",
+      "source_url": "https://www.brookings.edu/articles/black-employers-are-reaching-new-heights",
+      "published_date": null,
+      "verified_date": null,
+      "quote": null,
+      "drop_reason": "Not verified. www.brookings.edu is blocked in this session. A web-search summary says Brookings reports Miami gained roughly 4,700 Black-owned employer businesses from 2017 to 2023, behind Atlanta (about 6,000). I could not copy the line from the page. One news piece citing the same study gave a different South Florida figure (3,972), so confirm which metro definition the 4,700 uses.",
+      "notes": "Strong lead. Check the exact metro name (Miami metro vs South Florida) and use the page's own wording. Copy must say \"employer\" firms, not all Black-owned firms."
+    },
+    {
+      "id": "federal-programs-cut-2026",
+      "alias_ids": [],
+      "section": 5,
+      "status": "drop",
+      "value": "Shrinking",
+      "claim": "Federal programs for small and disadvantaged businesses were sharply cut back in 2026",
+      "source_name": "OpenGrants",
+      "source_url": null,
+      "published_date": null,
+      "verified_date": null,
+      "quote": null,
+      "drop_reason": "PRD Part VII itself says \"Verify the exact wording before publishing\". I did not find or open a source page. The V3 page does not show this stat, so leaving it out costs nothing.",
+      "notes": "Not on the V3 page. Listed so nobody adds it back unsourced."
+    },
+    {
+      "id": "demo-3-counties",
+      "alias_ids": [],
+      "section": 18,
+      "status": "live",
+      "value": "3 counties",
+      "claim": "Fanm serves Miami-Dade, Broward and Palm Beach",
+      "source_name": "Fanm scope (PRD Part VII)",
+      "source_url": null,
+      "published_date": null,
+      "verified_date": "2026-12-11",
+      "quote": null,
+      "drop_reason": null,
+      "notes": "This is Fanm's own service area, not a statistic. It needs no external source and must not be shown with a source link or a Source label. The frontend may render it as plain text."
+    }
+  ],
+  "not_stats": [
+    {
+      "where": "Section 3, At a glance",
+      "item": "27 open South Florida opportunities this week",
+      "ruling": "SAMPLE count. PRD says \"sample count; live in the app\". Show a SAMPLE label beside it in the demo. It must never be shown as a real count."
+    },
+    {
+      "where": "Section 3, At a glance",
+      "item": "Next funding clinic Thu, Jan 8, 6 p.m.",
+      "ruling": "Placeholder date (PRD). Label as SAMPLE or placeholder until a real clinic is booked."
+    },
+    {
+      "where": "Section 12, Results from the tribe",
+      "item": "$212K, 143, 68, 9 wks, and the four stories (Keisha, Marisol, Dominique, Ayana)",
+      "ruling": "SAMPLE and illustrative. PRD labels this \"Sample stories & figures · illustrative\". Not statistics; must not get a source link or a verified date, and must keep a visible SAMPLE label on every figure and story."
+    },
+    {
+      "where": "Section 11, Founding Giver",
+      "item": "Simone Laurent, Laurent Botanicals",
+      "ruling": "Invented person. SAMPLE label required."
+    },
+    {
+      "where": "Section 13, Partners",
+      "item": "Six fictional logos",
+      "ruling": "Fictional. SAMPLE label required. Real logos only with written permission."
+    }
+  ]
+}
