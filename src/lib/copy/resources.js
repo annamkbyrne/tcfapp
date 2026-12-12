@@ -83,8 +83,8 @@ export const card = {
   fits: (stage, county) => `Fits ${stage} · ${county}`,
   fitsStage: (stage) => `Fits ${stage}`,
   availableNow: "Available now",
-  // Shown for a free-advising program so the cost is plain.
-  noFeeToApply: "No fee to apply",
+  // Says only what the screen found: no application fee is listed. Lenders set other fees.
+  noFeeToApply: "No application fee listed on the official site. Ask about other fees.",
 };
 
 // Freshness (60 days). In text, not only colour.

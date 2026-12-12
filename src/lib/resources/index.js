@@ -10,8 +10,11 @@ export const STAGE_IDS = STAGES.map((s) => s.id);
 
 // File types fall into four groups. Anything else is "other" and sorts last.
 export const TYPE_GROUPS = ['help', 'grant', 'pitch', 'loan'];
-const GROUP_OF = { advising: 'help', program: 'help', grant: 'grant', pitch: 'pitch', event: 'pitch', loan: 'loan', microloan: 'loan' };
-export const typeGroup = (type) => GROUP_OF[type] ?? 'other';
+const GROUP_OF = { advising: 'help', program: 'help', grant: 'grant', pitch: 'pitch', event: 'pitch', loan: 'loan', microloan: 'loan', accelerator: 'other' };
+// Own-key lookups only: "__proto__", "constructor" and the like must never resolve to something on Object.prototype.
+const own = (obj, key) => typeof key === 'string' && Object.hasOwn(obj, key);
+export const isKnownType = (type) => own(GROUP_OF, type);
+export const typeGroup = (type) => (own(GROUP_OF, type) ? GROUP_OF[type] : 'other');
 
 // Group priority per stage (AC-MATCH-1). Ranking uses stage and county only, never her answers or `fixes`.
 export const PRIORITY = {
@@ -36,7 +39,7 @@ export function isSafeUrl(value) {
   let u;
   try { u = new URL(value); } catch { return false; }
   if (u.protocol !== 'https:' || u.username || u.password) return false;
-  const host = u.hostname;
+  const host = u.hostname.replace(/\.$/, '').toLowerCase(); // "bit.ly." is the same host as "bit.ly"
   if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.startsWith('[')) return false;
   return !SHORTENERS.test(host);
 }
@@ -60,10 +63,10 @@ export function cleanRecord(r, today = new Date()) {
   if (!optionalPlain(r.amount, CAPS.amount) || !optionalPlain(r.cost, CAPS.cost)) return null;
   if (!isSafeUrl(r.url) || !validDate(r.verified, today)) return null;
   if (!optionalPlain(r.fee_screen, CAPS.fee_screen)) return null;
-  if (typeof r.fee_screen === 'string' && /^\s*failed/i.test(r.fee_screen)) return null; // a record that failed the fee screen never shows
-  if (r.fee_screened != null && !validDate(r.fee_screened, today)) return null;
   if (r.reverify_by != null && !validDate(r.reverify_by)) return null;
-  if (typeof r.type !== 'string') return null;
+  if (!isKnownType(r.type)) return null;
+  if (r.fee_screen_result !== 'pass') return null; // a live record must have passed the fee screen; anything else never shows
+  if (!validDate(r.fee_screened, today)) return null;
   if (!Array.isArray(r.counties) || r.counties.length === 0 || !r.counties.every((c) => COUNTIES.includes(c) || WIDE.includes(c))) return null;
   let stages = null; // no `stages` means "fits every stage"
   if (r.stages != null) {
@@ -166,7 +169,7 @@ export function parseQuery(search) {
   const county = COUNTIES.includes(one('county')) ? one('county') : '';
   const stage = STAGE_IDS.includes(one('stage')) ? one('stage') : '';
   const t = one('type');
-  const type = TYPE_GROUPS.includes(t) ? t : (GROUP_OF[t] ?? '');
+  const type = TYPE_GROUPS.includes(t) ? t : (own(GROUP_OF, t) ? GROUP_OF[t] : '');
   return { county, type, stage };
 }
 

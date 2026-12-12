@@ -123,7 +123,8 @@ export const questions = {
 };
 
 // Question 9: unscored. Answer ids map to the county sent to the server:
-// "miami-dade", "broward", "palm-beach", "other" are sent as is; "rather-not" sends no county.
+// "miami-dade", "broward" and "palm-beach" are sent as is. The answer id "other" sends the Function value "elsewhere".
+// "rather-not" sends no county.
 export const county = {
   title: "Last one. Where is your business?",
   why: "This doesn't change your score. It helps show programs near you.",
