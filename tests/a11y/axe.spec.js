@@ -89,7 +89,7 @@ test.describe('axe: Scorecard states', () => {
     }
     await expect(h1(page)).toContainText('Question 9 of 9');
     await scan(page, makeAxeBuilder, ti, 'question 9 at rest', bag);
-    await page.getByRole('button', { name: /Show my results/ }).click();
+    await page.getByRole('button', { name: /Show my results/ }).click({ force: true }); // aria-disabled until a county is chosen
     await expect(page.locator('#q-err')).toBeVisible();
     await scan(page, makeAxeBuilder, ti, 'question 9 with the choose-one message', bag);
     await page.locator('input[name="q9"][value="broward"]').locator('xpath=ancestor::label').click();

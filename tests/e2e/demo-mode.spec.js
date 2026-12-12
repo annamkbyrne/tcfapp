@@ -13,7 +13,8 @@ test.describe('VITE_DEMO_MODE=false', () => {
     await expect(h1(page)).toBeVisible();
     await expect(page.locator('main')).not.toContainText(/\$7,500|\$15,000|\$25,000/);
     await expect(page.locator('ul[aria-label] > li.card-surface')).toHaveCount(0);
-    await expect(page.getByRole('button', { name: /Sponsor a cohort|Request the investor deck/ })).toHaveCount(0);
+    // Paid and sponsor buttons open the Reserve form in both modes (demo-mode skill), so they stay; only the illustrative package cards and prices hide.
+    await expect(page.getByRole('button', { name: /Sponsor a cohort|Request the investor deck/ })).toHaveCount(2);
     await expect(page.locator('main')).toContainText(/Fanm never holds grant funds|never holds grant funds/i);
     await expect(page.getByRole('button', { name: /Become a founding Giver/ })).toBeVisible();
     await expect(page.locator('figure.stat').first()).toBeVisible();

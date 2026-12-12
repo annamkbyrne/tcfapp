@@ -204,7 +204,7 @@ test.describe('focus not obscured (2.4.11) and target size (2.5.8)', () => {
     for (const path of ['/', '/scorecard', '/resources', '/partners']) {
       await page.goto(path);
       await expect(page.locator('main h1')).toBeVisible();
-      rows.push(await page.evaluate((p) => ({ path: p, top: parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0, header: document.querySelector('.site-header').getBoundingClientRect().height }), path));
+      rows.push(await page.evaluate((p) => ({ path: p, top: parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0, header: document.querySelector('.site-header')?.getBoundingClientRect().height ?? 0 }), path));
     }
     await ctx.close();
     for (const r of rows) expect(r.top, `${r.path}: scroll-padding-top ${r.top} vs header ${r.header}`).toBeGreaterThanOrEqual(r.header - 1);

@@ -111,7 +111,7 @@ test.describe('header, menu and the sticky bar (AC-LAND-1, AC-L11-10.3)', () => 
   test('AC-LAND-1 header has the wordmark, a Resources link and a Menu button; no Partners link; it is sticky', async ({ page }) => {
     await visit(page, '/');
     const header = page.getByRole('banner');
-    await expect(header.getByRole('link', { name: /Fanm Collective, home/ })).toBeVisible();
+    await expect(header.getByRole('link', { name: /FANM Collective\s*, home/i })).toBeVisible();
     await expect(header.getByRole('link', { name: 'Resources' })).toHaveAttribute('href', '/resources');
     await expect(header.getByRole('button', { name: 'Menu' })).toBeVisible();
     await expect(header.getByRole('link', { name: /Partner/ })).toHaveCount(0);

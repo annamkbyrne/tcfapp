@@ -1,12 +1,12 @@
 // AC-A11Y11-2 keyboard-only journey, AC-SC-2.3 / AC-SC11-1.2 (Space and arrows select without advancing; Enter or Next advances).
 // No pointer events are used in this file.
-import { test, expect, ANSWERS, h1 } from './fixtures.mjs';
+import { test, expect, ANSWERS, h1, reachResults } from './fixtures.mjs';
 
 /** Press Tab until `locator` has focus (max n presses). Fails with the path taken if it never does. */
 async function tabTo(page, locator, n = 90) {
   const seen = [];
   for (let i = 0; i < n; i++) {
-    if (await locator.evaluate((el) => el === document.activeElement).catch(() => false)) return;
+    if (await locator.evaluate((el) => el === document.activeElement, undefined, { timeout: 1000 }).catch(() => false)) return;
     await page.keyboard.press('Tab');
     seen.push(await page.evaluate(() => { const a = document.activeElement; return a ? `${a.tagName.toLowerCase()}:${(a.getAttribute('aria-label') || a.textContent || '').trim().slice(0, 24)}` : 'none'; }));
   }
@@ -125,7 +125,13 @@ test.describe('AC-A11Y11-2 the whole journey with the keyboard only', () => {
     const out = page.locator('[data-testid=program-card] a').first();
     await tabTo(page, out, 120);
     await expect(out).toHaveAttribute('target', '_blank');
+    // Back from /resources lands on a fresh Question 1: nothing about the answers is kept in the browser (privacy), so there is no stale results screen.
     await page.goBack();
+    await expect(h1(page)).toContainText('Question 1 of 9');
+  });
+
+  test('Retake the scorecard by keyboard: Tab to the button, Enter, and focus lands on the Question 1 heading', async ({ page }) => {
+    await reachResults(page, 'mixed', 'broward');
     await tabTo(page, page.getByRole('button', { name: 'Retake the scorecard' }));
     await page.keyboard.press('Enter');
     await expect(h1(page)).toContainText('Question 1 of 9');
