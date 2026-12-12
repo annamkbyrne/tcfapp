@@ -2,58 +2,57 @@
 // POST body exactly {answers, county}, headers from netlify.toml, no secrets in the bundle.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { test, expect, ANSWERS, startScorecard, answerByPointer, fillDetails } from './fixtures.mjs';
+import { test, expect, ANSWERS, LIVE, h1, startScorecard, answerByPointer, chooseCounty } from './fixtures.mjs';
 
-const EMAIL = 'pii.check@example.com';
-const NAME = 'Pii';
+const REVIEW = JSON.parse(readFileSync(new URL('../../content/resources-review.json', import.meta.url), 'utf8'));
 
-async function fullJourney(page) {
+async function fullJourney(page, county = 'miami-dade') {
   await page.goto('/');
-  await page.getByLabel('Email').first().fill(EMAIL);
-  await page.getByRole('button', { name: /Get my free matches/ }).first().click();
+  await page.getByRole('link', { name: 'Get my free score' }).first().click();
   await expect(page).toHaveURL(/\/scorecard$/);
-  await page.getByRole('button', { name: /Start my scorecard/ }).click();
   await answerByPointer(page, ANSWERS.mixed);
-  await fillDetails(page, { name: NAME, email: EMAIL, county: 'miami-dade' });
-  await page.getByRole('button', { name: /Show my results/ }).click();
+  await chooseCounty(page, county);
   await expect(page.getByTestId('score')).toBeVisible();
 }
 
 test.describe('CSP and network', () => {
-  test('AC-SEC-4 zero CSP violations across landing, dialogs, the whole Scorecard and results (service worker allowed)', async ({ browser, baseURL }) => {
+  test('AC-SEC-4 zero CSP violations across the landing, the dialogs, the whole Scorecard, results, /resources (also hostile), /partners (service worker allowed)', async ({ browser, baseURL }) => {
     const ctx = await browser.newContext({ baseURL, serviceWorkers: 'allow' });
     const page = await ctx.newPage();
     const seen = [];
     await page.addInitScript(() => { window.__csp = []; document.addEventListener('securitypolicyviolation', (e) => window.__csp.push(`${e.violatedDirective} ${e.blockedURI}`)); });
     page.on('console', (m) => { if (/Content Security Policy|Refused to/i.test(m.text())) seen.push(m.text()); });
+    const flush = async () => { seen.push(...await page.evaluate(() => window.__csp || [])); };
     await page.goto('/');
-    await page.locator('#sound-familiar').getByRole('button').first().click();
+    await page.locator('#faq details').first().locator('summary').click();
     await page.locator('#pricing').getByRole('button', { name: /Reserve my Member seat/ }).click();
     await page.keyboard.press('Escape');
-    seen.push(...await page.evaluate(() => window.__csp));
+    await flush();
     await fullJourney(page);
-    seen.push(...await page.evaluate(() => window.__csp));
+    await flush();
+    for (const path of ['/resources', '/resources?county=broward&stage=launch&type=loan', '/resources?stage=%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E&county=%22%3E%3Csvg%2Fonload%3Dalert(1)%3E', '/partners', '/nowhere-v11']) {
+      await page.goto(path);
+      await page.waitForLoadState('networkidle');
+      await flush();
+    }
+    await page.goto('/partners');
+    await page.getByRole('button', { name: /Become a founding Giver/ }).click();
+    await page.keyboard.press('Escape');
+    await flush();
     expect(seen).toEqual([]);
     await ctx.close();
   });
 
-
-
-  // docs/security/v1-review.md finding R-1 (Low): React Router keeps router state in history.state, which outlives the page and survives a reload.
-  // The privacy line says the email stays "on this device", and SPEC 5.7 / T-DATA-5 mean memory only.
-  test('R-1 the hero email does not persist in history.state after the hand-off to /scorecard, before or after a reload', async ({ page }) => {
-    await page.goto('/');
-    await page.getByLabel('Email').first().fill(EMAIL);
-    await page.getByRole('button', { name: /Get my free matches/ }).first().click();
-    await expect(page).toHaveURL(/\/scorecard$/);
-    await page.getByRole('button', { name: /Start my scorecard/ }).click();
-    const before = await page.evaluate(() => JSON.stringify(history.state));
-    expect(before, 'history.state after the hand-off').not.toContain(EMAIL);
+  test('R-1 (v1.1) history.state after the Scorecard holds only the router keys and the step: no answers, no county', async ({ page }) => {
+    await startScorecard(page);
+    await answerByPointer(page, ANSWERS.mixed);
+    await chooseCounty(page, 'palm-beach');
+    const state = await page.evaluate(() => JSON.stringify(history.state));
+    expect(state).not.toMatch(/palm|broward|miami|llc-ein|business-only|prefer-not|@/i);
+    const keys = Object.keys(JSON.parse(state)).sort();
+    expect(keys.filter((k) => !['idx', 'key', 'step', 'usr'].includes(k))).toEqual([]);
     await page.reload();
-    const after = await page.evaluate(() => JSON.stringify(history.state));
-    expect(after, 'history.state after a reload').not.toContain(EMAIL);
-    // and the email is not pre-filled from a previous visit's history entry after a reload
-    await page.getByRole('button', { name: /Start my scorecard/ }).click();
+    expect(await page.evaluate(() => JSON.stringify(history.state))).not.toMatch(/palm|broward|miami|llc-ein/i);
   });
 
   // Control: proves the detector used above can actually see a violation, so "0 violations" is not vacuous.
@@ -66,15 +65,16 @@ test.describe('CSP and network', () => {
     expect(await page.evaluate(() => window.__x)).toBeUndefined(); // and the browser really blocked it
   });
 
-  test('AC-V3-8 / AC-SEC-4 every request is same-origin (no font CDN, no analytics, no payment provider)', async ({ page, watch }) => {
+  test('AC-V3-8 / AC-SEC-4 every request is same-origin across all four routes (no font CDN, no analytics, no payment provider, no link prefetch to a program site)', async ({ page, watch }) => {
     await fullJourney(page);
-    await page.waitForLoadState('networkidle');
+    for (const p of ['/resources', '/partners']) { await page.goto(p); await page.waitForLoadState('networkidle'); }
     const foreign = watch.requests.filter((r) => !r.url.startsWith(watch.origin));
     expect(foreign.map((r) => r.url)).toEqual([]);
   });
 
-  test('AC-SC-6 / T-FN POST body is exactly {answers, county}; the typed email and name appear in no request, URL or header', async ({ page, watch }) => {
-    await fullJourney(page);
+  test('AC-SC11-2.3 / T-FN the one POST has exactly {answers, county}; no request, URL or header carries anything personal; every other request is a GET', async ({ page, watch }) => {
+    await fullJourney(page, 'miami-dade');
+    await page.goto('/resources?county=broward');
     const posts = watch.requests.filter((r) => r.method === 'POST');
     expect(posts.length).toBe(1);
     expect(new URL(posts[0].url).pathname).toBe('/api/scorecard');
@@ -83,18 +83,21 @@ test.describe('CSP and network', () => {
     expect(body.county).toBe('miami-dade');
     expect(Object.keys(body.answers).sort()).toEqual(['1', '2', '3', '4', '5', '6', '7', '8']);
     for (const r of watch.requests) {
-      expect(r.url, 'URL carries no PII').not.toMatch(/pii|example\.com|%40|@/i);
-      expect(r.body ?? '', 'body carries no PII').not.toMatch(/pii|example\.com/i);
+      expect(r.url, 'URL carries no PII').not.toMatch(/@|%40|email|firstname/i);
+      expect(r.body ?? '', 'body carries no PII').not.toMatch(/@|email|name/i);
     }
-    // POST is the only non-GET request of the whole journey
     expect(watch.requests.filter((r) => !['GET', 'POST'].includes(r.method))).toEqual([]);
   });
 
-  test('AC-SC-6.5 / AC-LAND-2 nothing from the Scorecard in localStorage, sessionStorage, IndexedDB or the Cache API; no PII in the address bar', async ({ browser, baseURL }) => {
+  test('AC-SC-6.5 / AC-LAND-2 nothing from the Scorecard or the filters in localStorage, sessionStorage, IndexedDB, cookies or the Cache API; no personal data in the address bar', async ({ browser, baseURL }) => {
     const ctx = await browser.newContext({ baseURL, serviceWorkers: 'allow' });
     const page = await ctx.newPage();
     await fullJourney(page);
     expect(page.url()).not.toMatch(/pii|example|@|answers|score=/i);
+    await page.goto('/resources?stage=launch&county=broward');
+    await page.waitForLoadState('networkidle');
+    await page.goto('/resources?stage=%3Cb%3EQQMARK%3C%2Fb%3E');
+    await page.waitForLoadState('networkidle');
     const dump = await page.evaluate(async () => {
       const cacheEntries = [];
       for (const k of await caches.keys()) { const c = await caches.open(k); for (const r of await c.keys()) cacheEntries.push(r.url); }
@@ -104,7 +107,7 @@ test.describe('CSP and network', () => {
     expect(dump.session).toEqual({});
     expect(dump.idb).toEqual([]);
     expect(dump.cookie).toBe('');
-    expect(dump.cacheEntries.filter((u) => /\/api\/|pii|example|@|\?/.test(u))).toEqual([]);
+    expect(dump.cacheEntries.filter((u) => /\/api\/|pii|example|@|\?|QQMARK/.test(u))).toEqual([]);
     await ctx.close();
   });
 
@@ -116,9 +119,8 @@ test.describe('CSP and network', () => {
     await page.reload();
     await startScorecard(page);
     await answerByPointer(page, ANSWERS.allMax);
-    await fillDetails(page, { name: NAME, email: EMAIL, county: '' });
-    await page.getByRole('button', { name: /Show my results/ }).click();
-    await expect(page.getByTestId('score')).toHaveText('100 out of 100');
+    await chooseCounty(page, 'rather-not');
+    await expect(page.getByTestId('score')).toHaveText('100');
     const hits = await page.evaluate(async () => {
       const out = [];
       for (const k of await caches.keys()) { const c = await caches.open(k); for (const r of await c.keys()) if (/api|netlify/.test(r.url)) out.push(r.url); }
@@ -138,8 +140,8 @@ test.describe('CSP and network', () => {
 });
 
 test.describe('headers (as served from netlify.toml)', () => {
-  test('AC-SEC-4 / AC-PWA-8 security headers on pages, the deep link /scorecard, and the service worker rules', async ({ request }) => {
-    for (const path of ['/', '/scorecard']) {
+  test('AC-SEC-4 / AC-PWA-8 security headers on the four pages and a filtered deep link, and the service worker rules', async ({ request }) => {
+    for (const path of ['/', '/scorecard', '/resources', '/partners', '/resources?county=broward']) {
       const r = await request.get(path);
       expect(r.status(), path).toBe(200);
       const h = r.headers();
@@ -185,6 +187,10 @@ test.describe('headers (as served from netlify.toml)', () => {
     expect((await request.post('/api/scorecard', { data: 'x', headers: { origin, 'content-type': 'text/plain' } })).status()).toBe(415);
     expect((await post({ ...ok, pad: 'x'.repeat(3000) })).status()).toBe(413);
     expect((await post({ answers: { 1: 'llc-ein' }, county: 'broward' })).status()).toBe(400);
+    // AC-SC11-1: the Function takes the four counties, no county, or null; "other" is NOT a value (security review F-9)
+    for (const c of ['miami-dade', 'broward', 'palm-beach', 'elsewhere', null]) expect((await post({ ...ok, county: c })).status(), `county ${c}`).toBe(201);
+    expect((await post({ answers: ok.answers })).status(), 'no county key').toBe(201);
+    for (const c of ['other', 'Broward', '', 5, ['broward'], '__proto__', '<script>']) expect((await post({ ...ok, county: c })).status(), `county ${JSON.stringify(c)}`).toBe(400);
     const tampered = await post({ ...ok, score: 100, stage: 'scale', firstName: 'Zed', email: 'zed@example.com' });
     expect(tampered.status()).toBe(201);
     const j = await tampered.json();
@@ -205,5 +211,36 @@ test.describe('bundle', () => {
       for (const m of t.matchAll(/VITE_[A-Z_]+/g)) if (m[0] !== 'VITE_DEMO_MODE') bad.push(`${f}: ${m[0]}`);
     }
     expect(bad).toEqual([]);
+  });
+
+  test('F-11 / AC-RES-6 dist/ holds no dropped or excluded record, no lead from leads_not_added, and not the review file', async () => {
+    const walk = (d) => readdirSync(d).flatMap((n) => { const p = join(d, n); return statSync(p).isDirectory() ? walk(p) : [p]; });
+    const root = new URL('../../dist', import.meta.url).pathname;
+    const files = walk(root);
+    expect(files.filter((f) => /resources-review|leads/i.test(f)), 'the review file is not shipped').toEqual([]);
+    const text = files.filter((f) => /\.(js|css|html|webmanifest|json|svg|txt|map)$/.test(f)).map((f) => readFileSync(f, 'utf8')).join('\n');
+    const live = new Set(LIVE.map((r) => r.id));
+    const dropped = REVIEW.records.filter((r) => !live.has(r.id));
+    expect(dropped.length, 'the review file has records that are not live').toBeGreaterThan(0);
+    const bad = [];
+    for (const r of dropped) {
+      if (text.includes(`\`${r.id}\``) || text.includes(`"${r.id}"`) || text.includes(`'${r.id}'`)) bad.push(`id ${r.id}`);
+      if (r.name && r.name.length > 12 && text.includes(r.name)) bad.push(`name ${r.name}`);
+      if (r.url && text.includes(r.url)) bad.push(`url ${r.url}`);
+    }
+    for (const lead of REVIEW.leads_not_added) {
+      const head = String(typeof lead === 'string' ? lead : JSON.stringify(lead)).split(/[:(,]/)[0].trim();
+      if (head.length > 12 && text.includes(head)) bad.push(`lead ${head}`);
+    }
+    expect(bad).toEqual([]);
+    // and the live records carry a passing structured fee result, as the data contract says
+    expect(LIVE.every((r) => r.fee_screen_result === 'pass')).toBe(true);
+    expect(text).not.toMatch(/fee_screen_result:`(fail|unknown)`|leads_not_added|resources-review/);
+  });
+
+  test('AC-RES-6.7 no fixture id and no "test-" record id in dist/', async () => {
+    const walk = (d) => readdirSync(d).flatMap((n) => { const p = join(d, n); return statSync(p).isDirectory() ? walk(p) : [p]; });
+    const text = walk(new URL('../../dist', import.meta.url).pathname).filter((f) => f.endsWith('.js')).map((f) => readFileSync(f, 'utf8')).join('\n');
+    expect(text.match(/id:`test-[a-z0-9-]+`/g) ?? []).toEqual([]);
   });
 });

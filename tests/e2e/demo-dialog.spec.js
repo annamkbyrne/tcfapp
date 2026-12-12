@@ -1,21 +1,14 @@
 // AC-PAY-1..6 and Ruling 1: paid and not-built buttons open ONE shared demo dialog: no inputs, zero network requests.
 import { test, expect } from './fixtures.mjs';
 
-// Every opener on the landing page, by section and visible name. (Names come from src/lib/copy/landing.js.)
+// Every paid opener on the landing page (v1.1). Circle sits behind "See all plans", so the test opens that first.
+// "Become a founding Giver" and "Gift a seat" moved to /partners (partners.spec.js covers them).
 const OPENERS = [
-  ['#at-a-glance', /Save my seat/],
-  ['#which-one', /Become a founding Giver/],
-  ['#giver', /Become a founding Giver/],
   ['#pricing', /Reserve my founding spot/],
-  ['#pricing', /^Join free$/],
   ['#pricing', /Reserve my Member seat/],
   ['#pricing', /Reserve my Circle spot/],
-  ['#pricing', /Gift a seat/],
-  ['#letter', /Become a founding Giver/],
-  ['#partners-investors', /Sponsor a cohort/],
-  ['#partners-investors', /Request the investor deck/],
-  ['#closing', /Become a founding Giver/],
 ];
+async function reveal(page) { await page.locator('#pricing').getByRole('button', { name: 'See all plans' }).click(); }
 
 async function dialogChecks(page, watch, opener) {
   const dlg = page.getByTestId('demo-dialog');
@@ -50,6 +43,7 @@ test.describe('shared demo dialog', () => {
   for (const [section, name] of OPENERS) {
     test(`AC-PAY-1/2/3 ${section} "${name}" opens the message-only dialog, traps focus, Escape returns focus, 0 requests`, async ({ page, watch }) => {
       await page.goto('/');
+      await reveal(page);
       await dialogChecks(page, watch, page.locator(section).getByRole('button', { name }).first());
     });
   }
@@ -79,7 +73,8 @@ test.describe('shared demo dialog', () => {
 
   test('AC-PAY-6 nothing on the landing page calls any Function while the dialog flow is used', async ({ page, watch }) => {
     await page.goto('/');
-    for (const [section, name] of OPENERS.slice(0, 5)) {
+    await reveal(page);
+    for (const [section, name] of OPENERS) {
       const o = page.locator(section).getByRole('button', { name }).first();
       await o.scrollIntoViewIfNeeded();
       await o.click();
@@ -89,19 +84,10 @@ test.describe('shared demo dialog', () => {
     expect(watch.requests.filter((r) => /\/api\/|\/\.netlify\//.test(r.url))).toEqual([]);
   });
 
-  test('footer links that are not built open the same dialog (never a dead link)', async ({ page, watch }) => {
-    await page.goto('/');
-    const links = page.locator('footer a[href="#footer"]');
-    const n = await links.count();
-    expect(n).toBeGreaterThan(0);
-    for (let i = 0; i < n; i++) {
-      await links.nth(i).scrollIntoViewIfNeeded();
-      await page.waitForLoadState('networkidle');
-      const before = watch.requests.length;
-      await links.nth(i).click();
-      await expect(page.getByTestId('demo-dialog'), `footer link ${i}`).toBeVisible();
-      expect(watch.requests.slice(before)).toEqual([]);
-      await page.keyboard.press('Escape');
+  test('no link anywhere is a dead "#footer" stand-in: every route has only real links (AC-HARD-10)', async ({ page }) => {
+    for (const path of ['/', '/resources', '/partners']) {
+      await page.goto(path);
+      await expect(page.locator('a[href="#footer"], a[href="#"]'), path).toHaveCount(0);
     }
   });
 

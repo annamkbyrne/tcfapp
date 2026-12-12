@@ -1,7 +1,7 @@
 // AC-A11Y-8 (320 px reflow, 200% zoom), AC-V3-4 (200% / 320 px nothing cut off), AC-A11Y-11 (text spacing), AC-A11Y-3 (focus not obscured, 2.4.11),
 // AC-A11Y-4 (target size 2.5.8). Chromium zoom is emulated by a smaller CSS viewport at a larger device pixel ratio, which is what
 // browser zoom does: 200% of 1280x800 is 640x400 CSS px, 400% is 320x200.
-import { test, expect, ANSWERS, startScorecard, answerByPointer, fillDetails } from '../e2e/fixtures.mjs';
+import { test, expect, ANSWERS, h1, startScorecard, answerByPointer, chooseCounty } from '../e2e/fixtures.mjs';
 
 const SPOTS = [
   ['320 px wide (reflow, 400% of 1280)', { width: 320, height: 640 }, 1],
@@ -16,12 +16,9 @@ async function overflowReport(page) {
       if (el.closest('[hidden], dialog:not([open]), .sr-only, [aria-hidden=true]')) continue;
       const r = el.getBoundingClientRect(); const cs = getComputedStyle(el);
       if (r.width === 0 || r.height === 0 || cs.visibility === 'hidden') continue;
-      // inside the horizontally scrollable swipe tracks, wide slides are expected (those regions also have Previous/Next buttons)
-      // The Path tab strip (.tabs-scroll) is the same kind of region: a labelled, keyboard-operable (arrow keys) scroller of 5 tabs. Reviewed manually; see docs/qa/v1-gate.md.
-      if (el.closest('.carousel-track, .tabs-scroll')) continue;
-      if (r.right > vw + 1 && cs.position !== 'fixed' && !el.closest('.ticker, .watermark')) out.wide.push(`${el.tagName.toLowerCase()}.${(el.className || '').toString().split(' ')[0]} right=${Math.round(r.right)}`);
+      if (r.right > vw + 1 && cs.position !== 'fixed' && !el.closest('.watermark')) out.wide.push(`${el.tagName.toLowerCase()}.${(el.className || '').toString().split(' ')[0]} right=${Math.round(r.right)}`);
       const clips = ['hidden', 'clip'].includes(cs.overflowY) || ['hidden', 'clip'].includes(cs.overflowX);
-      if (clips && el.scrollHeight > el.clientHeight + 2 && el.textContent.trim() && !el.closest('.ticker, .watermark')) out.clipped.push(`${el.tagName.toLowerCase()}.${(el.className || '').toString().split(' ')[0]} ${el.scrollHeight}>${el.clientHeight}`);
+      if (clips && el.scrollHeight > el.clientHeight + 2 && el.textContent.trim() && !el.closest('.watermark')) out.clipped.push(`${el.tagName.toLowerCase()}.${(el.className || '').toString().split(' ')[0]} ${el.scrollHeight}>${el.clientHeight}`);
     }
     out.wide = out.wide.slice(0, 8); out.clipped = out.clipped.slice(0, 8);
     return out;
@@ -39,9 +36,6 @@ for (const [name, viewport, dpr] of SPOTS) {
       expect(r.pageScroll, 'horizontal page scroll').toBeLessThanOrEqual(0);
       expect(r.wide, 'elements wider than the viewport').toEqual([]);
       expect(r.clipped, 'clipped text').toEqual([]);
-      // the swipe regions keep their Previous / Next buttons so nothing needs a horizontal gesture (2.5.7)
-      await expect(page.locator('#what-you-get').getByRole('button', { name: /next/i })).toBeVisible();
-      await expect(page.locator('#stories').getByRole('button', { name: /next/i })).toBeVisible();
     });
 
     test(`AC-A11Y-8 landing: the mobile menu and the dialog still fit`, async ({ page }) => {
@@ -59,22 +53,32 @@ for (const [name, viewport, dpr] of SPOTS) {
       await expect(page.getByTestId('demo-dialog').getByRole('button', { name: 'Close' })).toBeInViewport();
     });
 
-    test(`AC-A11Y-8 Scorecard: intro, a question, details with errors, results all reflow`, async ({ page }) => {
+    test(`AC-A11Y-8 Scorecard: Question 1, a question, the county step, results all reflow`, async ({ page }) => {
       const bag = [];
       const check = async (label) => { await page.waitForLoadState('networkidle'); const r = await overflowReport(page); if (r.pageScroll > 0 || r.wide.length || r.clipped.length) bag.push({ label, ...r }); };
-      await page.goto('/scorecard');
-      await check('intro');
-      await page.getByRole('button', { name: /Start my scorecard/ }).click();
-      await check('question 1');
+      await startScorecard(page);
+      await check('question 1 with notices');
       await answerByPointer(page, ANSWERS.mixed);
+      await check('county step');
       await page.getByRole('button', { name: /Show my results/ }).click({ force: true });
-      await check('details with errors');
-      await fillDetails(page);
-      await page.getByRole('button', { name: /Show my results/ }).click();
+      await check('county step with the message');
+      await chooseCounty(page, 'broward');
       await expect(page.getByTestId('score')).toBeVisible();
       await check('results');
       expect(bag).toEqual([]);
     });
+
+    for (const path of ['/resources', '/resources?county=broward&stage=launch', '/partners']) {
+      test(`AC-RES-10.3 / AC-A11Y-8 ${path}: no two-direction scroll, nothing wider than the screen, nothing clipped`, async ({ page }) => {
+        await page.goto(path);
+        await expect(h1(page)).toBeVisible();
+        await page.waitForLoadState('networkidle');
+        const r = await overflowReport(page);
+        expect(r.pageScroll, 'horizontal page scroll').toBeLessThanOrEqual(0);
+        expect(r.wide, 'elements wider than the viewport').toEqual([]);
+        expect(r.clipped, 'clipped text').toEqual([]);
+      });
+    }
   });
 }
 
@@ -91,33 +95,60 @@ test.describe('text-only 200% and text spacing', () => {
     expect(r.clipped).toEqual([]);
   });
 
-  test('AC-V3-4 / 1.4.4 Scorecard with root text scaled to 200% at 390 px: question and details steps reflow', async ({ page }) => {
+  test('AC-V3-4 / 1.4.4 Scorecard with root text scaled to 200% at 390 px: Question 1, the county step and the results reflow', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 780 });
     await page.goto('/scorecard');
     await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
-    await page.getByRole('button', { name: /Start my scorecard/ }).click();
     const q = await overflowReport(page);
     expect(q.pageScroll, `question: ${q.wide.join(', ')}`).toBeLessThanOrEqual(0);
     expect(q.clipped).toEqual([]);
     await expect(page.getByRole('button', { name: /^Next/ })).toBeVisible();
     await answerByPointer(page, ANSWERS.mixed);
     const d = await overflowReport(page);
-    expect(d.pageScroll, `details: ${d.wide.join(', ')}`).toBeLessThanOrEqual(0);
-    await page.getByRole('button', { name: /Show my results/ }).click({ force: true });
-    await fillDetails(page);
-    await page.getByRole('button', { name: /Show my results/ }).click();
+    expect(d.pageScroll, `county step: ${d.wide.join(', ')}`).toBeLessThanOrEqual(0);
+    await chooseCounty(page, 'broward');
     await expect(page.getByTestId('score')).toBeVisible();
     const r = await overflowReport(page);
     expect(r.pageScroll, `results: ${r.wide.join(', ')}`).toBeLessThanOrEqual(0);
+    expect(r.clipped).toEqual([]);
+  });
+
+  // The brief: 200% text reflow at 320 px, on every route and state that has text.
+  for (const path of ['/', '/resources', '/partners', '/scorecard']) {
+    test(`AC-A11Y-8 / 1.4.4 + 1.4.10 ${path} at 320 px with root text at 200%: no horizontal scroll, nothing clipped, the header controls stay on screen`, async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.goto(path);
+      await expect(h1(page)).toBeVisible();
+      await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+      await page.waitForTimeout(300);
+      const r = await overflowReport(page);
+      expect(r.pageScroll, `horizontal page scroll; overflowing: ${r.wide.join(', ')}`).toBeLessThanOrEqual(0);
+      expect(r.wide, 'wider than the viewport').toEqual([]);
+      expect(r.clipped, 'clipped text').toEqual([]);
+      if (path !== '/scorecard') {
+        const menu = await page.getByRole('button', { name: 'Menu' }).boundingBox();
+        expect(menu.x + menu.width, 'Menu button right edge').toBeLessThanOrEqual(321);
+      }
+    });
+  }
+
+  test('AC-RES-10.3 /resources at 320 px, 200% text, a long eligibility text expanded: still no scroll in two directions', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('/resources');
+    await expect(h1(page)).toBeVisible();
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    await page.getByRole('button', { name: /show the full text/i }).first().click();
+    const r = await overflowReport(page);
+    expect(r.pageScroll, r.wide.join(', ')).toBeLessThanOrEqual(0);
+    expect(r.clipped).toEqual([]);
   });
 
   test('AC-A11Y-11 WCAG 1.4.12 text spacing overrides: nothing clipped, no horizontal scroll', async ({ browser, baseURL }) => {
     const ctx = await browser.newContext({ baseURL, serviceWorkers: 'block', bypassCSP: true, viewport: { width: 390, height: 780 } }); // bypassCSP only so the test can inject the override stylesheet
     const page = await ctx.newPage();
-    for (const path of ['/', '/scorecard']) {
+    for (const path of ['/', '/scorecard', '/resources', '/partners']) {
       await page.goto(path);
       await page.addStyleTag({ content: '*{line-height:1.5 !important;letter-spacing:.12em !important;word-spacing:.16em !important} p{margin-bottom:2em !important}' });
-      if (path === '/scorecard') await page.getByRole('button', { name: /Start my scorecard/ }).click();
       await page.waitForTimeout(300);
       const r = await overflowReport(page);
       expect(r.pageScroll, `${path} horizontal scroll`).toBeLessThanOrEqual(0);
@@ -165,23 +196,18 @@ test.describe('focus not obscured (2.4.11) and target size (2.5.8)', () => {
     expect(pad.top, `scroll-padding-top ${pad.top} vs header ${pad.header}`).toBeGreaterThanOrEqual(pad.header - 1);
   });
 
-  test('AC-A11Y-4 every visible interactive control is at least 24x24 CSS px on the Scorecard and landing (2.5.8)', async ({ page }) => {
+  test('AC-A11Y-4 every visible interactive control is at least 24x24 CSS px on the landing, the Scorecard (Q1 and Q9), /resources and /partners (2.5.8)', async ({ page }) => {
     const small = [];
-    const measure = () => page.evaluate(() => [...document.querySelectorAll('button, [role=tab], input:not([type=hidden]), select, summary, a.btn, label.answer, .dot')]
+    const measure = (label) => page.evaluate((lab) => [...document.querySelectorAll('button, input:not([type=hidden]), select, summary, a.btn, label.answer, .link-button')]
       .filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !el.closest('[hidden], dialog:not([open])') && getComputedStyle(el).visibility !== 'hidden'; })
       .filter((el) => { const t = el.matches('input[type=radio], input[type=checkbox]') ? el.closest('label') ?? el : el; const r = t.getBoundingClientRect(); return r.width < 24 || r.height < 24; })
-      .map((el) => `${el.tagName.toLowerCase()} "${(el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 30)}" ${Math.round(el.getBoundingClientRect().width)}x${Math.round(el.getBoundingClientRect().height)}`));
-    await page.goto('/');
-    small.push(...await measure());
+      .map((el) => `${lab}: ${el.tagName.toLowerCase()} "${(el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 30)}" ${Math.round(el.getBoundingClientRect().width)}x${Math.round(el.getBoundingClientRect().height)}`), label);
+    for (const p of ['/', '/scorecard', '/resources', '/partners']) { await page.goto(p); small.push(...await measure(p)); }
     await page.goto('/scorecard');
-    small.push(...await measure());
-    await page.getByRole('button', { name: /Start my scorecard/ }).click();
-    small.push(...await measure());
+    await answerByPointer(page, ANSWERS.mixed);
+    small.push(...await measure('/scorecard q9'));
+    await chooseCounty(page, 'broward');
+    small.push(...await measure('/scorecard results'));
     expect(small).toEqual([]);
-    // the story dots are the case AC-V3-3 names: measure their real hit area
-    await page.goto('/');
-    const dots = await page.locator('#stories .dot').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }));
-    expect(dots.length).toBe(4);
-    for (const [w, h] of dots) { expect(w).toBeGreaterThanOrEqual(24); expect(h).toBeGreaterThanOrEqual(24); }
   });
 });

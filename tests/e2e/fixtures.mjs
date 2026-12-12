@@ -80,6 +80,12 @@ export async function expectNoAxeViolations(page, makeAxeBuilder, testInfo, labe
 
 export const h1 = (page) => page.getByRole('heading', { level: 1 });
 
+/** goto, then wait until the route's h1 has rendered (the Scorecard, Resources and Partners routes are lazy chunks, so counting elements right after goto races). */
+export async function visit(page, path) {
+  await page.goto(path);
+  await expect(h1(page)).toBeVisible();
+}
+
 /** /scorecard opens on Question 1 at once (AC-SC11-0). There is no intro screen and no Start button. */
 export async function startScorecard(page) {
   await page.goto('/scorecard');
@@ -150,3 +156,32 @@ export function expectedMatch(stage, county, limit = 3) {
     .slice(0, limit);
 }
 
+
+// ---- /resources oracle (written from AC-RES-3, independent of src/) ----
+export const COUNTIES = ['miami-dade', 'broward', 'palm-beach'];
+export const GROUPS = ['help', 'grant', 'pitch', 'loan'];
+export const STAGE_IDS = ['idea', 'launch', 'loan-ready', 'funded', 'scale'];
+const groupOf = (r) => GROUP[r.type] ?? 'other';
+export function expectedList({ county, type, stage } = {}) {
+  return LIVE.filter((r) => (!county || r.counties.some((c) => c === 'statewide' || c === 'national') || r.counties.includes(county))
+    && (!type || groupOf(r) === type) && (!stage || !r.stages || r.stages.includes(stage)));
+}
+/** AC-RES-3.8: fewer than 8 live records show no control; else a control shows only if some option gives a non-empty, smaller list. */
+export function expectedVisibility(n = LIVE.length) {
+  if (n < 8) return { county: false, type: false, stage: false };
+  const helps = (key, options) => options.some((o) => { const k = expectedList({ [key]: o }).length; return k > 0 && k < LIVE.length; });
+  return { county: helps('county', COUNTIES), type: helps('type', [...new Set(LIVE.map(groupOf))]), stage: helps('stage', STAGE_IDS) };
+}
+
+/** Rewrite the bundled program data in transit (the data is compiled into the JS chunk), to test "computed from the data, never typed". */
+export async function rewriteData(page, { oldest, dropSecond }) {
+  await page.route('**/assets/*.js', async (route) => {
+    const res = await route.fetch();
+    let t = await res.text();
+    if (t.includes('id:`score-national`')) {
+      if (oldest) t = t.replace('verified:`2026-12-11`', `verified:\`${oldest}\``);
+      if (dropSecond) { const i = t.indexOf('status:`live`', t.indexOf('status:`live`') + 1); t = t.slice(0, i) + 'status:`drop`' + t.slice(i + 'status:`live`'.length); }
+    }
+    await route.fulfill({ response: res, body: t });
+  });
+}
