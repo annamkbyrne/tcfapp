@@ -7,8 +7,7 @@ export function Wordmark() {
   return (
     <Link to="/" className="brand">
       <span className="wordmark brand-mark">{common.brand.wordmark}</span>
-      <span className="accent brand-sub">{common.brand.wordmarkSub.replace('The ', '')}</span>
-      <span className="sr-only">{common.brand.homeSuffix}</span>
+      <span className="accent brand-sub">{common.brand.wordmarkSub.replace('The ', '')}</span><span className="sr-only">{common.brand.homeSuffix}</span>
     </Link>
   );
 }

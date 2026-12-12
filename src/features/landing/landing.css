@@ -134,4 +134,11 @@ h1, h2, h3, h4 { overflow-wrap: anywhere; }
 .brand-sub { font-size: 1.125rem; }
 .site-header .menu-button { padding-inline: var(--space-3); }
 .site-header .header-row { gap: var(--space-3); }
-@media (max-width: 24rem) { .brand-sub { display: none; } } /* 320px: the wordmark alone, so the header stays one row */
+/* 320px (also with 200% text): wordmark and Menu on one row. Resources is a Menu item too, so its header link steps aside.
+   The header is then one row, 3.75rem tall, and scroll-padding-top (header-h plus a gap, in rem) follows the text size. */
+@media (max-width: 24rem) {
+  .brand-sub, .header-link { display: none; }
+  .brand-mark { font-size: 1.25rem; }
+  .site-header .menu-button { padding-inline: var(--space-2); }
+  .site-header .header-row { flex-wrap: nowrap; }
+}
