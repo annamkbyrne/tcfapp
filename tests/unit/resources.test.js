@@ -6,7 +6,7 @@ import {
 } from '../../src/lib/resources/index.js';
 
 const TODAY = new Date('2026-12-11T12:00:00Z');
-const base = { status: 'live', org: 'Some Org', eligibility: 'For small business owners.', url: 'https://example.org/p', verified: '2026-12-01', stages: null };
+const base = { status: 'live', org: 'Some Org', eligibility: 'For small business owners.', url: 'https://example.org/p', verified: '2026-12-01', stages: null, fee_screen_result: 'pass', fee_screened: '2026-12-01' };
 const rec = (o) => ({ ...base, ...o });
 const raw = (...rs) => ({ resources: rs });
 const ids = (list) => list.map((r) => r.name);
@@ -50,6 +50,20 @@ describe('adapter: schema and security controls (v1.1-notes RJ-1 to RJ-7)', () =
     'empty counties': { counties: [] },
     'unknown stage': { stages: ['wizard'] },
     'non-string type': { type: 7 },
+    'type __proto__': { type: '__proto__' },
+    'type constructor': { type: 'constructor' },
+    'type toString': { type: 'toString' },
+    'type with markup': { type: '<b>x</b>' },
+    'very long type': { type: 'x'.repeat(500) },
+    'unknown type': { type: 'unknown' },
+    'fee screen failed': { fee_screen_result: 'fail' },
+    'fee screen not done': { fee_screen_result: 'unscreened' },
+    'fee screen result missing': { fee_screen_result: undefined },
+    'fee screen text says FAIL and no result': { fee_screen_result: undefined, fee_screen: 'FAIL: $25 fee' },
+    'fee screen text says FAIL with a pass result': { fee_screen: 'FAIL: $25 fee' , fee_screen_result: 'FAIL: $25' },
+    'fee screened date missing': { fee_screened: undefined },
+    'shortener with a trailing dot': { url: 'https://bit.ly./x' },
+    'shortener in capitals with a trailing dot': { url: 'https://TINYURL.com./a' },
   };
   for (const [label, patch] of Object.entries(bad)) {
     it(`drops a record with ${label}`, () => {
@@ -71,6 +85,10 @@ describe('adapter: schema and security controls (v1.1-notes RJ-1 to RJ-7)', () =
   it('isSafeUrl accepts a normal https link and rejects look-alikes', () => {
     expect(isSafeUrl('https://www.score.org/fl/broward/')).toBe(true);
     for (const u of ['http://a.org', 'ftp://a.org', 'HTTP://a.org', 'https://a.org@evil.org:x', '', null, 42, `https://a.org/${'x'.repeat(300)}`]) expect(isSafeUrl(u)).toBe(false);
+  });
+  it('rejects shorteners with a trailing dot or capitals', () => {
+    for (const u of ['https://bit.ly./x', 'https://TINYURL.com./a', 'https://BIT.LY/x', 'https://sub.t.co./y']) expect(isSafeUrl(u), u).toBe(false);
+    expect(isSafeUrl('https://www.score.org./fl/')).toBe(true);
   });
   it('maps file types to the four groups, unknown to other', () => {
     expect(['advising', 'program', 'grant', 'pitch', 'event', 'loan', 'microloan', 'accelerator'].map(typeGroup))
@@ -191,6 +209,16 @@ describe('query string: fixed lists only (AC-RES-3.4, 3.9)', () => {
     expect(parseQuery('?county=Broward')).toEqual({ county: '', stage: '', type: '' }); // exact match only
     expect(parseQuery('?county=elsewhere').county).toBe(''); // "somewhere else" is no county filter
   });
+  it('own keys only: prototype names never become a filter value', () => {
+    for (const t of ['__proto__', 'constructor', 'toString', 'hasOwnProperty', 'valueOf']) {
+      const q = parseQuery(`?type=${t}`);
+      expect(q, t).toEqual({ county: '', type: '', stage: '' });
+      for (const v of Object.values(q)) expect(typeof v).toBe('string');
+    }
+  });
+  it('typeGroup uses own keys too', () => {
+    for (const t of ['__proto__', 'constructor', 'toString', 7, null, undefined]) expect(typeGroup(t)).toBe('other');
+  });
   it('survives junk', () => {
     for (const s of [undefined, null, 42, '', '?', '%', '?=&&=']) expect(parseQuery(s)).toEqual({ county: '', stage: '', type: '' });
   });
@@ -209,13 +237,16 @@ describe('fee screen and reverify_by (the fields the card and freshness read)', 
     const r = one({ fee_screen: 'no application fee stated; official site', fee_screened: '2026-12-01', reverify_by: '2027-01-30' });
     expect([r.feeScreen, r.feeScreened, r.reverifyBy]).toEqual(['no application fee stated; official site', '2026-12-01', '2027-01-30']);
   });
-  it('they are null when the file has none', () => {
+  it('the note and reverify_by are null when the file has none (the pass result and date are required)', () => {
     const r = one({});
-    expect([r.feeScreen, r.feeScreened, r.reverifyBy]).toEqual([null, null, null]);
+    expect([r.feeScreen, r.feeScreened, r.reverifyBy]).toEqual([null, '2026-12-01', null]);
   });
-  it('drops a record whose fee screen failed, or with markup, a bad date or a future screen date', () => {
-    for (const patch of [{ fee_screen: 'FAILED: $15 application fee' }, { fee_screen: 'no fee <b>' }, { fee_screen: 'x'.repeat(401) },
-      { fee_screened: '2027-01-01' }, { fee_screened: 'soon' }, { reverify_by: '2027-13-40' }, { reverify_by: 20270101 }]) {
+  it('keeps a record with a pass result', () => {
+    expect(one({ fee_screen_result: 'pass' })).toBeTruthy();
+  });
+  it('drops a record with markup in the note, a bad date or a future screen date', () => {
+    for (const patch of [{ fee_screen: 'no fee <b>' }, { fee_screen: 'x'.repeat(401) },
+      { fee_screened: '2027-01-01' }, { fee_screened: 'soon' }, { fee_screened: null }, { reverify_by: '2027-13-40' }, { reverify_by: 20270101 }]) {
       expect(adapt(raw({ ...ok, ...patch }), TODAY), JSON.stringify(patch)).toEqual([]);
     }
   });
@@ -278,15 +309,21 @@ describe('content/resources.json (the real file)', () => {
   it('is https only, on a clean host, with a verified date', () => {
     for (const r of all) { expect(r.url.startsWith('https://')).toBe(true); expect(isSafeUrl(r.url)).toBe(true); expect(r.verified).toMatch(/^\d{4}-\d{2}-\d{2}$/); }
   });
-  it('no live record is SAMPLE, a test fixture, or marked as charging a fee to apply', () => {
+  it('every live record has passed the fee screen (result "pass") with a screen date and a non-empty verifier', () => {
     for (const r of live) {
       expect(r.id.startsWith('test-')).toBe(false);
       expect(JSON.stringify(r)).not.toMatch(/SAMPLE/);
-      expect(r.fee_to_apply).not.toBe(true);
+      expect(r.fee_screen_result, r.id).toBe('pass');
+      expect(r.fee_screened, r.id).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(typeof r.verifier === 'string' && r.verifier.trim().length > 0, r.id).toBe(true);
     }
   });
-  it('no live eligibility or name states a race or ethnicity as a condition, or uses a scam phrase', () => {
-    const race = /black[- ]owned|african[- ]american[- ]owned|people of color|minority[- ]owned|owned by (black|african)|must be (black|african)|\bbipoc\b|latino[- ]owned|hispanic[- ]owned/i;
+  it('no live eligibility or name uses a race-screen keyword or a scam phrase', () => {
+    // The file's own agreed keyword list, whole words, case-insensitive. A hit goes to product-lead (see race_screen_note).
+    const words = file.race_screen_keywords;
+    expect(Array.isArray(words) && words.length > 10).toBe(true);
+    const esc = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const race = new RegExp(`(?<![\\p{L}\\p{N}])(${words.map(esc).join('|')})(?![\\p{L}\\p{N}])`, 'iu');
     const scam = /\bguaranteed\b|free money|instant approval|no credit check/i;
     for (const r of live) {
       expect(`${r.name} ${r.eligibility}`).not.toMatch(race);

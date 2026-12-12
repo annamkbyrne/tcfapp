@@ -40,9 +40,20 @@ function NotFound() {
   );
 }
 
+/** Root error page: one short message and a way home. Never the error text or a stack trace. */
+function PageError() {
+  return (
+    <main id="main" tabIndex={-1} className="route-loading">
+      <h1>{common.errors.page}</h1>
+      <a href="/" className="btn btn-primary">{common.buttons.goHome}</a>
+    </main>
+  );
+}
+
 export const router = createBrowserRouter([
   {
     element: <Layout />,
+    errorElement: <PageError />,
     children: [
       { path: '/', element: <Landing /> },
       { path: '/scorecard', element: <Scorecard /> },

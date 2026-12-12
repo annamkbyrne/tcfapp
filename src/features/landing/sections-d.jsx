@@ -5,6 +5,9 @@ import { isHttps } from '../../lib/stats.js';
 import { Arrow } from '../../components/Arrow.jsx';
 import { Head, Section } from './Section.jsx';
 
+// Internal means one leading slash. "//host" is protocol-relative (an outside site), so it is not internal.
+const isInternal = (href) => typeof href === 'string' && href.startsWith('/') && !href.startsWith('//');
+
 /** 6. FAQ (Paper). Native <details>. A link goes to a page of ours (starts with "/") or to an https site in a new tab. */
 export function Faq() {
   const C = landing.s06Faq;
@@ -16,7 +19,7 @@ export function Faq() {
           <details key={it.id} id={`faq-${it.id}`}>
             <summary>{it.q}</summary>
             <p>{it.a}</p>
-            {it.linkHref?.startsWith('/') ? <p><Link to={it.linkHref}>{it.linkLabel}</Link></p> : null}
+            {isInternal(it.linkHref) ? <p><Link to={it.linkHref}>{it.linkLabel}</Link></p> : null}
             {isHttps(it.linkHref) ? (
               <p><a href={it.linkHref} target="_blank" rel="noopener noreferrer">{it.linkLabel}<span className="sr-only"> ({common.a11y.opensNewTab})</span></a></p>
             ) : null}

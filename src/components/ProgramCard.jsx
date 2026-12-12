@@ -32,7 +32,7 @@ export function ProgramCard({ r, stage, county, headingLevel = 3 }) {
   return (
     <li className="program-card" data-testid="program-card">
       <div className="resource-tags">
-        <span className={`tag ${TAG_CLASS[r.group] ?? ''}`.trim()}>{copy.types[r.type] ?? r.type}</span>
+        <span className={`tag ${(Object.hasOwn(TAG_CLASS, r.group) ? TAG_CLASS[r.group] : '')}`.trim()}>{Object.hasOwn(copy.types, r.type) ? copy.types[r.type] : ''}</span>
       </div>
       <p className="resource-funder label">{C.provider(r.org)}</p>
       <Heading className="resource-title">{r.name}</Heading>

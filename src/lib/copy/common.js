@@ -131,6 +131,7 @@ export const errors = {
   notFound: "That page doesn't exist. Go to the home page to start over.",
   network: "Unable to load this page. Check your connection and try again.",
   generic: "Something went wrong. Wait a moment and try again.",
+  page: "Something went wrong on this page. Go back to the home page and try again.",
 };
 
 export const links = {
