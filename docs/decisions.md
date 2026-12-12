@@ -17,6 +17,15 @@ Decisions the founder made directly. Newest first. Agents read this before chang
 | Founder's Letter | Approved for the website as it is. | No further sign-off is needed. |
 | FAQ: "Is Fanm only for Black women?" | Leave as it is for the class demo. | Get a legal review before a public launch. |
 
+## 2026-12-12: accepted risks (v1.1)
+
+The founder accepted both Low residual risks from the v1.1 security review (`docs/security/v1-threat-model.md` §7):
+
+| Risk | What it means | Mitigation kept |
+|---|---|---|
+| Stage and county in Netlify request logs | The `/resources?stage=&county=` link puts a founder's stage and county in Netlify's request logs. | Values come only from fixed lists; nothing identifies her; no name, email or free text is ever in a URL. |
+| A well-formed but false program record | A program can pass every automated check and still be wrong if the official site changes. | Each live record has a verbatim source quote, a verified date and a re-check date 60 days out; a record past it shows the stale notice. |
+
 ## PRD hard rules (still in force)
 
 These are kept because they protect founders and Fanm, not because the PRD says so:
