@@ -1,6 +1,6 @@
 // Per-route behaviour: document titles, focus to the h1 after a route change, the Leave dialog, no duplicate ids,
 // reflection of the routes in the SPA fallback, and security headers identical across routes.
-import { test, expect, h1, startScorecard, answerByPointer, ANSWERS } from './fixtures.mjs';
+import { test, expect, h1, visit, startScorecard, answerByPointer, ANSWERS } from './fixtures.mjs';
 
 const TITLES = {
   '/': 'The Fanm Collective',

@@ -238,9 +238,32 @@ test.describe('bundle', () => {
     expect(text).not.toMatch(/fee_screen_result:`(fail|unknown)`|leads_not_added|resources-review/);
   });
 
+  test('F-11 dist/ has no drop_reason other than null, no leads_not_added and no amber-grant', async () => {
+    const walk = (d) => readdirSync(d).flatMap((n) => { const p = join(d, n); return statSync(p).isDirectory() ? walk(p) : [p]; });
+    const text = walk(new URL('../../dist', import.meta.url).pathname).filter((f) => /\.(js|css|html|json|txt|map)$/.test(f)).map((f) => readFileSync(f, 'utf8')).join('\n');
+    const reasons = [...text.matchAll(/drop_reason["']?\s*[:=]\s*([^,}\n]{0,40})/g)].map((m) => m[1].trim());
+    expect(reasons.filter((r) => !/^(null|void 0|!1)$/.test(r)), 'drop_reason values other than null').toEqual([]);
+    expect(text).not.toMatch(/leads_not_added/);
+    expect(text).not.toMatch(/amber-grant/i);
+  });
+
   test('AC-RES-6.7 no fixture id and no "test-" record id in dist/', async () => {
     const walk = (d) => readdirSync(d).flatMap((n) => { const p = join(d, n); return statSync(p).isDirectory() ? walk(p) : [p]; });
     const text = walk(new URL('../../dist', import.meta.url).pathname).filter((f) => f.endsWith('.js')).map((f) => readFileSync(f, 'utf8')).join('\n');
     expect(text.match(/id:`test-[a-z0-9-]+`/g) ?? []).toEqual([]);
+  });
+});
+
+test.describe('route error page (security C-3)', () => {
+  test('a failed route chunk shows the plain error page: no stack, no <pre>, no "Unexpected Application Error"', async ({ page }) => {
+    await page.goto('/');
+    await expect(h1(page)).toBeVisible();
+    await page.route(/\/assets\/Resources-[^/]+\.js/, (r) => r.abort());
+    await page.evaluate(() => { history.pushState({}, '', '/resources'); dispatchEvent(new PopStateEvent('popstate')); });
+    await expect(page.getByRole('link', { name: /home/i })).toBeVisible();
+    await expect(page.locator('pre')).toHaveCount(0);
+    const text = await page.locator('body').innerText();
+    expect(text).not.toMatch(/Unexpected Application Error|Failed to fetch dynamically imported|TypeError|at \S+ \(|\.js:\d+/i);
+    await expect(h1(page)).toBeVisible();
   });
 });

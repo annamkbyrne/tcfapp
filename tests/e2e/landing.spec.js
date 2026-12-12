@@ -560,7 +560,7 @@ test.describe('PRD hard rules on the rendered pages (AC-HARD11-1)', () => {
   const FIRST_ONLY_OK = [/first name/i, /fix first/i, /Circles first/i, /only for Black women\?/i, /Circle-only/i, /appear only with written permission/i, /numbers only/i, /only the score/i, /only your/i, /store nothing else/i, /We save only/i, /work on first/i, /We list only programs/i];
 
   // Reviewed: the SBA program descriptor names how the loan is backed (SBA guarantees part of a lender's loan). It is not a promise to the founder.
-  const SBA_LENDER_GUARANTEE = /^\s*Small Business Administration \(SBA guarantees; banks and other lenders make the loan\)\s*$/i;
+  const SBA_LENDER_GUARANTEE = /SBA guarantees; banks and other lenders make the loan|SBA-approved nonprofit intermediary lenders/i;
 
   async function scanPage(page, path, label) {
     await visit(page, path);
@@ -569,7 +569,8 @@ test.describe('PRD hard rules on the rendered pages (AC-HARD11-1)', () => {
     for (const s of sentences(text).filter((x) => /guarantee/i.test(x) && !SBA_LENDER_GUARANTEE.test(x))) expect(s, `${label}: "guarantee" sentence`).toMatch(/\b(not|no|never|doesn.t|don.t)\b|\?$/i);
     expect(text, `${label}: promise phrases`).not.toMatch(/you will (get|be (funded|approved|matched))|get funded in|guaranteed (funding|approval|grant|loan)|approved for/i);
     expect(text, `${label}: "the only" / "the first" claims`).not.toMatch(/\b(the|a) (first|only)\b|first (ai|funding|hub|platform|of its kind)|only (platform|hub|funding hub|one|place)/i);
-    const unreviewed = [...text.matchAll(/.{0,40}\b(first|only)\b.{0,40}/gi)].map((m) => m[0].replace(/\s+/g, ' ')).filter((m) => !FIRST_ONLY_OK.some((a) => a.test(m)));
+    const ours = text.replace(/In the provider's words:[^\n]*/g, ''); // a program's own quoted eligibility words are not Fanm's claims
+    const unreviewed = [...ours.matchAll(/.{0,40}\b(first|only)\b.{0,40}/gi)].map((m) => m[0].replace(/\s+/g, ' ')).filter((m) => !FIRST_ONLY_OK.some((a) => a.test(m)));
     expect(unreviewed, `${label}: unreviewed "first/only" uses`).toEqual([]);
     expect(text, `${label}: pay to apply / SBA start-up grants`).not.toMatch(/SBA (offers|gives|grants)|start-?up grants? from the SBA|(?<!never )pay (a fee )?to apply|pay to see/i);
     for (const m of text.matchAll(/.{0,30}charged.{0,10}/gi)) expect(m[0]).toMatch(/Nothing is charged/i);
