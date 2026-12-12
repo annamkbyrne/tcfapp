@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "checked_date": "2026-12-11",
+  "checked_by": "content-curator (Vera)",
+  "rule": "REVIEW FILE. Not for the app bundle. Nothing in src/ may import it. It holds dropped statistics, the rulings on figures that are not statistics, and the process remarks removed from the live records in content/stats.json. To restore a stat: find a primary source, copy the line, set source_url, verified_date and quote, set status \"live\", and move the record into content/stats.json.",
+  "dropped": [
+    {
+      "id": "grant-size-range",
+      "alias_ids": [],
+      "section": 5,
+      "status": "drop",
+      "value": "$1,500-$5,000",
+      "claim": "Typical cost of one grant proposal from a professional writer",
+      "source_name": "\"Fanm competitive brief and market rates\" (PRD) / \"market rates\" (V3 page)",
+      "source_url": null,
+      "published_date": null,
+      "verified_date": null,
+      "quote": null,
+      "drop_reason": "No citable source. \"Market rates\" and an internal brief are not primary sources. The PRD also gives a different range elsewhere ($1,500 to $10,000, persona section), so the figure is not consistent. Do not show it as a sourced stat.",
+      "notes": "To restore it, find a primary or published rate survey (for example a grant-professionals association survey), copy the line, and use its own range. Alternative for copy: Fanm's own member prices ($750 standard, $1,500 complex) are Fanm prices, not a market stat, and can be shown as pricing."
+    },
+    {
+      "id": "miami-dade-black-women-owned-estimate",
+      "alias_ids": [],
+      "section": 18,
+      "status": "drop",
+      "value": "25,000+",
+      "claim": "Estimated Black women-owned businesses in Miami-Dade",
+      "source_name": "Fanm estimate",
+      "source_url": null,
+      "published_date": null,
+      "verified_date": null,
+      "quote": null,
+      "drop_reason": "An internal estimate with no method or source. Every stat needs a source link and a verified date, and there is nothing to link. The PRD says to label it an estimate, but a labelled estimate with no basis is still unsourced.",
+      "notes": "To restore it, derive it from a primary source (for example Census Annual Business Survey or the county's firm count) and publish the method. Until then, leave it out. The 51,285 figure is the sourced alternative."
+    },
+    {
+      "id": "federal-programs-cut-2026",
+      "alias_ids": [],
+      "section": 5,
+      "status": "drop",
+      "value": "Shrinking",
+      "claim": "Federal programs for small and disadvantaged businesses were sharply cut back in 2026",
+      "source_name": "OpenGrants",
+      "source_url": null,
+      "published_date": null,
+      "verified_date": null,
+      "quote": null,
+      "drop_reason": "PRD Part VII itself says \"Verify the exact wording before publishing\". I did not find or open a source page. The V3 page does not show this stat, so leaving it out costs nothing.",
+      "notes": "Not on the V3 page. Listed so nobody adds it back unsourced."
+    }
+  ],
+  "not_stats": [
+    {
+      "where": "Section 3, At a glance",
+      "item": "27 open South Florida opportunities this week",
+      "ruling": "SAMPLE count. PRD says \"sample count; live in the app\". Show a SAMPLE label beside it in the demo. It must never be shown as a real count."
+    },
+    {
+      "where": "Section 3, At a glance",
+      "item": "Next funding clinic Thu, Jan 8, 6 p.m.",
+      "ruling": "Placeholder date (PRD). Label as SAMPLE or placeholder until a real clinic is booked."
+    },
+    {
+      "where": "Section 12, Results from the tribe",
+      "item": "$212K, 143, 68, 9 wks, and the four stories (Keisha, Marisol, Dominique, Ayana)",
+      "ruling": "SAMPLE and illustrative. PRD labels this \"Sample stories & figures · illustrative\". Not statistics; must not get a source link or a verified date, and must keep a visible SAMPLE label on every figure and story."
+    },
+    {
+      "where": "Section 11, Founding Giver",
+      "item": "Simone Laurent, Laurent Botanicals",
+      "ruling": "Invented person. SAMPLE label required."
+    },
+    {
+      "where": "Section 13, Partners",
+      "item": "Six fictional logos",
+      "ruling": "Fictional. SAMPLE label required. Real logos only with written permission."
+    }
+  ],
+  "moved_process_notes": {
+    "founders-one-in-six": "SECONDARY source. Brookings links the Ventureneer 2019 PDF inline. I cite Brookings (the page I read) and name the 2019 report it relies on, because I have not opened the PDF and cannot say its own wording or exact ratio. Linking the PDF alone would claim a check I did not do. Copy must say \"about\" one-sixth, not \"1/6\" as exact, and should not imply the figure is current. TODO: open the PDF, check the ratio and year, and consider citing it as the primary. Describes a group; never use it to decide eligibility.",
+    "black-women-employer-share": "ID NOTE: copy was told to use the id black-women-vc-share for this slot. The figure is about employer share, not venture capital, so the real id is black-women-employer-share and the old id is kept as an alias. No venture-capital figure appears on the V3 page and none is verified. Do not label this stat as VC. Brookings' reading of Census data.",
+    "miami-dade-black-owned-firms": "LIVE WITH A CAVEAT: the page gives no data year or page date. Kept live because the number matches the county's own page exactly and the county is a primary publisher; the PRD names this source. The app must show the caveat beside it (for example \"County figure; data year not stated\") and must not call it current or compare it with newer figures. Drop it if a product owner prefers every stat to carry a year.",
+    "miami-black-employer-firms-gained": "Say \"metro\" in copy. A news piece gave 3,972; not used (secondary, different definition).",
+    "demo-3-counties": "Must not be shown with a source link or a Source label. The frontend may render it as plain text."
+  }
+}

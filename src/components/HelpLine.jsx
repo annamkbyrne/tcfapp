@@ -17,7 +17,7 @@ export function HelpLine() {
         {advising ? (
           <>{H.withAdvising} <Link className="help-link" to="/resources?type=program">{H.withAdvisingLink}</Link></>
         ) : (
-          <>{H.fallbackLead} <Link className="help-link help-end" to={{ pathname: '/', hash: '#faq' }}>{H.fallbackLink}</Link></>
+          <>{H.fallbackLead} <Link className="help-link" to={{ pathname: '/', hash: '#faq' }}>{H.fallbackLink}</Link>{H.fallbackEnd}</>
         )}
       </p>
     </div>

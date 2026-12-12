@@ -47,7 +47,7 @@ export default function Resources() {
       <section className="section surface-paper">
         <div className="container">
           <h1>{P.title}</h1>
-          <p className="lead">{P.intro} {P.introSecond}</p>
+          <p className="lead">{P.intro}</p>
           {count > 0 && oldest ? <p className="source summary-line">{P.summary(count, formatVerified(oldest))}</p> : null}
           <p className="disclaimer">{P.disclaimer}</p>
           {online ? null : <p className="notice" role="status">{copy.offline.banner}</p>}

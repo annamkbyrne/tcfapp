@@ -5,9 +5,10 @@ import { HelpLine } from './HelpLine.jsx';
 
 export function Wordmark() {
   return (
-    <Link to="/" className="brand" aria-label={common.brand.homeLinkLabel}>
-      <span className="wordmark brand-mark" aria-hidden="true">{common.brand.wordmark}</span>
-      <span className="accent brand-sub" aria-hidden="true">{common.brand.wordmarkSub.replace('The ', '')}</span>
+    <Link to="/" className="brand">
+      <span className="wordmark brand-mark">{common.brand.wordmark}</span>
+      <span className="accent brand-sub">{common.brand.wordmarkSub.replace('The ', '')}</span>
+      <span className="sr-only">{common.brand.homeSuffix}</span>
     </Link>
   );
 }
@@ -80,6 +81,13 @@ export function JoinBar() {
   useEffect(() => {
     document.body.setAttribute('data-has-bar', '');
     const seen = new Set();
+    // Initial state: hidden at once if the page's own button is already on screen (the observer reports a beat later).
+    for (const id of ['hero-actions', 'closing-actions']) {
+      const el = document.getElementById(id);
+      const r = el?.getBoundingClientRect();
+      if (r && r.bottom > 0 && r.top < window.innerHeight) seen.add(el);
+    }
+    setCovered(seen.size);
     const io = new IntersectionObserver((entries) => {
       for (const e of entries) { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); }
       setCovered(seen.size);

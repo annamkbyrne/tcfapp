@@ -15,6 +15,7 @@ import './scorecard.css';
 // Everything here lives in React state only. Nothing from the Scorecard goes to any browser storage.
 // Questions 1 to 8 are scored; question 9 (the county) is not. Its answers: miami-dade, broward, palm-beach, other, rather-not.
 const COUNTY_STEP = copy.progress.total;
+const RETRY_DELAY_MS = 3000;
 const COUNTY_IDS = Object.keys(copy.county.answers);
 
 /** A small native confirm dialog. Staying is the default focus; Escape and the scrim also stay. */
@@ -215,13 +216,15 @@ export default function Scorecard() {
   const [leave, setLeave] = useState(false);
   const stopRetry = useRef(null);
   const firstRun = useRef(true);
+  const mounted = useRef(true);
 
   // History: each step is an entry, so the system Back button (and the iOS edge swipe) steps back one screen.
   useEffect(() => {
+    mounted.current = true;
     history.replaceState({ ...(history.state || {}), step: 1 }, '');
     const onPop = (e) => setStep(e.state?.step ?? 1);
     window.addEventListener('popstate', onPop);
-    return () => { window.removeEventListener('popstate', onPop); stopRetry.current?.(); };
+    return () => { mounted.current = false; window.removeEventListener('popstate', onPop); stopRetry.current?.(); };
   }, []);
 
   const go = useCallback((s) => { history.pushState({ ...(history.state || {}), step: s }, ''); setStep(s); }, []);
@@ -242,10 +245,18 @@ export default function Scorecard() {
   // The save is silent. If the network is down or the server is busy, try once more when the browser says it is back online.
   const save = useCallback(async (body) => {
     const r = await saveScorecard(body);
-    if (r.kind !== 'retry') return;
-    const again = () => { stopRetry.current?.(); saveScorecard(body); };
-    window.addEventListener('online', again, { once: true });
-    stopRetry.current = () => window.removeEventListener('online', again);
+    if (r.kind !== 'retry' || !mounted.current) return; // none after she has left the page
+    stopRetry.current?.();
+    const again = () => { stopRetry.current?.(); stopRetry.current = null; saveScorecard(body); };
+    if (navigator.onLine === false) {
+      // Offline: one retry when the browser says it is back.
+      window.addEventListener('online', again, { once: true });
+      stopRetry.current = () => window.removeEventListener('online', again);
+    } else {
+      // Already online (busy or timed out): one retry after a short wait.
+      const t = setTimeout(again, RETRY_DELAY_MS);
+      stopRetry.current = () => clearTimeout(t);
+    }
   }, []);
 
   const finish = () => {

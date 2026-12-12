@@ -33,7 +33,7 @@
       "status": "live",
       "drop_code": null,
       "drop_reason": null,
-      "notes": "Fallback for founders who are not in Miami-Dade, Broward or Palm Beach. Founders in those counties should see the local SCORE chapter records first. Page modified 2026-09-09; redirected from /find-mentor. Also says: \"Mentoring is always free, for the life of your business.\" Fix tag 7 is my reading of mentoring, not a quoted claim."
+      "notes": "Open to owners anywhere in the U.S. Local chapters serve Miami-Dade, Broward and Palm Beach. The page also says: \"Mentoring is always free, for the life of your business.\""
     },
     {
       "id": "florida-sbdc-network",
@@ -58,7 +58,7 @@
       "status": "live",
       "drop_code": null,
       "drop_reason": null,
-      "notes": "Fallback for founders outside Miami-Dade, Broward and Palm Beach; those founders should see the FIU and FAU records first. Request consulting at https://floridasbdc.org/request-for-consulting/. Page modified 2026-06-23. Fix tags 3, 6 and 7 follow the county SBDC pages (cash flow, loan proposals, feasibility); the network page itself does not list them."
+      "notes": "Nine regions serve Florida's 67 counties. Request consulting at https://floridasbdc.org/request-for-consulting/. SBDCs do not make loans or invest."
     },
     {
       "id": "fsbdc-fiu",

@@ -46,31 +46,33 @@ export default function Partners() {
         </div>
       </section>
 
-      {DEMO_MODE ? (
-        <section className="section surface-bone" aria-labelledby="packages-h">
-          <div className="container">
-            <h2 id="packages-h">{pk.title}</h2>
-            <p>{pk.body}</p>
-            <p className="label">{common.sample.illustrative}</p>
-            <ul className="card-grid" aria-label={pk.listLabel}>
-              {pk.items.map((it) => (
-                <li key={it.name} className="card-surface">
-                  <span className="tag">{pk.illustrativeTag}</span>
-                  <h3>{it.name}</h3>
-                  <p className="numeral numeral-sm">{it.price}</p>
-                  <p>{it.body}</p>
-                </li>
-              ))}
-            </ul>
-            <p className="fine secondary">{pk.illustrativeNote}</p>
-            <p>{pk.note}</p>
-            <div className="actions">
-              <button type="button" className="btn btn-primary" onClick={() => openDemo()}>{pk.ctaPrimary}<Arrow /></button>
-              <button type="button" className="btn btn-outline" onClick={() => openDemo()}>{pk.ctaSecondary}</button>
-            </div>
+      <section className="section surface-bone" aria-labelledby="packages-h">
+        <div className="container">
+          <h2 id="packages-h">{pk.title}</h2>
+          <p>{pk.body}</p>
+          {DEMO_MODE ? (
+            <>
+              <p className="label">{common.sample.illustrative}</p>
+              <ul className="card-grid" aria-label={pk.listLabel}>
+                {pk.items.map((it) => (
+                  <li key={it.name} className="card-surface">
+                    <span className="tag">{pk.illustrativeTag}</span>
+                    <h3>{it.name}</h3>
+                    <p className="numeral numeral-sm">{it.price}</p>
+                    <p>{it.body}</p>
+                  </li>
+                ))}
+              </ul>
+              <p className="fine secondary">{pk.illustrativeNote}</p>
+            </>
+          ) : null}
+          <p>{pk.note}</p>
+          <div className="actions">
+            <button type="button" className="btn btn-primary" onClick={() => openDemo()}>{pk.ctaPrimary}<Arrow /></button>
+            <button type="button" className="btn btn-outline" onClick={() => openDemo()}>{pk.ctaSecondary}</button>
           </div>
-        </section>
-      ) : null}
+        </div>
+      </section>
 
       <section className="section surface-blush" aria-labelledby="givers-h">
         <div className="container">

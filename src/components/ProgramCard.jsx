@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { common, resources as copy, scorecard } from '../lib/copy/index.js';
 import { formatVerified } from '../lib/stats.js';
+import { useOnline } from './hooks.js';
 import { fitTags, isStale } from '../lib/resources/index.js';
 
 const TAG_CLASS = { help: 'tag-mentor', grant: 'tag-grant', loan: 'tag-loan', pitch: 'tag-program', other: '' };
@@ -19,6 +20,7 @@ function shorten(text) {
 export function ProgramCard({ r, stage, county, headingLevel = 3 }) {
   const C = copy.card;
   const [full, setFull] = useState(false);
+  const online = useOnline();
   const Heading = `h${headingLevel}`;
   const fit = fitTags(r, stage, county);
   const stageShort = scorecard.stages[stage]?.short;
@@ -51,11 +53,12 @@ export function ProgramCard({ r, stage, county, headingLevel = 3 }) {
       {stale ? <p className="fine stale-note" data-testid="stale-note">{copy.stale.notice(formatVerified(r.verified))}</p> : null}
       <div className="resource-foot">
         <p className="source">
-          {C.checked(formatVerified(r.verified))}
+          {C.checked(formatVerified(r.verified))} · {C.checkedByTeam}
         </p>
         <a className="btn btn-outline btn-sm" href={r.url} target="_blank" rel="noopener noreferrer">
           {C.visit(r.org)} <span className="link-note">{C.opensNewTab}</span>
         </a>
+        {online ? null : <p className="fine offline-hint">{C.offlineHint}</p>}
       </div>
     </li>
   );

@@ -1,8 +1,8 @@
 {
-  "version": 1,
+  "version": 2,
   "checked_date": "2026-12-11",
   "checked_by": "content-curator (Vera)",
-  "rule": "Render only records with status \"live\". Records with status \"drop\" must not appear in the app. A live statistic needs a source_url and a verified_date. The one exception is demo-3-counties, which is Fanm's own scope, not a statistic.",
+  "rule": "Render only records with status \"live\". A live statistic needs a source_url and a verified_date. The one exception is demo-3-counties, which is Fanm's own scope, not a statistic. Dropped stats and internal rulings are kept out of the app bundle, in content/stats-review.json.",
   "stats": [
     {
       "id": "founders-one-in-six",
@@ -19,22 +19,7 @@
       "verified_date": "2026-12-11",
       "quote": "Average revenue for Black-women-owned businesses is about one-sixth that of all women-owned businesses.",
       "drop_reason": null,
-      "notes": "SECONDARY. Brookings links the Ventureneer 2019 PDF inline as its source. I cite Brookings (the page I read) and name the 2019 report it relies on, because I have not opened the PDF and so cannot say its own wording or exact ratio. Linking the PDF alone would claim a check I did not do. Copy must say \"about\" one-sixth, not \"1/6\" as exact, and should not imply the figure is current. TODO for a later pass: open the PDF, check the ratio and year, and consider citing it as the primary. Describes a group; never use it to decide eligibility."
-    },
-    {
-      "id": "grant-size-range",
-      "alias_ids": [],
-      "section": 5,
-      "status": "drop",
-      "value": "$1,500-$5,000",
-      "claim": "Typical cost of one grant proposal from a professional writer",
-      "source_name": "\"Fanm competitive brief and market rates\" (PRD) / \"market rates\" (V3 page)",
-      "source_url": null,
-      "published_date": null,
-      "verified_date": null,
-      "quote": null,
-      "drop_reason": "No citable source. \"Market rates\" and an internal brief are not primary sources. The PRD also gives a different range elsewhere ($1,500 to $10,000, persona section), so the figure is not consistent. Do not show it as a sourced stat.",
-      "notes": "To restore it, find a primary or published rate survey (for example a grant-professionals association survey), copy the line, and use its own range. Alternative for copy: Fanm's own member prices ($750 standard, $1,500 complex) are Fanm prices, not a market stat, and can be shown as pricing."
+      "notes": "Brookings links the 2019 State of Women-Owned Businesses report as its source. The figure is an approximation (\"about one-sixth\") and describes a group of businesses."
     },
     {
       "id": "black-women-employer-share",
@@ -50,7 +35,7 @@
       "verified_date": "2026-12-11",
       "quote": "Only 3.1% of Black-women-owned businesses have employees, compared to 8.6% of all women-owned businesses, according to 2023 Census Bureau data.",
       "drop_reason": null,
-      "notes": "Comparison: 8.6% of all women-owned businesses have employees (same sentence). Brookings cites the Census Bureau without a link, so this is Brookings' reading of Census data. ID NOTE: copy was told to use the id black-women-vc-share for this slot. This figure is about employer share, not venture capital, so the real id is black-women-employer-share and the old id is kept as an alias. No venture-capital figure appears on the V3 page and none is verified. Do not label this stat as VC."
+      "notes": "Comparison: 8.6% of all women-owned businesses have employees (same sentence). Brookings cites the Census Bureau without a link. The figure is about the share of firms with employees, not venture capital."
     },
     {
       "id": "miami-dade-black-owned-firms",
@@ -66,22 +51,7 @@
       "verified_date": "2026-12-11",
       "quote": "Comprises 51,285 of the 468,185 business firms throughout Miami-Dade County (10.95 percent)",
       "drop_reason": null,
-      "notes": "LIVE WITH A CAVEAT: the page gives no data year or page date. I kept it live because the number matches the county's own page exactly and the county is a primary publisher; the PRD names this source. The app must show the caveat beside it (for example \"County figure; data year not stated\") and must not call it current or compare it with newer figures. Drop it if a product owner prefers every stat to carry a year. Do not compare with the county's other figure (1,902 of 74,627 registered small businesses, 2019): different base."
-    },
-    {
-      "id": "miami-dade-black-women-owned-estimate",
-      "alias_ids": [],
-      "section": 18,
-      "status": "drop",
-      "value": "25,000+",
-      "claim": "Estimated Black women-owned businesses in Miami-Dade",
-      "source_name": "Fanm estimate",
-      "source_url": null,
-      "published_date": null,
-      "verified_date": null,
-      "quote": null,
-      "drop_reason": "An internal estimate with no method or source. Every stat needs a source link and a verified date, and there is nothing to link. The PRD says to label it an estimate, but a labelled estimate with no basis is still unsourced.",
-      "notes": "To restore it, derive it from a primary source (for example Census Annual Business Survey or the county's firm count) and publish the method. Until then, leave it out. The 51,285 figure above is the sourced alternative once verified."
+      "notes": "County figure; the page gives no data year or page date. The county's other figure (1,902 of 74,627 registered small businesses, 2019) uses a different base."
     },
     {
       "id": "miami-black-employer-firms-gained",
@@ -97,22 +67,7 @@
       "verified_date": "2026-12-11",
       "quote": "In the same period, Miami gained roughly 4,700 Black-owned employer businesses",
       "drop_reason": null,
-      "notes": "Geography: the Brookings table row is \"Miami-Fort Lauderdale-West Palm Beach, FL Metro Area\": 9,897 Black-owned employer businesses in 2023 and a change of 4,708 from 2017 to 2023. That is the three-county metro, not Miami-Dade alone. Say \"metro\" in copy. Employer firms only, not all Black-owned firms. A news piece gave 3,972; not used (secondary, different definition)."
-    },
-    {
-      "id": "federal-programs-cut-2026",
-      "alias_ids": [],
-      "section": 5,
-      "status": "drop",
-      "value": "Shrinking",
-      "claim": "Federal programs for small and disadvantaged businesses were sharply cut back in 2026",
-      "source_name": "OpenGrants",
-      "source_url": null,
-      "published_date": null,
-      "verified_date": null,
-      "quote": null,
-      "drop_reason": "PRD Part VII itself says \"Verify the exact wording before publishing\". I did not find or open a source page. The V3 page does not show this stat, so leaving it out costs nothing.",
-      "notes": "Not on the V3 page. Listed so nobody adds it back unsourced."
+      "notes": "The Brookings table row is \"Miami-Fort Lauderdale-West Palm Beach, FL Metro Area\": 9,897 Black-owned employer businesses in 2023 and a change of 4,708 from 2017 to 2023. That is the three-county metro, not Miami-Dade alone, and it counts employer firms only."
     },
     {
       "id": "demo-3-counties",
@@ -127,34 +82,7 @@
       "verified_date": "2026-12-11",
       "quote": null,
       "drop_reason": null,
-      "notes": "This is Fanm's own service area, not a statistic. It needs no external source and must not be shown with a source link or a Source label. The frontend may render it as plain text."
-    }
-  ],
-  "not_stats": [
-    {
-      "where": "Section 3, At a glance",
-      "item": "27 open South Florida opportunities this week",
-      "ruling": "SAMPLE count. PRD says \"sample count; live in the app\". Show a SAMPLE label beside it in the demo. It must never be shown as a real count."
-    },
-    {
-      "where": "Section 3, At a glance",
-      "item": "Next funding clinic Thu, Jan 8, 6 p.m.",
-      "ruling": "Placeholder date (PRD). Label as SAMPLE or placeholder until a real clinic is booked."
-    },
-    {
-      "where": "Section 12, Results from the tribe",
-      "item": "$212K, 143, 68, 9 wks, and the four stories (Keisha, Marisol, Dominique, Ayana)",
-      "ruling": "SAMPLE and illustrative. PRD labels this \"Sample stories & figures · illustrative\". Not statistics; must not get a source link or a verified date, and must keep a visible SAMPLE label on every figure and story."
-    },
-    {
-      "where": "Section 11, Founding Giver",
-      "item": "Simone Laurent, Laurent Botanicals",
-      "ruling": "Invented person. SAMPLE label required."
-    },
-    {
-      "where": "Section 13, Partners",
-      "item": "Six fictional logos",
-      "ruling": "Fictional. SAMPLE label required. Real logos only with written permission."
+      "notes": "Fanm's own service area, not a statistic. It has no external source."
     }
   ]
 }

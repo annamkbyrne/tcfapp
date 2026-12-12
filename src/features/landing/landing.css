@@ -121,6 +121,5 @@ h1, h2, h3, h4 { overflow-wrap: anywhere; }
 .footer-links a { display: inline-flex; align-items: center; min-height: var(--target); min-width: var(--target-min); }
 .help-line { margin-block: var(--space-4); }
 .help-link { display: inline-flex; align-items: center; min-height: var(--target-min); }
-.help-end::after { content: '.'; }
 .site-footer p { max-width: none; }
 .link-button { background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; color: inherit; font: inherit; }

@@ -9,7 +9,7 @@ import { useLocation } from 'react-router-dom';
 let firstLoad = true; // the first page of a visit starts at the top with the skip link first in Tab order: no focus move
 
 export function usePage(title) {
-  const { pathname, hash, key } = useLocation();
+  const { pathname, hash } = useLocation();
   useEffect(() => { document.title = title; }, [title]);
   useEffect(() => {
     const initial = firstLoad;
@@ -26,5 +26,5 @@ export function usePage(title) {
     window.scrollTo(0, 0);
     const h1 = document.querySelector('main h1');
     if (h1) { if (!h1.hasAttribute('tabindex')) h1.setAttribute('tabindex', '-1'); h1.focus({ preventScroll: true }); }
-  }, [pathname, hash, key]);
+  }, [pathname, hash]); // not the search string: changing a filter must not move focus
 }
