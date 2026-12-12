@@ -6,6 +6,7 @@ import { test, expect, LIVE, h1, pageText, sentences, reachResults, visit } from
 import { landing } from '../../src/lib/copy/index.js';
 
 const STATS = JSON.parse(readFileSync(new URL('../../content/stats.json', import.meta.url), 'utf8')).stats;
+const DROPPED_STATS = JSON.parse(readFileSync(new URL('../../content/stats-review.json', import.meta.url), 'utf8')).dropped;
 
 // AC-L11-0.1: nine sections. 1-8 are <section> ids in main; 9 is the footer (contentinfo); the header is the banner.
 const ORDER = ['hero', 'how-it-works', 'programs', 'what-you-get', 'pricing', 'faq', 'letter', 'closing'];
@@ -230,10 +231,12 @@ test.describe('AC-L11-1 hero', () => {
     }
     await expect(page.locator('#hero')).toContainText('Forty-one tabs. Zero next steps.');
     const text = await page.locator('body').innerText();
-    for (const s of STATS.filter((x) => x.status !== 'live')) {
+    expect(DROPPED_STATS.length, 'stats-review.json lists dropped claims').toBeGreaterThan(0);
+    for (const s of DROPPED_STATS) {
       expect(text, `dropped stat "${s.id}" must not render`).not.toContain(s.claim);
       if (s.value && s.value.length > 4) expect(text).not.toContain(s.value);
     }
+    expect(STATS.every((x) => x.status === 'live' || /^demo/.test(x.id) || x.status === 'demo'), 'stats.json holds only live stats and the demo one').toBe(true);
     expect(text).not.toMatch(/\b27\b[\s\S]{0,40}opportunit|Jan 8|\$212K/i);
   });
 });

@@ -196,6 +196,20 @@ test.describe('focus not obscured (2.4.11) and target size (2.5.8)', () => {
     expect(pad.top, `scroll-padding-top ${pad.top} vs header ${pad.header}`).toBeGreaterThanOrEqual(pad.header - 1);
   });
 
+  test('AC-A11Y-3 / 2.4.11 at 320 px with root text at 200% the header is no taller than scroll-padding-top, on every route', async ({ browser, baseURL }) => {
+    const ctx = await browser.newContext({ baseURL, viewport: { width: 320, height: 700 }, serviceWorkers: 'block' });
+    const page = await ctx.newPage();
+    await page.addInitScript(() => { document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = '200%'; }); });
+    const rows = [];
+    for (const path of ['/', '/scorecard', '/resources', '/partners']) {
+      await page.goto(path);
+      await expect(page.locator('main h1')).toBeVisible();
+      rows.push(await page.evaluate((p) => ({ path: p, top: parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0, header: document.querySelector('.site-header').getBoundingClientRect().height }), path));
+    }
+    await ctx.close();
+    for (const r of rows) expect(r.top, `${r.path}: scroll-padding-top ${r.top} vs header ${r.header}`).toBeGreaterThanOrEqual(r.header - 1);
+  });
+
   test('AC-A11Y-4 every visible interactive control is at least 24x24 CSS px on the landing, the Scorecard (Q1 and Q9), /resources and /partners (2.5.8)', async ({ page }) => {
     const small = [];
     const measure = (label) => page.evaluate((lab) => [...document.querySelectorAll('button, input:not([type=hidden]), select, summary, a.btn, label.answer, .link-button')]

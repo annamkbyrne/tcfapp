@@ -76,27 +76,17 @@ test.describe('AC-SC11-1 Question 9, the county', () => {
     await expect(page.locator('main')).toContainText(/may save your score, stage, plan, fixes and county for 12 months/i);
   });
 
-  test('AC-SC11-1.2 a pointer tap on a county shows the results once, after the same 250 ms pause (at once under reduced motion)', async ({ browser, baseURL }) => {
-    const measure = async (reducedMotion) => {
-      const ctx = await browser.newContext({ baseURL, serviceWorkers: 'block', reducedMotion });
-      const page = await ctx.newPage();
-      await toQ9(page);
-      await page.evaluate(() => {
-        document.addEventListener('click', () => { window.__t0 = performance.now(); }, true);
-        new MutationObserver(() => { if (document.querySelector('[data-testid=score]') && !window.__t1) window.__t1 = performance.now(); }).observe(document.body, { subtree: true, childList: true });
-      });
-      await page.locator('input[name="q9"][value="broward"]').locator('xpath=ancestor::label').click();
-      await expect(page.getByTestId('score'), 'results appear after one tap on a county').toBeVisible({ timeout: 3000 });
-      const ms = await page.evaluate(() => window.__t1 - window.__t0);
-      await ctx.close();
-      return ms;
-    };
-    const normal = await measure('no-preference');
-    const reduced = await measure('reduce');
-    expect(normal, `normal advance ${normal}ms`).toBeGreaterThanOrEqual(200);
-    expect(normal).toBeLessThanOrEqual(600);
-    expect(reduced, `reduced-motion advance ${reduced}ms`).toBeLessThan(150);
+  test('AC-SC11-1.2 (founder ruling) a tap on a county only chooses it; the results appear after "Show my results" and not before', async ({ page }) => {
+    await toQ9(page);
+    await page.locator('input[name="q9"][value="broward"]').locator('xpath=ancestor::label').click();
+    await expect(page.locator('input[name="q9"][value="broward"]')).toBeChecked();
+    await page.waitForTimeout(1000);
+    await expect(page.getByTestId('score'), 'no auto-advance from the county step').toHaveCount(0);
+    await expect(h1(page)).toContainText('Question 9 of 9');
+    await page.getByRole('button', { name: /Show my results/ }).click();
+    await expect(page.getByTestId('score')).toBeVisible();
   });
+
 
   test('AC-SC11-1.2 keyboard: arrows and Space choose without advancing; Enter or the Next button advances', async ({ page }) => {
     await toQ9(page);
@@ -436,11 +426,13 @@ test.describe('the stored record and the wire (AC-FN, through the real handler)'
     expect(JSON.stringify(rec)).not.toMatch(/@|name|email/i);
   });
 
-  test('AC-SC11-7.3 if the server score differs from the local one, the server values replace the displayed ones without a message', async ({ page }) => {
+  test('AC-SC11-7.3 (founder ruling) if the server score differs, the score she sees stays the local one, with no message', async ({ page }) => {
     await stubSave(page, (route) => route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify({ id: 's', score: 71, stage: 'loan-ready', stageLabel: 'III. Loan-ready', recommendedPlan: 'x', topFixes: [2] }) }));
     await reachResults(page, 'mixed', 'broward');
-    await expect(page.getByTestId('score')).toHaveText('71');
-    await expect(h1(page)).toHaveText("You're at 71 out of 100.");
+    await page.waitForTimeout(1000);
+    await expect(page.getByTestId('score')).toHaveText(String(EXPECT.mixed.score));
+    await expect(h1(page)).toHaveText(`You're at ${EXPECT.mixed.score} out of 100.`);
     await expect(page.locator('main')).not.toContainText(/updated|changed|differ/i);
   });
+
 });
