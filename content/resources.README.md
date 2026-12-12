@@ -13,6 +13,8 @@ Funding and readiness resources for founders of for-profit businesses in Miami-D
 
 Why two: the whole of `resources.json` goes into the app bundle. Drop reasons, race-restricted programs, search-extract notes and leads are internal and must not ship.
 
+Live `notes` hold provider facts only. Process remarks (my readings, things to confirm) are kept in `moved_process_notes` in `resources-review.json`. Stats follow the same split: `content/stats.json` (live stats and the 3-counties scope record) ships; `content/stats-review.json` (dropped stats, `not_stats` rulings, process notes) never does.
+
 The app renders a record only if `status` is `"live"` and `fee_screen_result` is `"pass"`.
 
 ## Schema (same in both files)

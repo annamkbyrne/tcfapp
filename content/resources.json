@@ -83,7 +83,7 @@
       "status": "live",
       "drop_code": null,
       "drop_reason": null,
-      "notes": "Redirects to business.fiu.edu/faculty-and-research/centers-institutes/sbdc/. Request consulting at https://floridasbdc.org/request-for-consulting/. Phone 305.779.9230. An earlier search summary mentioned a 3-employee rule; it is not on the page, so it is not stated here. Monroe County is outside Fanm's three counties. Page also says: \"From preparing loan applications to connecting you with vetted lenders, our consultants guide you through financing options tailored to your business needs.\""
+      "notes": "Redirects to business.fiu.edu/faculty-and-research/centers-institutes/sbdc/. Request consulting at https://floridasbdc.org/request-for-consulting/. Phone 305.779.9230. The center also serves Monroe County. Page also says: \"From preparing loan applications to connecting you with vetted lenders, our consultants guide you through financing options tailored to your business needs.\""
     },
     {
       "id": "fsbdc-fau",
@@ -133,7 +133,7 @@
       "status": "live",
       "drop_code": null,
       "drop_reason": null,
-      "notes": "Find a mentor: https://www.score.org/fl/miami-dade-puerto-rico/mentors/. Fix tag 7 is my reading of mentoring (business planning), not a quoted claim."
+      "notes": "Find a mentor: https://www.score.org/fl/miami-dade-puerto-rico/mentors/."
     },
     {
       "id": "score-broward",
@@ -158,7 +158,7 @@
       "status": "live",
       "drop_code": null,
       "drop_reason": null,
-      "notes": "Find a mentor: https://www.score.org/fl/broward/mentors/. Fix tag 7 is my reading of mentoring, not a quoted claim."
+      "notes": "Find a mentor: https://www.score.org/fl/broward/mentors/."
     },
     {
       "id": "score-palm-beach",
@@ -183,7 +183,7 @@
       "status": "live",
       "drop_code": null,
       "drop_reason": null,
-      "notes": "Find a mentor: https://www.score.org/fl/palm-beach-county/mentors/. I searched the saved full page for \"paused\", \"unavailable\" and \"temporarily\" and found none; the page has a \"Request a Free SCORE Mentor\" section. Paid CEO forums are not listed here. Fix tag 7 is my reading of mentoring, not a quoted claim."
+      "notes": "Find a mentor: https://www.score.org/fl/palm-beach-county/mentors/. The chapter's paid programs are not part of the free mentoring."
     },
     {
       "id": "flwbc",
@@ -208,7 +208,7 @@
       "status": "live",
       "drop_code": null,
       "drop_reason": null,
-      "notes": "Appointments: https://www.flwbc.org/appointments. The page does not state a county; Palm Beach (Delray Beach) comes from an earlier search result, so confirm before relying on it, and add Broward only if the page says so. Focus is women (sex-based), not race-based; product-lead ruled it stays. Counseling is free but its annual conference has a fee, so list only the counseling."
+      "notes": "Appointments: https://www.flwbc.org/appointments. Counseling is free; the center's annual conference has a fee."
     },
     {
       "id": "sba-microloan-program",
@@ -233,7 +233,7 @@
       "status": "live",
       "drop_code": null,
       "drop_reason": null,
-      "notes": "SBA page modified 2026-12-01; redirects to sba.gov/loans/microloans/. Find a lender: https://www.sba.gov/funding-programs/loans/microloans/list-microlenders (the Florida rows could not be fetched, so no local intermediary is named). No grant is implied. Stage idea is left out because the program requires an operating business."
+      "notes": "SBA page modified 2026-12-01; redirects to sba.gov/loans/microloans/. Find a lender: https://www.sba.gov/funding-programs/loans/microloans/list-microlenders. The program requires an operating business."
     },
     {
       "id": "sba-7a-loan",
@@ -258,7 +258,7 @@
       "status": "live",
       "drop_code": null,
       "drop_reason": null,
-      "notes": "Quote verified verbatim on the SBA loans page, fetched 2026-12-11. The SBA guarantee protects the lender, not the borrower: copy must say \"may qualify\" and \"the lender decides\"."
+      "notes": "SBA guarantees the loan; banks and other lenders make it. The guarantee protects the lender, not the borrower, and the lender decides."
     },
     {
       "id": "sba-504-loan",
@@ -283,7 +283,7 @@
       "status": "live",
       "drop_code": null,
       "drop_reason": null,
-      "notes": "Quote verified verbatim on the SBA loans page, fetched 2026-12-11. Confirm the allowed uses on the SBA 504 page before writing copy. No local Certified Development Company was checked."
+      "notes": "Loans are made through SBA Certified Development Companies; the lender decides."
     },
     {
       "id": "pbc-business-loan-program",
@@ -308,7 +308,7 @@
       "status": "live",
       "drop_code": null,
       "drop_reason": null,
-      "notes": "Page lists a contact. A loan amount and rate were not on the fetched extract, so amount is null. Copy: \"may qualify\", the county decides."
+      "notes": "Page lists a contact. The county decides."
     },
     {
       "id": "kiva-us",
@@ -358,7 +358,7 @@
       "status": "live",
       "drop_code": null,
       "drop_reason": null,
-      "notes": "Training and a growth plan, not funding. The three-county reach is an earlier search reading (\"based in South Florida\"); the fetched page did not state counties, so confirm. Cohort dates page https://www.mdc.edu/10ksb/cohort-schedules/ was not fetched: before showing, check the next deadline and drop if it has passed."
+      "notes": "Training and a growth plan, not funding. Cohort dates: https://www.mdc.edu/10ksb/cohort-schedules/."
     }
   ]
 }

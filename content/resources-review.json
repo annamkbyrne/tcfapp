@@ -331,6 +331,20 @@
       "notes": "Last searched 2026-12-11."
     }
   ],
+  "moved_process_notes": {
+    "score-national": "Fallback for founders outside Miami-Dade, Broward and Palm Beach; those in the counties see the local SCORE chapters first. Page modified 2026-09-09, redirected from /find-mentor. Fix tag 7 is my reading of mentoring, not a quoted claim.",
+    "florida-sbdc-network": "Fallback for founders outside the three counties; those in the counties see the FIU and FAU records first. Page modified 2026-06-23. Fix tags 3, 6 and 7 follow the county SBDC pages (cash flow, loan proposals, feasibility); the network page itself does not list them.",
+    "fsbdc-fiu": "An earlier search summary mentioned a 3-employee rule; it is not on the page, so it is not stated. Monroe County is outside Fanm's three counties.",
+    "score-miami-dade": "Fix tag 7 is my reading of mentoring (business planning), not a quoted claim.",
+    "score-broward": "Fix tag 7 is my reading of mentoring, not a quoted claim.",
+    "score-palm-beach": "I searched the saved full page for \"paused\", \"unavailable\" and \"temporarily\" and found none; the page has a \"Request a Free SCORE Mentor\" section. Paid CEO forums are not listed. Fix tag 7 is my reading of mentoring, not a quoted claim.",
+    "flwbc": "The page does not state a county; Palm Beach (Delray Beach) comes from an earlier search result, so confirm before relying on it, and add Broward only if the page says so. Focus is women (sex-based), not race-based; product-lead ruled it stays. List only the counseling, not the conference.",
+    "mdc-10000-small-businesses": "The three-county reach is an earlier search reading (\"based in South Florida\"); the fetched page did not state counties, so confirm. The cohort dates page was not fetched: before showing, check the next deadline and drop if it has passed.",
+    "sba-microloan-program": "The Florida rows of the SBA microlender list could not be fetched, so no local intermediary is named. No grant is implied. Stage idea is left out because the program requires an operating business.",
+    "sba-7a-loan": "Quote verified verbatim on the SBA loans page, fetched 2026-12-11. Copy must say \"may qualify\" and \"the lender decides\".",
+    "sba-504-loan": "Quote verified verbatim on the SBA loans page, fetched 2026-12-11. Confirm the allowed uses on the SBA 504 page before writing copy. No local Certified Development Company was checked.",
+    "pbc-business-loan-program": "A loan amount and rate were not on the fetched extract, so amount is null. Copy: \"may qualify\", the county decides."
+  },
   "leads_not_added": [
     "Partners for Self-Employment (Working Capital Florida), 3000 Biscayne Blvd, Miami: on the SBA microlender list per a search extract; the Florida rows could not be fetched.",
     "Boynton Beach Microenterprise Assistance Grant (up to $25,000, CDBG-funded, city businesses): only a news source seen; needs the City of Boynton Beach page and dates.",
