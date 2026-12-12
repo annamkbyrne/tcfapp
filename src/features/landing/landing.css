@@ -123,3 +123,15 @@ h1, h2, h3, h4 { overflow-wrap: anywhere; }
 .help-link { display: inline-flex; align-items: center; min-height: var(--target-min); }
 .site-footer p { max-width: none; }
 .link-button { background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; color: inherit; font: inherit; }
+
+/* 200% text at 320 px: nothing may force the page wider. */
+.county-links li { min-width: 0; max-width: 100%; }
+.county-links .btn { white-space: normal; }
+.stat, .stat-value, .stat figcaption { min-width: 0; overflow-wrap: anywhere; }
+.site-header .brand { min-width: 0; gap: var(--space-2); }
+.site-header .header-nav { gap: var(--space-2); }
+.brand-mark { font-size: 1.5rem; }
+.brand-sub { font-size: 1.125rem; }
+.site-header .menu-button { padding-inline: var(--space-3); }
+.site-header .header-row { gap: var(--space-3); }
+@media (max-width: 24rem) { .brand-sub { display: none; } } /* 320px: the wordmark alone, so the header stays one row */

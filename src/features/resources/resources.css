@@ -18,3 +18,6 @@
 .surface-bone .program-card { --card-fill: var(--paper); }
 .program-card .btn { flex-direction: column; gap: 0; width: 100%; }
 .program-card .btn .link-note { display: block; }
+.resource-facts { grid-template-columns: repeat(auto-fit, minmax(min(7.5rem, 100%), 1fr)); }
+.resource-facts dt, .resource-facts dd, .resource-fit, .resource-title, .source { overflow-wrap: anywhere; }
+.program-card .btn { overflow-wrap: anywhere; }
