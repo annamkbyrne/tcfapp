@@ -9,7 +9,8 @@ export const brand = {
   wordmark: "FANM",
   wordmarkSub: "The Collective",
   tagline: "Nobody handed you the map. We're handing it down.",
-  homeLinkLabel: "The Fanm Collective, home",
+  // Screen-reader-only text after the visible wordmark, so the link's name contains the visible text.
+  homeSuffix: ", home",
   arrow: "→",
   arrowDown: "↓",
 };
@@ -154,6 +155,8 @@ export const help = {
   fallback: "Questions? Start with the FAQ.",
   fallbackLead: "Questions? Start with",
   fallbackLink: "the FAQ",
+  // The full stop after the link, so the sentence ends with one when it is built from parts.
+  fallbackEnd: ".",
   // Link goes to #faq on the landing page, and /#faq on other routes.
 };
 

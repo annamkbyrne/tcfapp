@@ -8,7 +8,6 @@ export const page = {
   title: "Verified programs for South Florida founders",
   // Two sentences at most (AC-RES-1.1). The first is the thin-data line from the product ruling.
   intro: "A short list we've checked. We add more as we verify them.",
-  introSecond: "Each one shows who runs it, what it costs and when we last checked it.",
   // The count and oldest check date are computed from the data, never typed.
   summary: (n, date) => `${n} programs checked. Oldest check: ${date}.`,
   // Visible without opening anything (AC-RES-1.3).
@@ -72,6 +71,8 @@ export const card = {
   rolling: "Rolling",
   checked: (date) => `Checked ${date}`,
   checkedBy: (who) => `Checked by ${who}`,
+  // Use this for every program: it reads well as "Checked by the Fanm Collective team".
+  checkedByTeam: "Checked by the Fanm Collective team",
   // The one outward link. No other link, no tracking.
   visit: (provider) => `Go to ${provider}'s official site`,
   opensNewTab: "(opens in a new tab)",

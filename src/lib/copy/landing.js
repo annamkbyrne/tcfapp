@@ -46,7 +46,7 @@ export const s01Hero = {
   ctaPrimary: "Get my free score",
   resourcesLink: "Browse verified programs",
   // What is true now: free, no account, nothing personal asked. The Scorecard has 9 quick questions.
-  microcopy: "Free · No account · 9 quick questions · No name or email asked",
+  microcopy: "Free · No account · 9 quick questions · No credit card",
   // Proof strip: ids from content/stats.json. A stat marked "drop" is not rendered.
   proofLabel: "Facts, with sources",
   statIds: ["founders-one-in-six", "black-women-employer-share"],
@@ -140,7 +140,7 @@ export const s04WhatYouGet = {
       status: "coming",
       eyebrow: "Monday Matches",
       title: "Your week, sorted.",
-      body: "Top picks with deadlines and your next step, in your inbox. Save, apply and track each one.",
+      body: "Top picks with deadlines and your next step each week. Save, apply and track each one.",
     },
     {
       id: "clinic",
@@ -266,7 +266,7 @@ export const s05Pricing = {
     features: [
       "The Scorecard and the Fanm Path checklists",
       "The verified programs list",
-      "In the full app: a Monday email with your top 3 picks",
+      "In the full app: weekly picks with deadlines",
       "In the full app: 3 funding-assistant questions a month",
     ],
     cta: "Get my free score",
@@ -375,9 +375,8 @@ export const s06Faq = {
     {
       id: "partner",
       q: "How can my company partner or sponsor?",
-      a: "Banks, companies and economic development groups can sponsor seats, matches and pitch nights. See how on our partners page.",
-      linkLabel: "Partner with Fanm",
-      linkHref: "/partners",
+      // No link here: /partners is linked from the footer only.
+      a: "Banks, companies and economic development groups can sponsor seats, matches and pitch nights. Use the Partner with Fanm link at the bottom of the page.",
     },
   ],
 };
